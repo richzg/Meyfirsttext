@@ -425,7 +425,7 @@ body {
                 <h3><span style="font-size:1.4rem;"></span> 派系建筑 · 典型风貌</h3>
             </div>
             <div class="image-container">
-                <img id="schoolImage" src="imgs/闽.jpg" alt="派系建筑示意图" onerror="this.style.opacity='0.3'; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'150\'%3E%3Crect width=\'200\' height=\'150\' fill=\'%23d4c5b0\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%236b5a44\' font-size=\'14\'%3E暂无图片%3C/text%3E%3C/svg%3E'; this.style.opacity='0.8';">
+                <img id="schoolImage" src="" alt="派系建筑示意图" onerror="this.style.opacity='0.3'; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'150\'%3E%3Crect width=\'200\' height=\'150\' fill=\'%23d4c5b0\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%236b5a44\' font-size=\'14\'%3E暂无图片%3C/text%3E%3C/svg%3E'; this.style.opacity='0.8';">
                 <div class="image-caption" id="imageCaption">徽派 · 徽州古民居</div>
             </div>
             <div class="image-note">
@@ -515,7 +515,7 @@ body {
         // 派系对应的图片路径 (您可以替换为实际路径)
         const schoolImageMap = {
             '徽派': 'imgs/徽.jpg',
-            '闽派': 'imgs/闵.jpg',
+            '闽派': 'imgs/闽.jpg',
             '京派': 'imgs/京.jpg',
             '苏派': 'imgs/苏.jpg',
             '晋派': 'imgs/晋.jpg',
@@ -869,7 +869,7 @@ body {
         function initMap() {
             const chartDom = document.getElementById('mapChart');
             mapChart = echarts.init(chartDom);
-            fetch('100000_full.json')
+            fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
                 .then(r => r.json())
                 .then(geoJson => {
                     echarts.registerMap('china', geoJson);
