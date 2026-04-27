@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>闽派土楼 · 悬停鉴古 | 抗震防御与礼制空间交互</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #2e2b26;
+            font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 24px;
+            gap: 40px;
+        }
+
+        /* ========== 第一部分：闽派土楼热区卡片 ========== */
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: #f2ede4;
+            border-radius: 36px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), 0 6px 14px rgba(0, 0, 0, 0.3);
+            padding: 30px 30px 40px;
+            transition: all 0.2s;
+            border: 1px solid #b89f84;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card h1 {
+            font-weight: 500;
+            font-size: 2.6rem;
+            letter-spacing: 8px;
+            color: #6b3a1f;
+            text-align: center;
+            margin-bottom: 6px;
+            margin-top: 0;
+            text-shadow: 2px 2px 0 rgba(180, 140, 90, 0.2);
+        }
+
+        .card .subtitle {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #7a5a3a;
+            font-style: italic;
+            border-bottom: 1.5px dashed #b29172;
+            padding-bottom: 14px;
+            font-size: 1.2rem;
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(150, 110, 70, 0.3), 0 16px 28px -8px rgba(0,0,0,0.5);
+            background: #3d3229;
+            line-height: 0;
+        }
+
+        .arch-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 20px;
+            transition: filter 0.2s;
+            pointer-events: none;
+            background: #4f3e30;
+        }
+
+        .hotspot-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .hotspot {
+            position: absolute;
+            cursor: help;
+            pointer-events: auto;
+            border-radius: 10px;
+            transition: background 0.25s, box-shadow 0.2s, border 0.15s;
+            background: transparent;
+            border: 2px solid transparent;
+        }
+
+        .hotspot:hover {
+            background: rgba(200, 140, 60, 0.2);
+            border: 2.5px solid #c07a2e;
+            box-shadow: 0 0 0 4px rgba(200, 130, 30, 0.3), inset 0 0 0 3px rgba(255, 235, 170, 0.4);
+            backdrop-filter: blur(1px);
+        }
+
+        .info-panel-slide {
+            position: absolute;
+            top: 0;
+            right: -420px;
+            width: 400px;
+            max-width: 88%;
+            height: 100%;
+            background: rgba(248, 239, 225, 0.96);
+            backdrop-filter: blur(10px);
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.25);
+            border-left: 8px solid #a1581e;
+            border-right: none;
+            padding: 30px 26px;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.0);
+            z-index: 25;
+            border-radius: 28px 0 0 28px;
+            color: #2f1f0f;
+            pointer-events: none;
+            overflow-y: auto;
+        }
+
+        .info-panel-slide.active {
+            right: 0;
+        }
+
+        .panel-inner {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.3s ease 0.1s, transform 0.35s ease 0.1s;
+        }
+
+        .info-panel-slide.active .panel-inner {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .info-title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            border-bottom: 1.5px dashed #b29172;
+            padding-bottom: 14px;
+        }
+
+        .info-name {
+            font-size: 2.0rem;
+            font-weight: 650;
+            color: #7b3f0e;
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        .info-tag {
+            background: #dbc1a5;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 1.0rem;
+            color: #3d2816;
+            font-weight: 500;
+            border: 1px solid #b27a4a;
+        }
+
+        .info-desc {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #3e2a17;
+            margin: 0 0 20px 0;
+        }
+
+        .click-hint {
+            margin-top: auto;
+            font-size: 1.0rem;
+            color: #7a5e44;
+            background: #e7d6c3;
+            padding: 12px 18px;
+            border-radius: 40px;
+            text-align: center;
+            font-style: italic;
+            border: 1px solid #c7a67e;
+        }
+
+        .hint-note {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+            font-size: 1.0rem;
+            color: #7a5e44;
+        }
+
+        .hint-note i {
+            font-style: normal;
+            background: #e0cfbc;
+            padding: 4px 18px;
+            border-radius: 40px;
+            border: 1px solid #b8946e;
+        }
+
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 10, 5, 0.9);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .lightbox-content {
+            max-width: 960px;
+            width: 100%;
+            background: #faf0e2;
+            border-radius: 48px 16px 48px 16px;
+            padding: 26px 26px 36px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.6);
+            position: relative;
+            border-left: 12px solid #a1581e;
+        }
+
+        .lightbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 8px;
+        }
+
+        .lightbox-title {
+            font-size: 2.0rem;
+            color: #5e2f0e;
+            font-weight: 550;
+            letter-spacing: 2px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 38px;
+            cursor: pointer;
+            color: #7b4a1e;
+            line-height: 1;
+            padding: 0 10px;
+            transition: transform 0.2s;
+        }
+        .close-btn:hover { transform: scale(1.2); color: #b3510a; }
+
+        .carousel-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide {
+            display: flex;
+            overflow: hidden;
+            border-radius: 28px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+            background: #cbb59e;
+        }
+
+        .carousel-images {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .carousel-images img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            flex-shrink: 0;
+            border-radius: 24px;
+            background: #6f5540;
+            aspect-ratio: 16 / 10;
+        }
+
+        .carousel-btn {
+            background: rgba(200, 160, 120, 0.9);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #3f260f;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            transition: 0.15s;
+            margin: 0 12px;
+            backdrop-filter: blur(4px);
+            border: 1.5px solid #a1581e;
+        }
+        .carousel-btn:hover {
+            background: #e7cfb5;
+            transform: scale(1.05);
+        }
+        .carousel-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            background: #b3a189;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 22px;
+        }
+        .dot {
+            width: 14px; height: 14px;
+            background: #b59570;
+            border-radius: 20px;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dot.active {
+            background: #914d1a;
+            width: 32px;
+        }
+
+        /* ========== 第二部分：3D土楼模拟 ========== */
+        .simulation-section {
+            max-width: 1300px;
+            width: 100%;
+            position: relative;
+        }
+
+        .three-container {
+            position: relative;
+            width: 100%;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+            border: 2px solid #8b7a62;
+            aspect-ratio: 16 / 9;
+            background: #1e3022;
+        }
+
+        .overlay-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #e3dcc8;
+            background: rgba(20, 30, 15, 0.7);
+            padding: 12px 24px;
+            border-radius: 40px;
+            backdrop-filter: blur(8px);
+            border-left: 6px solid #b87c4b;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            z-index: 100;
+            pointer-events: none;
+        }
+        .overlay-info h1 {
+            margin: 0;
+            font-weight: 500;
+            font-size: 24px;
+            color: #f7e5c2;
+        }
+
+        .overlay-subtitle {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            color: #cdc7b5;
+            background: rgba(30, 20, 10, 0.5);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .annotation-box {
+            position: absolute;
+            bottom: 120px;
+            left: 20px;
+            max-width: 300px;
+            color: #f2ebdb;
+            background: rgba(60, 50, 35, 0.7);
+            padding: 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            font-size: 14px;
+            line-height: 1.6;
+            border-right: 6px solid #b87c4b;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        .controls-panel {
+            position: absolute;
+            bottom: 30px;
+            right: 20px;
+            color: #f0eadb;
+            background: rgba(40, 35, 25, 0.85);
+            padding: 18px 22px;
+            border-radius: 24px;
+            backdrop-filter: blur(8px);
+            width: 260px;
+            border: 1px solid #a67c4e;
+            box-shadow: 0 8px 28px #00000055;
+            z-index: 200;
+            pointer-events: auto;
+        }
+        .controls-panel h3 {
+            margin: 0 0 12px 0;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 4px;
+            color: #dcc9a3;
+            border-bottom: 1px dashed #b87c4b;
+            padding-bottom: 8px;
+        }
+        .slider-container {
+            margin-bottom: 18px;
+        }
+        .slider-container label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        .controls-panel input[type="range"] {
+            width: 100%;
+            margin: 6px 0;
+            background: #4a3e2b;
+            accent-color: #c49a6c;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+        }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+        .controls-panel button {
+            background: #9f7e5c;
+            border: none;
+            color: #1e1a12;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 40px;
+            width: 100%;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 16px;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            border-bottom: 3px solid #5d3f28;
+        }
+        .controls-panel button:hover {
+            background: #c8aa82;
+            transform: translateY(-2px);
+        }
+
+        .stats-box {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #e6dccb;
+            background: #2a2f1cbb;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            pointer-events: none;
+            border: 1px solid #7f9a6b;
+        }
+
+        .chart-container {
+            position: absolute;
+            bottom: 480px;
+            right: 20px;
+            width: 200px;
+            height: 120px;
+            z-index: 300;
+            background: #2f3120bb;
+            border-radius: 16px;
+            padding: 8px;
+            backdrop-filter: blur(5px);
+            border: 1px solid #b87c4b;
+        }
+
+        .p5canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+            .info-panel-slide { width: 320px; right: -340px; }
+            .info-name { font-size: 1.5rem; }
+            .controls-panel {
+                width: 220px;
+                padding: 12px 16px;
+            }
+        }
+            /* ========== 左侧竖排派系导航栏 ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110px;
+      height: 100vh;
+      background: rgba(249, 245, 238, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-right: 2px solid #a77b50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #c9b896;
+      width: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      transition: all 0.3s ease;
+      width: 100%;
+      padding: 8px 0;
+    }
+
+    .home-link {
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      gap: 2px;
+    }
+
+    .home-link i {
+      font-size: 0.9rem;
+      color: #a77b50;
+    }
+
+    .home-link:hover {
+      color: #8b5a2b;
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      padding: 10px 0;
+    }
+
+    .brand-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #533e28;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    .brand-sub {
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: #8b6f4c;
+      font-weight: 300;
+      margin-top: 4px;
+      writing-mode: vertical-rl;
+    }
+
+    .brand-link:hover {
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link:hover .brand-text {
+      color: #8b5a2b;
+    }
+
+    .nav-divider {
+      width: 60%;
+      height: 1px;
+      background: #c9b896;
+      margin: 4px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      padding: 12px 8px;
+      border-radius: 0px;
+      transition: all 0.3s ease;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      width: 100%;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .nav-item:hover {
+      background: rgba(167, 123, 80, 0.1);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+    }
+
+    .nav-item.active {
+      background: rgba(167, 123, 80, 0.15);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+    }
+
+    /* body 左侧留出导航栏空间 */
+    body {
+      padding-left: 130px !important;
+      padding-top: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 80px;
+        padding: 15px 0;
+      }
+      
+      .brand-text {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      
+      .nav-item {
+        padding: 10px 4px;
+        font-size: 0.6rem;
+      }
+      
+      .nav-icon {
+        font-size: 1rem;
+      }
+      
+      .nav-name {
+        font-size: 0.65rem;
+      }
+      
+      body {
+        padding-left: 90px !important;
+      }
+    }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+    <!-- 左侧：返回首页 + 派系解构 -->
+    <div class="nav-left">
+      <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+      <a href="architecture-schools.html" class="nav-link brand-link">
+        <span class="brand-text">派系解构</span>
+        <span class="brand-sub">GENIUS LOCI</span>
+      </a>
+    </div>
+
+    <!-- 右侧：六大派系导航 -->
+    <div class="nav-right">
+      <a href="hui.html" class="nav-item">
+        <span class="nav-name">徽派</span>
+      </a>
+      <a href="jin.html" class="nav-item">
+        <span class="nav-name">京派</span>
+      </a>
+      <a href="jing.html" class="nav-item">
+        <span class="nav-name">晋派</span>
+      </a>
+      <a href="chuan.html" class="nav-item">
+        <span class="nav-name">川派</span>
+      </a>
+      <a href="su.html" class="nav-item">
+        <span class="nav-name">苏派</span>
+      </a>
+      <a href="min.html" class="nav-item active">
+        <span class="nav-name">闽派</span>
+      </a>
+    </div>
+  </nav>
+    <!-- ==================== 第一部分：闽派土楼热区卡片 ==================== -->
+    <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; max-width:1300px; width:100%; margin:0 auto; flex-wrap:wrap;">
+  <div style="width:50px; flex-shrink:0;"></div>
+  <h1 style="margin-bottom:0;">· 永 定 土 楼 ·</h1>
+  <div style="flex-shrink:0;">
+    <div onclick="window.location.href='min2.html'" style="display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;border:2px solid #a77b50;background:rgba(249,245,238,0.9);cursor:pointer;transition:all 0.3s;box-shadow:0 2px 10px rgba(0,0,0,0.15);flex-shrink:0;" onmouseenter="this.style.background='rgba(167,123,80,0.2)';this.style.transform='scale(1.1)'" onmouseleave="this.style.background='rgba(249,245,238,0.9)';this.style.transform='scale(1)'">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5a4028" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </div>
+  </div>
+</div>
+        <div class="subtitle">方圆天地 · 聚族而居</div>
+
+        <div class="image-wrapper" id="imageWrapper">
+            <img class="arch-image" src="imgs/闽派土楼.png" alt="闽派土楼 · 夯土墙 木梁承重 内环形走廊 中心天井" id="mainImage">
+
+            <div class="hotspot-layer">
+                <div class="hotspot" id="hotspot-hangtu"
+                     data-name="夯土墙 · 外环壁垒"
+                     data-desc="土楼外墙由生土夯筑，底部厚达1.5米以上，向上收分。夯土墙与内部木构架结合，具有极强的防御、抗震与保温隔热性能，底层开窗极少。底部毛石墙基防潮。"
+                     data-gallery='["img5/tulou_hangtu1.jpg"]'
+                     style="top: 70%; left: 10%; width: 30%; height: 20%; border-radius: 0 0 0 12px;">
+                </div>
+
+                <div class="hotspot" id="hotspot-woodframe"
+                     data-name="木梁承重层 · 杉木构架"
+                     data-desc="内部采用杉木穿斗式构架，梁柱承重，楼板、隔墙均为木质。'墙倒屋不塌'，夯土墙与木结构分离，形成环形居住单元。木梁层层出挑，支撑屋檐。"
+                     data-gallery='["img5/wood_frame1.jpg"]'
+                     style="top: 57%; left: 25%; width: 18%; height: 20%;">
+                </div>
+
+                <div class="hotspot" id="hotspot-corridor"
+                     data-name="内环形走廊 · 通廊"
+                     data-desc="每层内侧均设环形走廊，连通所有房间。走廊既是交通空间，也是邻里交流、家族集会的场所。凭栏可见中心天井，形成向心的生活空间。"
+                     data-gallery='["img5/corridor1.jpg"]'
+                     style="top: 18%; left: 32%; width: 35%; height: 15%;">
+                </div>
+
+                <div class="hotspot" id="hotspot-courtyard"
+                     data-name="中心天井 · 祖堂与公共空间"
+                     data-desc="圆形中心天井是土楼的核心，承担采光、通风、排水功能。天井正中常设祖堂，是家族祭祀、议事、红白喜事的场所。地面铺石，排水系统隐蔽而高效。"
+                     data-gallery='["img5/tianjing1.jpg"]'
+                     style="top: 42%; left: 32%; width: 36%; height: 20%; border-radius: 50% 50% 40% 40%;">
+                </div>
+
+                <div class="hotspot" id="hotspot-roof"
+                     data-name="环形瓦顶 · 硬山屋檐"
+                     data-desc="外环与内环均覆以深灰色小青瓦，环形屋面坡度平缓，利于排水。屋檐出挑深远，保护夯土墙不受雨水冲刷，体现了闽地建筑对气候的适应。"
+                     data-gallery='["img5/roof1.jpg"]'
+                     style="top: 0; left: 5%; width: 90%; height: 16%; border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </div>
+
+                <div class="hotspot" id="hotspot-gate"
+                     data-name="大门 · 石拱门"
+                     data-desc="土楼大门通常为石砌拱门，门板厚重包铁，防火防匪。门楣上方常有楼名匾额。大门正对祖堂，形成中轴线，体现礼制秩序。"
+                     data-gallery='["img5/gate1.jpg"]'
+                     style="top: 70%; left: 41%; width: 18%; height: 30%; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;">
+                </div>
+
+                <div class="hotspot" id="hotspot-inner"
+                     data-name="内环建筑 · 学堂/客房"
+                     data-desc="内环通常为单层或两层，用作学堂、客房或杂物间。内环与外环之间形成环形巷道，空间层次丰富。"
+                     data-gallery='["img5/inner_ring1.jpg"]'
+                     style="top: 35%; left: 36%; width: 28%; height: 10%;">
+                </div>
+            </div>
+
+            <div class="info-panel-slide" id="slidePanel">
+                <div class="panel-inner">
+                    <div class="info-title">
+                        <span class="info-name" id="displayName">闽派土楼</span>
+                        <span class="info-tag" id="displayTag">方圆智慧</span>
+                    </div>
+                    <div class="info-desc" id="displayDesc">
+                        鼠标悬停于夯土墙、木梁层、环形走廊、中心天井或大门等热区，右侧将滑出专业解读。点击热区查看建筑细节轮播。
+                    </div>
+                    <div class="click-hint">
+                        悬停抽拉 · 点击弹窗图集
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint-note">
+            <i>悬停右侧 · 点击轮播 · 土楼大观 </i>
+        </div>
+    </div>
+
+    <!-- 轮播弹窗 -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <div class="lightbox-content">
+            <div class="lightbox-header">
+                <span class="lightbox-title" id="modalTitle">夯土墙 · 图集</span>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="carousel-container">
+                <button class="carousel-btn" id="prevBtn" aria-label="上一张">←</button>
+                <div class="carousel-slide">
+                    <div class="carousel-images" id="carouselImages"></div>
+                </div>
+                <button class="carousel-btn" id="nextBtn" aria-label="下一张">→</button>
+            </div>
+            <div class="carousel-dots" id="carouselDots"></div>
+            <div style="text-align: right; margin-top: 16px; color: #6b4e31; font-size: 1.0rem; padding-right: 10px;">
+                <span id="currentIndexSpan">1</span> / <span id="totalCountSpan">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 第二部分：3D土楼抗震模拟 ==================== -->
+    <div class="simulation-section">
+        <div class="three-container" id="threeContainer">
+            <div class="overlay-info">
+                <h1>土楼土夯向心防御</h1>
+                <div style="font-size:14px; margin-top:6px;">三合土 · 糯米浆 · 红糖 · 石灰 | 环形抗震 · 礼制空间</div>
+            </div>
+
+            <div class="stats-box" id="stats-box">
+                <span id="quake-status">静稳 · 以柔克刚</span> &nbsp; | &nbsp; <span id="mix-info">糯米配比 5%</span>
+            </div>
+
+            <div class="annotation-box" id="annotation-box">
+                <strong>生土配比密码:</strong><br>
+                糯米浆+红糖+石灰 → 生物矿化粘结，生成致密碳酸钙网络。<br>
+                <strong>圆形向心防御:</strong><br>
+                封闭围合 · 传声洞声学 · 射击孔交叉火力 · 弧形墙体分散地震波。<br>
+                <strong>礼制空间层级:</strong><br>
+                祖堂(中心) → 内环(长辈) → 外环(晚辈)，私密性渐变。
+            </div>
+
+            <div class="overlay-subtitle" id="dynamic-quote">「三合土 · 百年弥坚」</div>
+
+            <div class="controls-panel" id="controls-panel">
+                <h3>抗震模拟 · 交互调控</h3>
+                <div class="slider-container">
+                    <label>糯米浆浓度 <span id="糯米值">0.8</span></label>
+                    <input type="range" id="nuomi-slider" min="0.0" max="1.5" step="0.05" value="0.8">
+                </div>
+                <div class="slider-container">
+                    <label>地震烈度 <span id="震级值">0.0</span></label>
+                    <input type="range" id="quake-slider" min="0.0" max="1.2" step="0.05" value="0.0">
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><span class="color-dot" style="background:#a5672f;"></span> 祖堂(礼制核心)</div>
+                    <div class="legend-item"><span class="color-dot" style="background:#8f7a5e;"></span> 内环居住</div>
+                    <div class="legend-item"><span class="color-dot" style="background:#6f5e45;"></span> 外环/防御</div>
+                    <div class="legend-item"><span class="color-dot" style="background:#d4b483;"></span> 糯米三合土</div>
+                </div>
+                <button id="simulateQuakeBtn">模拟地震波 · 以柔克刚</button>
+                <p style="font-size:12px; margin:12px 0 4px; text-align:center; opacity:0.8;">圆形向心力 · 传声洞/射击孔示意</p>
+            </div>
+
+            <div class="chart-container" id="chart-container">
+                <canvas id="mixChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入所需库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js">
+    </script>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ========== 第一部分：热区交互逻辑 ==========
+            const slidePanel = document.getElementById('slidePanel');
+            const displayName = document.getElementById('displayName');
+            const displayTag = document.getElementById('displayTag');
+            const displayDesc = document.getElementById('displayDesc');
+            const hotspots = document.querySelectorAll('.card .hotspot');
+            const wrapper = document.getElementById('imageWrapper');
+
+            const defaultTitle = '闽派土楼 · 方圆共生';
+            const defaultTag = '夯土 · 木构 · 天井';
+            const defaultDesc = '鼠标悬停于夯土墙、木梁层、环形走廊、中心天井或大门等热区，右侧将滑出专业解读。点击热区查看建筑细节轮播。';
+
+            function showPanelForHotspot(hotspot) {
+                const name = hotspot.dataset.name;
+                const desc = hotspot.dataset.desc;
+                if (!name || !desc) return;
+
+                let tagText = '';
+                if (name.includes('夯土')) tagText = '生土夯筑 · 壁垒';
+                else if (name.includes('木梁') || name.includes('木构')) tagText = '杉木穿斗 · 抗震';
+                else if (name.includes('走廊')) tagText = '环形通廊 · 邻里';
+                else if (name.includes('天井')) tagText = '祖堂 · 采光通风';
+                else if (name.includes('瓦顶') || name.includes('屋顶')) tagText = '环形瓦面 · 出檐';
+                else if (name.includes('大门')) tagText = '石拱门 · 礼制';
+                else if (name.includes('内环')) tagText = '内环建筑 · 学堂';
+                else tagText = '土楼精粹';
+
+                displayName.textContent = name;
+                displayTag.textContent = tagText;
+                displayDesc.textContent = desc;
+                slidePanel.classList.add('active');
+            }
+
+            function resetPanelToDefault() {
+                displayName.textContent = defaultTitle;
+                displayTag.textContent = defaultTag;
+                displayDesc.textContent = defaultDesc;
+                slidePanel.classList.remove('active');
+            }
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('mouseenter', (e) => showPanelForHotspot(e.currentTarget));
+                hotspot.addEventListener('mouseleave', resetPanelToDefault);
+            });
+
+            wrapper.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('hotspot')) resetPanelToDefault();
+            });
+            wrapper.addEventListener('mouseleave', resetPanelToDefault);
+
+            hotspots.forEach(h => {
+                h.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showPanelForHotspot(h);
+                });
+            });
+
+            // 轮播弹窗
+            const modal = document.getElementById('lightboxModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const carouselImagesDiv = document.getElementById('carouselImages');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('carouselDots');
+            const currentIdxSpan = document.getElementById('currentIndexSpan');
+            const totalSpan = document.getElementById('totalCountSpan');
+            const closeBtn = document.getElementById('closeModalBtn');
+
+            let currentImages = [];
+            let currentIndex = 0;
+
+            function renderCarousel(images, name) {
+                currentImages = images;
+                currentIndex = 0;
+
+                let titleShow = name;
+                if (name.includes('夯土')) titleShow = '夯土墙 · 壁垒';
+                else if (name.includes('木梁') || name.includes('木构')) titleShow = '木构架 · 穿斗';
+                else if (name.includes('走廊')) titleShow = '内环形走廊';
+                else if (name.includes('天井')) titleShow = '中心天井 · 祖堂';
+                else if (name.includes('瓦顶')) titleShow = '环形瓦顶';
+                else if (name.includes('大门')) titleShow = '土楼大门';
+                else if (name.includes('内环')) titleShow = '内环建筑';
+                modalTitle.textContent = titleShow + ' · 图集';
+
+                carouselImagesDiv.innerHTML = '';
+                images.forEach((src) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = name;
+                    img.style.width = '100%';
+                    img.onerror = function() {
+                        this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' viewBox=\'0 0 600 400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%23a77b55\'/%3E%3Ctext x=\'40\' y=\'220\' font-family=\'serif\' font-size=\'28\' fill=\'%23f2e3d0\'%3E🏮 土楼图集 %3C/text%3E%3Ctext x=\'50\' y=\'260\' font-size=\'20\' fill=\'%23eee\'%3E图片待添加%3C/text%3E%3C/svg%3E';
+                        this.style.background = '#8b6240';
+                    };
+                    carouselImagesDiv.appendChild(img);
+                });
+
+                totalSpan.textContent = images.length;
+                updateCarouselPosition();
+                renderDots();
+                modal.style.display = 'flex';
+            }
+
+            function updateCarouselPosition() {
+                if (!carouselImagesDiv.firstChild) return;
+                const offset = -currentIndex * 100;
+                carouselImagesDiv.style.transform = `translateX(${offset}%)`;
+                carouselImagesDiv.querySelectorAll('img').forEach(img => img.style.width = '100%');
+                currentIdxSpan.textContent = currentIndex + 1;
+                updateDots();
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === currentImages.length - 1;
+            }
+
+            function renderDots() {
+                dotsContainer.innerHTML = '';
+                currentImages.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.classList.add('dot');
+                    if (idx === currentIndex) dot.classList.add('active');
+                    dot.addEventListener('click', () => {
+                        currentIndex = idx;
+                        updateCarouselPosition();
+                    });
+                    dotsContainer.appendChild(dot);
+                });
+            }
+
+            function updateDots() {
+                const dots = dotsContainer.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentIndex);
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                if (modal.style.display === 'flex') updateCarouselPosition();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) { currentIndex--; updateCarouselPosition(); }
+            });
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < currentImages.length - 1) { currentIndex++; updateCarouselPosition(); }
+            });
+
+            function closeModal() { modal.style.display = 'none'; }
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const galleryAttr = hotspot.dataset.gallery;
+                    let images = [];
+                    if (galleryAttr) {
+                        try { images = JSON.parse(galleryAttr); } catch { images = ['img/tulou_placeholder1.jpg','img/tulou_placeholder2.jpg']; }
+                    } else {
+                        images = ['img/tulou_placeholder1.jpg','img/tulou_placeholder2.jpg'];
+                    }
+                    if (!images.length) images = ['img/tulou_default.jpg'];
+                    renderCarousel(images, hotspot.dataset.name || '土楼细节');
+                });
+            });
+
+            const mainImg = document.getElementById('mainImage');
+            mainImg.addEventListener('error', function() {
+                this.style.backgroundColor = '#4f3e30';
+                const notice = document.createElement('div');
+                notice.style.position = 'absolute'; notice.style.bottom = '12px'; notice.style.left = '16px';
+                notice.style.background = '#2f1f0fcc'; notice.style.color = '#f0dfcc';
+                notice.style.padding = '6px 18px'; notice.style.borderRadius = '40px';
+                notice.style.fontSize = '15px'; notice.style.backdropFilter = 'blur(4px)';
+                notice.style.pointerEvents = 'none'; notice.style.zIndex = '15';
+                notice.innerText = '⚠️ 主图未加载，热区仍可交互';
+                wrapper.appendChild(notice);
+            });
+
+            resetPanelToDefault();
+        })();
+    </script>
+
+    <!-- ==================== Three.js 3D场景脚本 ==================== -->
+    <script>
+        (function(){
+            "use strict";
+            
+            console.log('Three.js:', !!THREE);
+            console.log('Matter:', !!Matter);
+            console.log('Chart:', !!Chart);
+            console.log('anime:', !!anime);
+            console.log('p5:', !!p5);
+            
+            // ---------- 初始化 Three.js 场景 ----------
+            const container = document.getElementById('threeContainer');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color('#1e3022');
+            scene.fog = new THREE.FogExp2('#1e3022', 0.012);
+            
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(25, 18, 35);
+            camera.lookAt(0, 4, 0);
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // 灯光
+            const ambientLight = new THREE.AmbientLight(0x404c38, 0.6);
+            scene.add(ambientLight);
+            
+            const dirLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+            dirLight.position.set(15, 30, 10);
+            dirLight.castShadow = true;
+            dirLight.receiveShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            const d = 35;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.camera.near = 1;
+            dirLight.shadow.camera.far = 60;
+            scene.add(dirLight);
+            
+            const fillLight1 = new THREE.PointLight(0xccb28b, 0.8);
+            fillLight1.position.set(-10, 12, 20);
+            scene.add(fillLight1);
+            
+            const fillLight2 = new THREE.PointLight(0x9ab87c, 0.5);
+            fillLight2.position.set(10, 8, -20);
+            scene.add(fillLight2);
+
+            // 地面
+            const groundGeometry = new THREE.CircleGeometry(30, 32);
+            const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x3a5a2e, roughness: 0.9, side: THREE.DoubleSide });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = 0;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            const gridHelper = new THREE.GridHelper(60, 20, 0xb87c4b, 0x4a5e3a);
+            gridHelper.position.y = 0.01;
+            scene.add(gridHelper);
+
+            function addTree(x, z, scale = 1) {
+                const treeGroup = new THREE.Group();
+                const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f2c });
+                const leafMat = new THREE.MeshStandardMaterial({ color: 0x3d6b2e });
+                
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4 * scale, 0.6 * scale, 2.5 * scale), trunkMat);
+                trunk.position.y = 1.25 * scale;
+                trunk.castShadow = true;
+                trunk.receiveShadow = true;
+                treeGroup.add(trunk);
+                
+                const leaves1 = new THREE.Mesh(new THREE.ConeGeometry(1.8 * scale, 2.2 * scale, 8), leafMat);
+                leaves1.position.y = 3.0 * scale;
+                leaves1.castShadow = true;
+                leaves1.receiveShadow = true;
+                treeGroup.add(leaves1);
+                
+                const leaves2 = new THREE.Mesh(new THREE.ConeGeometry(1.4 * scale, 1.8 * scale, 8), leafMat);
+                leaves2.position.y = 4.5 * scale;
+                leaves2.castShadow = true;
+                leaves2.receiveShadow = true;
+                treeGroup.add(leaves2);
+                
+                treeGroup.position.set(x, 0, z);
+                return treeGroup;
+            }
+
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const radius = 18;
+                const tree = addTree(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.9 + Math.random() * 0.3);
+                scene.add(tree);
+            }
+
+            // ---------- Matter.js 物理引擎 ----------
+            const Engine = Matter.Engine;
+            const Runner = Matter.Runner;
+            const Bodies = Matter.Bodies;
+            const Composite = Matter.Composite;
+            const Events = Matter.Events;
+            
+            const engine = Engine.create();
+            engine.gravity.y = 0;
+            
+            const wallOptions = { isStatic: true, restitution: 0.3, friction: 0.8 };
+            
+            const outerWalls = [];
+            const outerSegments = 20;
+            for (let i = 0; i < outerSegments; i++) {
+                const angle = (i / outerSegments) * Math.PI * 2;
+                const nextAngle = ((i + 1) / outerSegments) * Math.PI * 2;
+                const avgAngle = angle + (nextAngle - angle) / 2;
+                const length = 7.5 * (nextAngle - angle) * 1.05;
+                const x = Math.cos(avgAngle) * 7.5;
+                const z = Math.sin(avgAngle) * 7.5;
+                const wall = Bodies.rectangle(x, z, length, 1.0, { ...wallOptions, angle: avgAngle, label: 'outerWall' });
+                outerWalls.push(wall);
+            }
+            
+            const innerWalls = [];
+            const innerSegments = 16;
+            for (let i = 0; i < innerSegments; i++) {
+                const angle = (i / innerSegments) * Math.PI * 2;
+                const nextAngle = ((i + 1) / innerSegments) * Math.PI * 2;
+                const avgAngle = angle + (nextAngle - angle) / 2;
+                const length = 4.0 * (nextAngle - angle) * 1.05;
+                const x = Math.cos(avgAngle) * 4.0;
+                const z = Math.sin(avgAngle) * 4.0;
+                const wall = Bodies.rectangle(x, z, length, 0.8, { ...wallOptions, angle: avgAngle, label: 'innerWall' });
+                innerWalls.push(wall);
+            }
+            
+            const ancestorHall = Bodies.circle(0, 0, 1.8, { isStatic: true, label: 'ancestorHall', restitution: 0.2 });
+            
+            const particles = [];
+            for (let i = 0; i < 25; i++) {
+                const radius = 2.0 + Math.random() * 4.5;
+                const angle = Math.random() * Math.PI * 2;
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+                const particle = Bodies.circle(x, z, 0.25, { restitution: 0.4, friction: 0.1, density: 0.002 });
+                particles.push(particle);
+            }
+            
+            Composite.add(engine.world, [...outerWalls, ...innerWalls, ancestorHall, ...particles]);
+            
+            const runner = Runner.create();
+            Runner.run(runner, engine);
+            
+            // ---------- Three.js 可视化土楼 ----------
+            const tulouGroup = new THREE.Group();
+            scene.add(tulouGroup);
+            
+            const outerWallMat = new THREE.MeshStandardMaterial({ 
+                color: 0xb87c4b, roughness: 0.8,
+                emissive: new THREE.Color(0x332211), emissiveIntensity: 0.2
+            });
+            const innerWallMat = new THREE.MeshStandardMaterial({ color: 0x9c7e5c, roughness: 0.7 });
+            const roofMat = new THREE.MeshStandardMaterial({ color: 0x5d4a36, roughness: 0.9 });
+            const ancestorMat = new THREE.MeshStandardMaterial({ 
+                color: 0xa5672f, emissive: new THREE.Color(0x442200), emissiveIntensity: 0.3
+            });
+            
+            const outerWallMeshes = [];
+            outerWalls.forEach((body) => {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.5, 1.8), outerWallMat.clone());
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.userData.body = body;
+                outerWallMeshes.push(mesh);
+                tulouGroup.add(mesh);
+            });
+            
+            const innerWallMeshes = [];
+            innerWalls.forEach((body) => {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.8, 1.4), innerWallMat.clone());
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.userData.body = body;
+                innerWallMeshes.push(mesh);
+                tulouGroup.add(mesh);
+            });
+            
+            const ancestorMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.2, 3.0, 12), ancestorMat);
+            ancestorMesh.position.y = 1.5;
+            ancestorMesh.castShadow = true;
+            ancestorMesh.receiveShadow = true;
+            ancestorMesh.userData.body = ancestorHall;
+            tulouGroup.add(ancestorMesh);
+            
+            const ancestorRoof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.2, 12), roofMat);
+            ancestorRoof.position.y = 3.3;
+            ancestorRoof.castShadow = true;
+            ancestorRoof.receiveShadow = true;
+            tulouGroup.add(ancestorRoof);
+            
+            const outerRoof = new THREE.Mesh(new THREE.ConeGeometry(8.5, 1.8, 24), roofMat);
+            outerRoof.position.y = 4.8;
+            outerRoof.castShadow = true;
+            outerRoof.receiveShadow = true;
+            tulouGroup.add(outerRoof);
+            
+            const innerRoof = new THREE.Mesh(new THREE.ConeGeometry(5.0, 1.2, 16), roofMat);
+            innerRoof.position.y = 4.2;
+            innerRoof.castShadow = true;
+            innerRoof.receiveShadow = true;
+            tulouGroup.add(innerRoof);
+            
+            for (let i = 0; i < 16; i++) {
+                const angle = (i / 16) * Math.PI * 2;
+                const holeRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.08, 8, 20), 
+                    new THREE.MeshStandardMaterial({ color: 0x4a3a2a }));
+                holeRing.rotation.y = angle;
+                holeRing.rotation.x = Math.PI / 2;
+                holeRing.position.set(Math.cos(angle) * 7.8, 2.5, Math.sin(angle) * 7.8);
+                holeRing.castShadow = true;
+                tulouGroup.add(holeRing);
+            }
+            
+            const particleGroup = new THREE.Group();
+            tulouGroup.add(particleGroup);
+            
+            function updateParticles() {
+                while(particleGroup.children.length) {
+                    particleGroup.remove(particleGroup.children[0]);
+                }
+                particles.forEach((particle) => {
+                    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6), 
+                        new THREE.MeshStandardMaterial({ color: 0xd4b483, emissive: new THREE.Color(0x553322), emissiveIntensity: 0.2 }));
+                    sphere.position.set(particle.position.x, 0.8, particle.position.y);
+                    sphere.castShadow = true;
+                    sphere.receiveShadow = true;
+                    particleGroup.add(sphere);
+                });
+            }
+            
+            Events.on(engine, 'afterUpdate', function() {
+                outerWallMeshes.forEach(mesh => {
+                    const body = mesh.userData.body;
+                    if (body) {
+                        mesh.position.set(body.position.x, 2.5, body.position.y);
+                        mesh.rotation.y = body.angle;
+                    }
+                });
+                innerWallMeshes.forEach(mesh => {
+                    const body = mesh.userData.body;
+                    if (body) {
+                        mesh.position.set(body.position.x, 2.0, body.position.y);
+                        mesh.rotation.y = body.angle;
+                    }
+                });
+                if (ancestorMesh.userData.body) {
+                    const body = ancestorMesh.userData.body;
+                    ancestorMesh.position.set(body.position.x, 1.5, body.position.y);
+                    ancestorRoof.position.set(body.position.x, 3.3, body.position.y);
+                }
+                updateParticles();
+            });
+            
+            updateParticles();
+            
+            // ---------- P5.js 背景装饰 ----------
+            const sketch = (p) => {
+                p.setup = () => {
+                    const canvas = p.createCanvas(container.clientWidth, container.clientHeight);
+                    canvas.class('p5canvas');
+                    canvas.parent(container);
+                    p.clear();
+                };
+                
+                p.draw = () => {
+                    p.clear();
+                    p.push();
+                    p.translate(p.width / 2, p.height / 2);
+                    
+                    for (let r = 100; r < 500; r += 60) {
+                        const alpha = p.map(p.sin(p.millis() * 0.001 + r * 0.01), -1, 1, 10, 30);
+                        p.strokeWeight(1.5);
+                        p.stroke(200, 180, 140, alpha);
+                        p.noFill();
+                        p.ellipse(0, 0, r * 1.2, r * 1.2);
+                    }
+                    
+                    for (let i = 0; i < 12; i++) {
+                        const angle = (i / 12) * p.TWO_PI + p.millis() * 0.0005;
+                        const x1 = p.cos(angle) * 180;
+                        const y1 = p.sin(angle) * 180;
+                        const x2 = p.cos(angle) * 350;
+                        const y2 = p.sin(angle) * 350;
+                        p.stroke(180, 140, 100, 20);
+                        p.strokeWeight(1);
+                        p.line(x1, y1, x2, y2);
+                    }
+                    p.pop();
+                };
+                
+                p.windowResized = () => {
+                    p.resizeCanvas(container.clientWidth, container.clientHeight);
+                };
+            };
+            
+            new p5(sketch);
+            
+            // ---------- Chart.js 配比图表 ----------
+            const chartCtx = document.getElementById('mixChart').getContext('2d');
+            const mixChart = new Chart(chartCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['糯米浆', '红糖', '石灰', '黏土'],
+                    datasets: [{
+                        data: [5, 8, 20, 67],
+                        backgroundColor: ['#e6c99c', '#b35e2e', '#c0b7a8', '#8f7a5e'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#eee', font: { size: 10 } },
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // ---------- 交互控制 ----------
+            const nuomiSlider = document.getElementById('nuomi-slider');
+            const nuomiValue = document.getElementById('糯米值');
+            const quakeSlider = document.getElementById('quake-slider');
+            const quakeValue = document.getElementById('震级值');
+            const quakeStatus = document.getElementById('quake-status');
+            const mixInfo = document.getElementById('mix-info');
+            const simulateBtn = document.getElementById('simulateQuakeBtn');
+            const dynamicQuote = document.getElementById('dynamic-quote');
+            
+            nuomiSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                nuomiValue.textContent = val.toFixed(2);
+                const nuomiPercent = 5 + val * 3;
+                const clayPercent = 100 - nuomiPercent - 8 - 20;
+                mixChart.data.datasets[0].data = [nuomiPercent, 8, 20, clayPercent];
+                mixChart.update();
+                mixInfo.innerHTML = `糯米配比 ${nuomiPercent.toFixed(1)}%`;
+                const hue = 0.08 + val * 0.05;
+                outerWallMat.color.setHSL(hue, 0.6, 0.35);
+            });
+            
+            let quakeIntensity = 0;
+            quakeSlider.addEventListener('input', (e) => {
+                quakeIntensity = parseFloat(e.target.value);
+                quakeValue.textContent = quakeIntensity.toFixed(2);
+                if (quakeIntensity < 0.05) {
+                    quakeStatus.innerHTML = '🌿 静稳 · 以柔克刚';
+                } else {
+                    quakeStatus.innerHTML = `⚡ 地震模拟 烈度 ${quakeIntensity.toFixed(2)} · 圆形消能`;
+                }
+            });
+            
+            simulateBtn.addEventListener('click', () => {
+                anime({
+                    targets: quakeSlider,
+                    value: [0, 0.9, 0.6, 0.3, 0.1],
+                    round: 1,
+                    easing: 'easeInOutSine',
+                    duration: 2500,
+                    update: () => {
+                        quakeSlider.dispatchEvent(new Event('input'));
+                    }
+                });
+                
+                anime({
+                    targets: camera.position,
+                    x: [25, 28, 22, 26, 25],
+                    z: [35, 32, 38, 34, 35],
+                    easing: 'easeInOutQuad',
+                    duration: 2000
+                });
+                
+                dynamicQuote.textContent = '「以柔克刚 · 圆形消能」';
+                setTimeout(() => {
+                    dynamicQuote.textContent = '「三合土 · 百年弥坚」';
+                }, 3000);
+            });
+            
+            const quotes = ['「三合土 · 百年弥坚」', '「圆形向心 · 以柔克刚」', '「聚族而居 · 礼制层递」'];
+            let quoteIndex = 0;
+            setInterval(() => {
+                quoteIndex = (quoteIndex + 1) % quotes.length;
+                dynamicQuote.textContent = quotes[quoteIndex];
+            }, 3500);
+            
+            let time = 0;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                time += 0.016;
+                
+                if (quakeIntensity > 0.02) {
+                    const gx = Math.sin(time * 8) * quakeIntensity * 0.6;
+                    const gy = Math.cos(time * 6) * quakeIntensity * 0.5;
+                    engine.gravity.x = gx;
+                    engine.gravity.y = gy;
+                } else {
+                    engine.gravity.x = 0;
+                    engine.gravity.y = 0;
+                }
+                
+                camera.lookAt(0, 4, 0);
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            nuomiSlider.dispatchEvent(new Event('input'));
+            quakeSlider.dispatchEvent(new Event('input'));
+            
+            console.log('土楼交互演示已启动！');
+        })();
+    </script>
+</body>
+</html>

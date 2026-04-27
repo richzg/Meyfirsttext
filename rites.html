@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+  <title>礼制 · 一宇千年</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f9f5ee; color: #2e241b;
+      font-family: 'Noto Serif SC', serif; overflow-x: hidden;
+       background-image: url('img/bj2.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* 固定背景，滚动时不移动 */
+  background-repeat: no-repeat;
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #e8dfd3; }
+    ::-webkit-scrollbar-thumb { background: #a58364; border-radius: 10px; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; width: 100%; padding: 18px 60px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(249, 245, 238, 0.85); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px); z-index: 999;
+      border-bottom: 1px solid rgba(167, 123, 80, 0.25);
+    }
+    .logo { font-size: 2rem; font-weight: 600; letter-spacing: 8px; color: #533e28; }
+    .logo span { font-size: 0.85rem; letter-spacing: 3px; margin-left: 12px; font-weight: 300; color: #8b6f4c; }
+    .nav-links a {
+      margin-left: 42px; text-decoration: none; color: #4f3a26;
+      font-weight: 400; font-size: 1.05rem; border-bottom: 2px solid transparent;
+      padding-bottom: 6px; transition: 0.2s;
+    }
+    .nav-links a:hover { border-bottom-color: #a77b50; }
+    .nav-links a.active { border-bottom-color: #a77b50; color: #a77b50; }
+
+    .hero {
+      height: 100vh; width: 100%; position: relative;
+      display: flex; align-items: center; justify-content: center; background: #1f1a14;
+    }
+    .hero-bg {
+      position: absolute; width: 100%; height: 100%;
+      background-image: url('img3/hero4.png');
+      background-size: cover; background-position: center 30%;
+      opacity: 0.38; filter: brightness(0.7) sepia(0.3); z-index: 1;
+    }
+    .hero-content {
+      position: relative; z-index: 2; text-align: center;
+      color: #f3ede5; padding: 0 30px;
+      animation: titleFade 1.2s ease-out;
+    }
+    .hero h1 { font-size: 5.5rem; font-weight: 600; letter-spacing: 18px; text-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+    .hero .subtitle { font-size: 1.2rem; letter-spacing: 8px; margin: 20px 0 30px; }
+    .hero-quote {
+      font-size: 2rem; border-top: 1px solid #c8aa8e; border-bottom: 1px solid #c8aa8e;
+      padding: 30px 20px; font-style: italic; max-width: 900px;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%);
+      z-index: 3; color: #e5d6c6; display: flex; flex-direction: column;
+      align-items: center; animation: bounce 2s infinite; cursor: default;
+    }
+
+    .full-width-section {
+      width: 100%;
+      position: relative;
+    }
+    .container {
+      max-width: 1200px; margin: 0 auto; padding: 80px 40px;
+    }
+    .section-title {
+      font-size: 3rem; text-align: center; margin-bottom: 20px; letter-spacing: 8px; color: #35291e;
+    }
+    .section-title::after {
+      content: ''; display: block; width: 80px; height: 3px;
+      background: #a77b50; margin: 20px auto 40px;
+    }
+    
+    .edge-image {
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      height: 70vh;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+    .content-block {
+      display: flex; flex-wrap: wrap; gap: 0; margin: 0; align-items: stretch;
+      width: 100%;
+    }
+    .content-text {
+      flex: 1; min-width: 300px; font-size: 1.15rem; line-height: 2; color: #4d3722;
+      text-align: justify; padding: 60px 60px;
+      display: flex; flex-direction: column; justify-content: center;
+      background: #f9f5ee;
+    }
+    .content-img-full {
+      flex: 1; min-width: 300px; min-height: 500px;
+      background-size: cover; background-position: center;
+    }
+    .flex-reverse {
+      flex-direction: row-reverse;
+    }
+    .quote-block {
+      text-align: center; padding: 60px 20px; font-size: 1.8rem;
+      font-style: italic; color: #5c3e2e; border-top: 1px solid #c8aa8e;
+      border-bottom: 1px solid #c8aa8e; margin: 40px 0;
+    }
+    .card-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px; margin-top: 40px;
+    }
+    .info-card {
+      background: #faf6f0; padding: 30px; border: 1px solid #e2d2c0;
+      border-radius: 0px; transition: all 0.3s;
+    }
+    .info-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.12); }
+    .info-card h3 { font-size: 1.5rem; color: #3a2c1c; margin-bottom: 12px; }
+    .info-card p { color: #6b4e34; line-height: 1.8; }
+
+    /* ========== 滚动浮现动画样式 ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                  transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* 为不同元素设置延迟效果 */
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+    .reveal-delay-6 { transition-delay: 0.6s; }
+    
+    /* 图片特殊浮现效果 */
+    .reveal-img {
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 1s ease, transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .reveal-img.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    /* 内容块交错动画 */
+    .content-text.reveal {
+      transform: translateX(-30px);
+    }
+    
+    .content-text.reveal.visible {
+      transform: translateX(0);
+    }
+    
+    .flex-reverse .content-text.reveal {
+      transform: translateX(30px);
+    }
+    
+    .flex-reverse .content-text.reveal.visible {
+      transform: translateX(0);
+    }
+    
+    /* 引语块特殊动画 */
+    .quote-block.reveal {
+      opacity: 0;
+      transform: translateY(50px) scale(0.98);
+      transition: opacity 1s ease, transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .quote-block.reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    
+    /* 大图特殊效果 */
+    .edge-image.reveal-img {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .edge-image.reveal-img.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes titleFade {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%,20%,50%,80%,100%{transform:translateX(-50%) translateY(0);}
+      40%{transform:translateX(-50%) translateY(-12px);}
+      60%{transform:translateX(-50%) translateY(-6px);}
+    }
+    @media (max-width: 900px) {
+      .navbar { padding: 15px 25px; }
+      .nav-links a { margin-left: 20px; font-size: 0.9rem; }
+      .hero h1 { font-size: 3rem; letter-spacing: 10px; }
+      .hero-quote { font-size: 1.3rem; padding: 20px 15px; }
+      .content-block { flex-direction: column; }
+      .content-img-full { height: 300px; min-height: auto; }
+      .content-text { padding: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer;">宅以载道<span>GENIUS LOCI</span></div>
+</div>
+    <div class="nav-links">
+      <a href="changjuan.html">长卷</a>
+      <a href="philosophy.html">哲学</a>
+      <a href="#rites-section" class="active" style="color:#a77b50;">礼制</a>
+      <a href="region.html">地域</a>
+      <a href="ethnic.html">民族</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>礼序家国</h1>
+      <div class="subtitle">RITUAL SPACE · 空间的伦理</div>
+      <div class="hero-quote">"民居是立体的文化，承载中华哲学、礼制、<br>宗族、地域、民族的文化基因。"</div>
+    </div>
+    <div class="scroll-hint"><span>探索礼制</span><i class="fas fa-chevron-down"></i></div>
+  </section>
+
+  <div id="rites-section">
+    
+    <!-- 开篇立论 -->
+    <div class="container reveal" style="padding-bottom: 20px;">
+      <h2 class="section-title">· 礼序天地 ·</h2>
+      <div style="max-width: 900px; margin: 0 auto; text-align: center; font-size: 1.4rem; line-height: 2; color: #4d3722;">
+        "礼者，天地之序也。从紫禁城到百姓家，礼制如同一把无形的尺，丈量着每一寸空间的伦理权重。"
+      </div>
+    </div>
+
+    <!-- 中轴与主次 -->
+    <div class="content-block reveal">
+      <div class="content-img-full reveal-img" style="background-image: url('img3/四合院中轴线鸟瞰.jpg');" title="建议图片：四合院中轴线鸟瞰"></div>
+      <div class="content-text reveal">
+        <h3 style="font-size: 2rem; color:#3a2c1c; margin-bottom: 25px;">中轴·主次尊卑</h3>
+        <p>以四合院为例，中轴线依次排布大门→影壁→前院→垂花门→内院→堂屋。堂屋作为家族公共仪式中心，体量最高大。左右厢房严格对称，东厢房住长兄（"东为左、左为上"），西厢次之。后罩房形成后院边界，空间尊卑以色阶示意——色暖为尊、色冷为卑。</p>
+      </div>
+    </div>
+
+    <div class="quote-block reveal">
+      "北屋为尊，两厢次之，倒座为宾。"<br>
+      <span style="font-size:1rem; font-style:normal; color:#8b6f4c;">—— 四合院方位口诀</span>
+    </div>
+
+    <!-- 内外之别 -->
+    <div class="content-block flex-reverse reveal">
+      <div class="content-img-full reveal-img" style="background-image: url('img3/垂花门特写.jpg');" title="建议图片：垂花门特写"></div>
+      <div class="content-text reveal">
+        <h3 style="font-size: 2rem; color:#3a2c1c; margin-bottom: 25px;">内外·性别边界</h3>
+        <p>垂花门是内外的标志性节点，其内为内院，女性活动区；"大门不出，二门不迈"即指此门。影壁除风水功能外，更阻隔外部视线，界定"外人"与"家人"的心理边界。《礼记·内则》云："男不言内，女不言外。"这一空间分隔在民居中以"前堂后室"格局实现。</p>
+      </div>
+    </div>
+
+    <!-- 祠堂与家庙 -->
+    <div class="edge-image reveal-img" style="background-image: url('img3/南方村落祠堂全景.jpg');" title="建议图片：南方村落祠堂全景"></div>
+    <div class="container reveal" style="padding-top: 40px; padding-bottom: 20px;">
+      <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+        <h3 style="font-size: 2rem; color:#3a2c1c; margin-bottom: 20px;">祠堂·祖先为先</h3>
+        <p style="font-size: 1.2rem; line-height: 2; color: #4d3722;">
+          南方聚族而居的村落中，祠堂建筑规格最高、装饰最华丽。《礼记》强调"君子将营宫室，宗庙为先"，祖先崇拜支配着空间配置，祠堂成为村落的精神与视觉中心。
+        </p>
+      </div>
+    </div>
+
+    <!-- ⭐ 交互游戏：礼制测距（居中布局，完善交互）⭐ -->
+    <div class="reveal" style="max-width: 750px; margin: 60px auto; background: #f3efe7; padding: 50px 40px; border: 1px solid #d8c8b2; text-align: center;">
+      <h3 style="font-size: 2.2rem; color: #3a2c1c; margin-bottom: 10px;">礼制测距 · 合院安家</h3>
+      <p style="color: #5c3e2e; margin-bottom: 30px; font-size: 1rem;">将下方人物拖放至平面图中你认为合"礼"的位置，然后点击校验。</p>
+      
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+        
+        <!-- 四合院平面图网格：坐北朝南布局 -->
+        <div id="siheyuanGrid" style="display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 1fr; grid-template-rows: auto auto auto auto; gap: 8px; max-width: 580px; width: 100%; margin: 0 auto; background: #d4b896; padding: 14px; border-radius: 6px;">
+          
+          <!-- 第一行：北侧 -->
+          <div class="siheyuan-room" data-room-id="eastEar" data-accept-role="" style="grid-column: 1; grid-row: 1; background: #faf6f0; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.85rem; color: #4f3a26; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>东耳房</span>
+          </div>
+          
+          <div class="siheyuan-room" data-room-id="mainHall" data-accept-role="elder" style="grid-column: 2 / span 2; grid-row: 1; background: #fff7eb; border: 2px dashed #b29678; padding: 18px 4px; font-size: 1rem; font-weight: bold; color: #3a2c1c; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>🏛️ 堂屋 (正房)</span>
+          </div>
+          
+          <div class="siheyuan-room" data-room-id="westEar" data-accept-role="" style="grid-column: 4; grid-row: 1; background: #faf6f0; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.85rem; color: #4f3a26; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>西耳房</span>
+          </div>
+          
+          <!-- 第二行：东西厢房 + 庭院 -->
+          <div class="siheyuan-room" data-room-id="eastWing" data-accept-role="junior" style="grid-column: 1; grid-row: 2; background: #fff7eb; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.9rem; color: #3a2c1c; min-height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>🏠 东厢房</span>
+          </div>
+          
+          <div class="siheyuan-room" data-room-id="courtyard" data-accept-role="" style="grid-column: 2 / span 2; grid-row: 2; background: #d9cdb0; border: 2px dashed #b29678; padding: 12px; font-size: 0.9rem; color: #4f3a26; min-height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-style: italic; transition: background 0.2s, border-color 0.2s;">
+            <span>🌳 庭院 (内院)</span>
+          </div>
+          
+          <div class="siheyuan-room" data-room-id="westWing" data-accept-role="" style="grid-column: 4; grid-row: 2; background: #fff7eb; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.9rem; color: #3a2c1c; min-height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>🏠 西厢房</span>
+          </div>
+          
+          <!-- 第三行：大门 + 倒座房 -->
+          <div class="siheyuan-room" data-room-id="gateScreen" data-accept-role="" style="grid-column: 1 / 3; grid-row: 3; background: #faf6f0; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.9rem; color: #4f3a26; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>🚪 大门 · 影壁</span>
+          </div>
+          
+          <div class="siheyuan-room" data-room-id="frontCourt" data-accept-role="maleServant" style="grid-column: 3 / 5; grid-row: 3; background: #fff7eb; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.9rem; color: #3a2c1c; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>🏚️ 倒座房 (外院)</span>
+          </div>
+          
+          <!-- 第四行：后罩房 -->
+          <div class="siheyuan-room" data-room-id="backHouse" data-accept-role="femaleServant" style="grid-column: 1 / 5; grid-row: 4; background: #fff7eb; border: 2px dashed #b29678; padding: 18px 4px; font-size: 0.9rem; color: #3a2c1c; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s;">
+            <span>🏡 后罩房 (内院深处)</span>
+          </div>
+        </div>
+        
+        <!-- 人物拖拽池 -->
+        <div id="figuresPool" style="display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; margin: 25px 0;">
+          <div class="figure" draggable="true" data-role="elder" style="background: #fff; border: 1px solid #a77b50; padding: 12px 22px; cursor: grab; font-weight: 500; box-shadow: 0 4px 10px rgba(0,0,0,0.08); border-radius: 4px; user-select: none; transition: transform 0.15s, box-shadow 0.15s;">🧓 长辈</div>
+          <div class="figure" draggable="true" data-role="junior" style="background: #fff; border: 1px solid #a77b50; padding: 12px 22px; cursor: grab; font-weight: 500; box-shadow: 0 4px 10px rgba(0,0,0,0.08); border-radius: 4px; user-select: none; transition: transform 0.15s, box-shadow 0.15s;">🧑 晚辈</div>
+          <div class="figure" draggable="true" data-role="maleServant" style="background: #fff; border: 1px solid #a77b50; padding: 12px 22px; cursor: grab; font-weight: 500; box-shadow: 0 4px 10px rgba(0,0,0,0.08); border-radius: 4px; user-select: none; transition: transform 0.15s, box-shadow 0.15s;">🧔 男仆</div>
+          <div class="figure" draggable="true" data-role="femaleServant" style="background: #fff; border: 1px solid #a77b50; padding: 12px 22px; cursor: grab; font-weight: 500; box-shadow: 0 4px 10px rgba(0,0,0,0.08); border-radius: 4px; user-select: none; transition: transform 0.15s, box-shadow 0.15s;">👩 女眷</div>
+        </div>
+        
+        <!-- 按钮组 -->
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
+          <button id="checkRitesBtn" style="background: #5c4330; color: #f3ede5; border: none; padding: 14px 38px; font-size: 1.2rem; letter-spacing: 3px; cursor: pointer; border-radius: 2px; transition: background 0.2s;">校验礼序</button>
+          <button id="resetGameBtn" style="background: transparent; color: #5c4330; border: 2px solid #5c4330; padding: 14px 38px; font-size: 1.2rem; letter-spacing: 3px; cursor: pointer; border-radius: 2px; transition: all 0.2s;">重置</button>
+        </div>
+        <div id="resultMsg" style="margin-top: 20px; font-size: 1.2rem; font-weight: 500; min-height: 30px; transition: color 0.3s;"></div>
+      </div>
+    </div>
+
+    <!-- 空间伦理卡片总结 -->
+    <div class="container reveal" style="padding-top: 20px;">
+      <h2 class="section-title">· 空间伦理 ·</h2>
+      <div class="card-grid">
+        <div class="info-card reveal reveal-delay-1"><h3>中轴为尊</h3><p>中轴线序列等级逐级升高，体现"层累而上"的礼制秩序。</p></div>
+        <div class="info-card reveal reveal-delay-2"><h3>长幼有序</h3><p>正房东屋长辈，东厢长子，西厢次子——位置映射辈分。</p></div>
+        <div class="info-card reveal reveal-delay-3"><h3>内外有别</h3><p>垂花门分隔外院与内院，女性空间由此界定。</p></div>
+        <div class="info-card reveal reveal-delay-4"><h3>影壁藏风</h3><p>遮挡视线、聚气，同时是礼制中"内外之别"的物理标志。</p></div>
+        <div class="info-card reveal reveal-delay-5"><h3>等级分明</h3><p>门第高低、开间多寡、斗拱层数——宅院即身份物化。</p></div>
+        <div class="info-card reveal reveal-delay-6"><h3>家国同构</h3><p>"国是家的放大，家是国的缩影。"民居与宫殿礼制一脉相承。</p></div>
+      </div>
+    </div>
+
+    <!-- 收尾点睛 -->
+    <div class="container reveal" style="text-align: center; padding-bottom: 100px;">
+      <div style="font-size: 1.6rem; font-style: italic; color: #5c3e2e; max-width: 800px; margin: 0 auto;">
+        "这些看不见的礼制规矩，让民居成为了'不说话的教化者'，潜移默化地维系着家族的和谐与延续。"
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // 导航平滑滚动
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.addEventListener('click', function(e) {
+          const href = this.getAttribute('href');
+          if (href.includes('.html')) {
+            window.location.href = href;
+            return;
+          }
+          e.preventDefault();
+          const id = href;
+          if (id) {
+            const target = document.querySelector(id);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+
+      // ========== 四合院拖放游戏逻辑 ==========
+      const rooms = document.querySelectorAll('.siheyuan-room');
+      const figures = document.querySelectorAll('.figure');
+      const resultMsg = document.getElementById('resultMsg');
+      const checkBtn = document.getElementById('checkRitesBtn');
+      const resetBtn = document.getElementById('resetGameBtn');
+      
+      let currentDragRole = null;
+      
+      figures.forEach(fig => {
+        fig.addEventListener('dragstart', function(e) {
+          currentDragRole = this.dataset.role;
+          e.dataTransfer.setData('text/plain', this.dataset.role);
+          e.dataTransfer.effectAllowed = 'move';
+          this.style.transform = 'scale(0.95)';
+          this.style.boxShadow = '0 2px 5px rgba(0,0,0,0.1)';
+          this.style.opacity = '0.7';
+        });
+        
+        fig.addEventListener('dragend', function(e) {
+          this.style.transform = '';
+          this.style.boxShadow = '0 4px 10px rgba(0,0,0,0.08)';
+          this.style.opacity = '1';
+          currentDragRole = null;
+          
+          rooms.forEach(room => {
+            room.style.background = '';
+            room.style.borderColor = '';
+          });
+        });
+      });
+      
+      rooms.forEach(room => {
+        room.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          
+          if (currentDragRole) {
+            const acceptRole = this.dataset.acceptRole;
+            if (acceptRole) {
+              this.style.background = '#e8f0e3';
+              this.style.borderColor = '#6b8c5c';
+            } else {
+              this.style.background = '#f5f0e8';
+              this.style.borderColor = '#c8b898';
+            }
+          }
+        });
+        
+        room.addEventListener('dragleave', function(e) {
+          this.style.background = '';
+          this.style.borderColor = '';
+        });
+        
+        room.addEventListener('drop', function(e) {
+          e.preventDefault();
+          this.style.background = '';
+          this.style.borderColor = '';
+          
+          const role = e.dataTransfer.getData('text/plain');
+          if (!role) return;
+          
+          const existing = this.querySelector('.placed-fig');
+          if (existing) existing.remove();
+          
+          const roleNames = { 
+            elder: '🧓 长辈', 
+            junior: '🧑 晚辈', 
+            maleServant: '🧔 男仆', 
+            femaleServant: '👩 女眷' 
+          };
+          const figLabel = document.createElement('span');
+          figLabel.className = 'placed-fig';
+          figLabel.style.display = 'inline-block';
+          figLabel.style.marginTop = '8px';
+          figLabel.style.padding = '6px 14px';
+          figLabel.style.background = '#fff';
+          figLabel.style.border = '1px solid #a77b50';
+          figLabel.style.borderRadius = '4px';
+          figLabel.style.fontWeight = '500';
+          figLabel.style.fontSize = '0.9rem';
+          figLabel.style.cursor = 'pointer';
+          figLabel.style.transition = 'all 0.2s';
+          figLabel.style.userSelect = 'none';
+          figLabel.textContent = roleNames[role] || role;
+          figLabel.title = '点击移除此人物';
+          
+          figLabel.addEventListener('click', function() {
+            this.remove();
+            room.removeAttribute('data-placed-role');
+            room.style.border = '2px dashed #b29678';
+            room.style.background = '';
+            resultMsg.innerHTML = '';
+          });
+          
+          this.appendChild(figLabel);
+          this.setAttribute('data-placed-role', role);
+          
+          resultMsg.innerHTML = '';
+          rooms.forEach(r => {
+            if (!r.querySelector('.placed-fig')) {
+              r.style.border = '2px dashed #b29678';
+              r.style.background = '';
+            }
+          });
+        });
+      });
+      
+      checkBtn.addEventListener('click', function() {
+        let correctCount = 0;
+        const totalRequired = 4;
+        let hasPlacement = false;
+        
+        rooms.forEach(room => {
+          const placedRole = room.getAttribute('data-placed-role');
+          const acceptRole = room.getAttribute('data-accept-role');
+          
+          if (placedRole) {
+            hasPlacement = true;
+            if (acceptRole && placedRole === acceptRole) {
+              correctCount++;
+              room.style.border = '2px solid #3c6e47';
+              room.style.background = '#f0f7ee';
+            } else {
+              room.style.border = '2px solid #b14a3e';
+              room.style.background = '#fdf2f2';
+            }
+          } else {
+            room.style.border = '2px dashed #b29678';
+            room.style.background = '';
+          }
+        });
+        
+        if (!hasPlacement) {
+          resultMsg.innerHTML = '📋 请先将人物拖放到房间中再校验。';
+          resultMsg.style.color = '#8b6f4c';
+          return;
+        }
+        
+        if (correctCount === totalRequired) {
+          resultMsg.innerHTML = '✅ 礼制井然！长辈居堂屋，晚辈在东厢，男仆外院倒座，女眷后罩房——合于"长幼有序、内外有别"。';
+          resultMsg.style.color = '#2d5a27';
+        } else {
+          const wrongCount = totalRequired - correctCount;
+          resultMsg.innerHTML = '⚠️ 尚有 ' + wrongCount + ' 处不合礼制。<br><span style="font-size:0.9rem;">提示：堂屋为尊(长辈)、东厢为长(晚辈)、外院倒座(男仆)、后罩房(女眷)。</span>';
+          resultMsg.style.color = '#8b3a2c';
+        }
+        
+        setTimeout(function() {
+          rooms.forEach(room => {
+            if (!room.querySelector('.placed-fig')) {
+              room.style.background = '';
+            }
+          });
+        }, 3000);
+      });
+      
+      resetBtn.addEventListener('click', function() {
+        rooms.forEach(room => {
+          const placed = room.querySelector('.placed-fig');
+          if (placed) placed.remove();
+          room.removeAttribute('data-placed-role');
+          room.style.border = '2px dashed #b29678';
+          room.style.background = '';
+        });
+        
+        resultMsg.innerHTML = '';
+        
+        figures.forEach(fig => {
+          fig.style.transform = '';
+          fig.style.boxShadow = '0 4px 10px rgba(0,0,0,0.08)';
+          fig.style.opacity = '1';
+        });
+        
+        currentDragRole = null;
+      });
+      
+      checkBtn.addEventListener('mouseenter', function() {
+        this.style.background = '#7a5d45';
+      });
+      checkBtn.addEventListener('mouseleave', function() {
+        this.style.background = '#5c4330';
+      });
+      
+      resetBtn.addEventListener('mouseenter', function() {
+        this.style.background = '#5c4330';
+        this.style.color = '#f3ede5';
+      });
+      resetBtn.addEventListener('mouseleave', function() {
+        this.style.background = 'transparent';
+        this.style.color = '#5c4330';
+      });
+      
+      // ========== 滚动浮现动画观察器 ==========
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px 0px -60px 0px',
+        threshold: 0.1
+      };
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+          // 如果需要元素滚出视口时重新隐藏，取消下面的注释
+          // else {
+          //   entry.target.classList.remove('visible');
+          // }
+        });
+      }, observerOptions);
+      
+      // 观察所有带reveal类的元素
+      document.querySelectorAll('.reveal, .reveal-img').forEach(el => {
+        observer.observe(el);
+      });
+      
+    })();
+  </script>
+  <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+<script>
+  new CozeWebSDK.WebChatClient({
+    config: {
+      bot_id: '7630147707260305442',
+      islframe: false
+    },
+    componentProps: {
+      title: 'Coze',
+      layout: 'pc',              // 'pc' | 'mobile' | 'auto'，移动端模式更小
+      width: '360px',            // 自定义宽度
+      height: '500px',           // 自定义高度
+    },
+    auth: {
+      type: 'token',
+      token: 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX',
+      onRefreshToken: function () {
+        return 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX'
+      }
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+  <title>一宇千年 · 中国古代民居演进长卷</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+  background: #f9f5ee;
+  color: #2e241b;
+  font-family: 'Noto Serif SC', serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  /* 添加背景图片 */
+  background-image: url('img/bj2.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* 固定背景，滚动时不移动 */
+  background-repeat: no-repeat;
+}
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #e8dfd3; }
+    ::-webkit-scrollbar-thumb { background: #a58364; border-radius: 10px; }
+
+    .fade-onscroll {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .fade-onscroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .clickable {
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+    }
+    .clickable:hover {
+      transform: translateY(-3px);
+      text-shadow: 0 2px 8px rgba(160, 110, 60, 0.15);
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(249, 245, 238, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-bottom: 1px solid rgba(167, 123, 80, 0.2);
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 8px;
+      color: #533e28;
+    }
+    .logo span {
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      margin-left: 12px;
+      font-weight: 300;
+      color: #8b6f4c;
+    }
+    .nav-links a {
+      margin-left: 42px;
+      text-decoration: none;
+      color: #4f3a26;
+      font-weight: 400;
+      font-size: 1.05rem;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 6px;
+      transition: 0.2s;
+    }
+    .nav-links a:hover { border-bottom-color: #a77b50; }
+
+    .hero {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f1a14;
+    }
+    .hero-bg {
+      position: absolute;
+      width: 100%; height: 100%;
+      background-image: url('img3/hero1.png');
+      background-size: cover;
+      background-position: center 30%;
+      opacity: 0.42;
+      filter: brightness(0.75) sepia(0.25);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #f3ede5;
+      padding: 0 30px;
+    }
+    .hero h1 {
+      font-size: 5.5rem;
+      font-weight: 600;
+      letter-spacing: 18px;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .hero .subtitle {
+      font-size: 1.2rem;
+      letter-spacing: 8px;
+      margin: 20px 0 30px;
+    }
+    .hero-quote {
+      font-size: 2rem;
+      border-top: 1px solid #c8aa8e;
+      border-bottom: 1px solid #c8aa8e;
+      padding: 30px 20px;
+      font-style: italic;
+      max-width: 900px;
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: #e5d6c6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bounce 2s infinite;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 80px 40px;
+    }
+    .section-title {
+      font-size: 3.2rem;
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 10px;
+      color: #35291e;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 100px;
+      height: 3px;
+      background: #a77b50;
+      margin: 24px auto 44px;
+    }
+    .section-intro {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 60px;
+      font-size: 1.2rem;
+      color: #6b4e34;
+      line-height: 1.8;
+    }
+
+    /* 时间轴样式 */
+    .timeline-wrapper {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 100px;
+    }
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 60px;
+      bottom: 120px;
+      width: 3px;
+      background: linear-gradient(to bottom, #c9a87c, #8b5a3c, #6b4e3a);
+      transform: translateX(-50%);
+      border-radius: 3px;
+      opacity: 0.7;
+    }
+  .timeline-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 80px;
+  width: 100%;
+}
+.timeline-node:nth-child(odd) {
+  flex-direction: row;
+  justify-content: flex-start;
+  padding-left: 0;
+  padding-right: 55%;
+}
+.timeline-node:nth-child(even) {
+  flex-direction: row;
+  justify-content: flex-end;
+  padding-right: 0;
+  padding-left: 55%;
+}
+   .node-content {
+  width: 100%;
+  max-width: 580px;
+  background: rgba(253, 249, 243, 0.9);
+  backdrop-filter: blur(8px);
+  border-radius: 0px;
+  padding: 32px 36px;
+  box-shadow: 
+    0 20px 35px -12px rgba(60,40,20,0.15),
+    inset 0 0 0 3px rgba(198, 162, 122, 0.5);
+  border: 6px double #8b5a3c;
+  outline: 4px solid #d9b382;
+  outline-offset: 4px;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10;
+}
+    .node-content:hover {
+      box-shadow: 0 30px 45px -12px rgba(90, 50, 20, 0.2);
+      border-color: #c6a27a;
+      transform: translateY(-4px);
+    }
+    .node-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d9b382;
+  box-shadow: 0 0 0 6px rgba(217, 179, 130, 0.25);
+  z-index: 20;
+  cursor: pointer;
+  transition: 0.2s;
+}
+    .node-dot:hover { transform: translateX(-50%) scale(1.3); }
+    .era-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      background: #e7cfb0;
+      color: #4d3820;
+      margin-bottom: 15px;
+    }
+    .node-title { font-size: 2rem; font-weight: 600; color: #3a2c1c; margin-bottom: 10px; }
+    .node-desc { font-size: 1rem; color: #5f4a32; line-height: 1.7; margin-bottom: 16px; }
+    .tag-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .philo-tag {
+      background: #c9af91; color: #2e241b; padding: 4px 14px;
+      border-radius: 20px; font-size: 0.8rem; cursor: pointer;
+    }
+    .node-img {
+  width: 100%;
+  height: 220px;
+  background-size: cover;
+  background-position: center;
+  margin: 16px 0 8px;
+}
+
+    /* 中央模态弹窗 - 加大尺寸 */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(20, 12, 5, 0.7);
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-container {
+      background: #fcf7f1;
+      width: 92%;
+      max-width: 1300px;
+      max-height: 90vh;
+      border-radius: 2px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.92);
+      transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1);
+      border: 1px solid #cfb9a4;
+    }
+    .modal-overlay.active .modal-container {
+      transform: scale(1);
+    }
+    .modal-header {
+      padding: 32px 40px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e0cfbb;
+    }
+    .modal-header h2 {
+      font-size: 3rem;
+      font-weight: 500;
+      color: #2e1e12;
+      letter-spacing: 3px;
+    }
+    .modal-close {
+      font-size: 3rem;
+      background: none;
+      border: none;
+      color: #593f28;
+      cursor: pointer;
+      transition: 0.2s;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #1f140c; transform: rotate(90deg); }
+    .modal-body {
+      padding: 24px 40px 40px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .modal-text-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+    .modal-desc {
+      flex: 1.5;
+      min-width: 300px;
+      font-size: 1.2rem;
+      line-height: 2;
+      color: #4d3722;
+      text-align: justify;
+    }
+    .modal-image-group {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-img {
+      width: 100%;
+      height: 180px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 10px;
+      background-color: #d6c4b3;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+    .chart-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 8px;
+    }
+    .chart-box {
+      flex: 1;
+      min-width: 320px;
+      height: 380px;
+      background: #faf6f0;
+      border-radius: 2px;
+      padding: 16px;
+      box-shadow: inset 0 1px 8px rgba(0,0,0,0.03);
+      border: 1px solid #e2d2c0;
+    }
+    .chart-box-full {
+      flex: 1;
+      min-width: 100%;
+      height: 450px;
+    }
+    .extra-images {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .extra-img {
+      flex: 1;
+      min-width: 160px;
+      height: 140px;
+      background-color: #ddd2c4;
+      border-radius: 2px;
+      background-size: cover;
+      background-position: center;
+    }
+    .modal-tip {
+      color: #7b6044;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      font-style: italic;
+      border-top: 1px dashed #b7a087;
+      padding-top: 16px;
+    }
+
+    @keyframes titleFade { 
+      0% { opacity: 0; transform: translateY(30px); } 
+      100% { opacity: 1; transform: translateY(0); } 
+    }
+    @keyframes bounce { 
+      0%,20%,50%,80%,100%{transform:translateX(-50%) translateY(0);}
+      40%{transform:translateX(-50%) translateY(-12px);}
+      60%{transform:translateX(-50%) translateY(-6px);} 
+    }
+
+   @media (max-width: 900px) {
+  .timeline-line { left: 30px; }
+  .timeline-node, .timeline-node:nth-child(even), .timeline-node:nth-child(odd) {
+    flex-direction: row;
+    padding-left: 60px !important;
+    padding-right: 20px !important;
+    justify-content: flex-start !important;
+  }
+  .node-content {
+    width: 100%;
+    max-width: 100%;
+  }
+  .modal-container { width: 96%; }
+  .modal-header h2 { font-size: 2rem; }
+  .chart-box { min-width: 250px; height: 300px; }
+}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer;">宅以载道<span>GENIUS LOCI</span></div>
+</div>
+    <div class="nav-links">
+      <a href="#timeline-section" style="color:#a77b50;">长卷</a>
+      <a href="philosophy.html">哲学</a>
+      <a href="rites.html">礼制</a>
+      <a href="region.html">地域</a>
+      <a href="ethnic.html">民族</a>
+      
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content fade-onscroll visible">
+      <h1>立体的文化</h1>
+      <div class="subtitle">CHINESE VERNACULAR · LIVING PHILOSOPHY</div>
+      <div class="hero-quote clickable" data-topic="hero">"民居是立体的文化，承载中华哲学、礼制、<br>宗族、地域、民族的文化基因。"</div>
+    </div>
+    <div class="scroll-hint"><span>探索长卷</span><i class="fas fa-chevron-down"></i></div>
+  </section>
+
+  <div class="container" id="timeline-section">
+    <div class="fade-onscroll">
+      <h2 class="section-title">· 一宇千年 ·</h2>
+      <div class="section-intro">
+        "一座民居，就是一部微缩的文明史。从新石器时代先民掘土而居，到明清商贾在窄巷中垒起高墙大院，中国民居的每一次形态嬗变，都映照着技术的突破、社会的变迁与文明的交融。"
+      </div>
+    </div>
+
+    <div class="timeline-wrapper">
+      <div class="timeline-line"></div>
+
+      <!-- 远古 -->
+      <div class="timeline-node fade-onscroll">
+        <div class="node-content clickable" data-topic="ancient">
+          <span class="era-badge" style="background:#e1c699;">远古 · 暖黄</span>
+          <div class="node-title">从穴巢到地面</div>
+          <div class="node-desc">旧石器天然洞穴→半坡半地穴式房址，火塘居中；河姆渡干栏雏形，榫卯技术萌芽。</div>
+          <div class="node-img" style="background-image:url('imgs/远古.jpg');"></div>
+          <div class="tag-group">
+            <span class="philo-tag">生存本能</span>
+            <span class="philo-tag">建筑起点</span>
+          </div>
+        </div>
+        <div class="node-dot" style="background:#d4a373;"></div>
+      </div>
+
+      <!-- 先秦 -->
+      <div class="timeline-node fade-onscroll">
+        <div class="node-content clickable" data-topic="xianqin">
+          <span class="era-badge" style="background:#c79a6e;">先秦 · 礼制注入</span>
+          <div class="node-title">四合雏形初现</div>
+          <div class="node-desc">陕西岐山凤雏村西周四合院，最早影壁、中轴、前堂后室；《考工记》营国制度渗透民居。</div>
+          <div class="node-img" style="background-image:url('imgs/先秦.jpg');"></div>
+          <div class="tag-group">
+            <span class="philo-tag">礼乐文明</span>
+            <span class="philo-tag">家国同构</span>
+          </div>
+        </div>
+        <div class="node-dot" style="background:#b87c4b;"></div>
+      </div>
+
+      <!-- 汉至唐 -->
+      <div class="timeline-node fade-onscroll">
+        <div class="node-content clickable" data-topic="hantang">
+          <span class="era-badge" style="background:#b5513b; color:#fef0e0;">汉唐 · 朱红</span>
+          <div class="node-title">高床广厦与民族激荡</div>
+          <div class="node-desc">汉代坞堡望楼、画像砖庭院；游牧毡帐与中原技术融合；云冈石窟建筑浮雕见证多元交汇。</div>
+          <div class="node-img" style="background-image:url('imgs/汉唐.jpg');"></div>
+          <div class="tag-group">
+            <span class="philo-tag">技术成熟</span>
+            <span class="philo-tag">民族融合</span>
+          </div>
+        </div>
+        <div class="node-dot" style="background:#b34b3a;"></div>
+      </div>
+
+      <!-- 宋元 -->
+      <div class="timeline-node fade-onscroll">
+        <div class="node-content clickable" data-topic="songyuan">
+          <span class="era-badge" style="background:#7f8c8d; color:#f5f0e6;">宋元 · 青灰</span>
+          <div class="node-title">街巷革命</div>
+          <div class="node-desc">里坊制崩溃，开放街巷兴起；《清明上河图》中的市井民居；元代四合院定型化，《营造法式》材分制。</div>
+          <div class="node-img" style="background-image:url('imgs/宋元.jpg');"></div>
+          <div class="tag-group">
+            <span class="philo-tag">市井文化</span>
+            <span class="philo-tag">模数化</span>
+          </div>
+        </div>
+        <div class="node-dot" style="background:#6d7b7a;"></div>
+      </div>
+
+      <!-- 明清 -->
+      <div class="timeline-node fade-onscroll">
+        <div class="node-content clickable" data-topic="mingqing">
+          <span class="era-badge" style="background:#5d4037; color:#f3e7d9;">明清 · 深褐</span>
+          <div class="node-title">地域建筑集大成</div>
+          <div class="node-desc">北方四合院成熟，南方天井极致化，客家土楼、黄土窑洞、吊脚楼体系定型，建筑符号化。</div>
+          <div class="node-img" style="background-image:url('imgs/明清.jpg');"></div>
+          <div class="tag-group">
+            <span class="philo-tag">多元符号</span>
+            <span class="philo-tag">宗族聚居</span>
+          </div>
+        </div>
+        <div class="node-dot" style="background:#5c3e2e;"></div>
+      </div>
+
+      <!-- 近代 -->
+      <div class="timeline-node fade-onscroll">
+        <div class="node-content clickable" data-topic="jindai">
+          <span class="era-badge" style="background:#4a3c31; color:#ede1cd;">近代 · 晨曦</span>
+          <div class="node-title">中西交汇的晨曦</div>
+          <div class="node-desc">开埠后骑楼、里弄、侨乡碉楼等中西合璧新形态萌芽，1911年前的传统民居现代转型前夜。</div>
+          <div class="node-img" style="background-image:url('imgs/近代.jpg');"></div>
+          <div class="tag-group">
+            <span class="philo-tag">西风东渐</span>
+            <span class="philo-tag">侨乡建筑</span>
+          </div>
+        </div>
+        <div class="node-dot" style="background:#3e3227;"></div>
+      </div>
+    </div>
+
+    <div class="fade-onscroll" style="text-align:center; padding:60px 0 40px;">
+      <p style="font-size:2rem; max-width:850px; margin:0 auto; line-height:1.6; color:#3a2c1c;">
+        "从半地穴火塘的一豆微光，到土楼祖堂的百盏灯笼；<br>
+        从《考工记》的营国尺度，到《营造法式》的材分模数——<br>
+        民居的演进，是一部技术与文化交织的史诗。"
+      </p>
+      <p style="margin-top:30px; color:#6b523a; font-size:1.1rem;">—— 点击任一时代卡片，解锁深度人文科普与数据可视化 ——</p>
+    </div>
+  </div>
+
+  <!-- 中央模态弹窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 id="modalTitle">远古穴居</h2>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- 动态填充 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const fadeEls = document.querySelectorAll('.fade-onscroll');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.2 });
+      fadeEls.forEach(el => observer.observe(el));
+
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      // 完整知识库：每个时期都有专属图表
+      const knowledgeBase = {
+        ancient: {
+          title: '远古：从穴巢到地面',
+          desc: '旧远古先民因地理差异，形成“南巢北穴”两大源头。长江流域多水潮湿，发展出干阑式建筑，以竹木立柱架空为上下两层，上层住人，下层通风避湿——浙江余姚河姆渡遗址中六七千年前的榫卯木构，便是这一技术的早期实证。黄河流域则从天然洞穴走向人工营建，半地穴式房屋以坑壁为墙、木骨泥墙承重，房顶覆茅草拌泥，平面以圆形单间为多，逐渐发展为方形多间的地面建筑石器时代先民依托天然洞穴遮风避雨，这是人类最早"借居自然"的阶段。至新石器仰韶文化时期，陕西半坡遗址出现方形或圆形半地穴式房址，室内火塘居中，兼具取暖、烹饪与聚落社交功能，标志着人类首次主动改造居住环境。南方河姆渡文化则发展出干栏式建筑——以木桩架空地面，适应潮湿多雨的江南气候，其出土的榫卯构件证明七千年前中国已掌握精妙的木构连接技术。从天然洞穴到半地穴，从地面建筑到干栏式，居住形态的演进折射出人类适应自然、改造自然的伟大智慧。',
+images: ['imgs/远古.jpg', 'imgs/远古1.jpg'],          chartType: 'funnel',
+          chartTitle: '远古居住形态演进漏斗图',
+          chartData: [
+            { name: '天然洞穴 (旧石器)', value: 95 },
+            { name: '半地穴式 (仰韶)', value: 72 },
+            { name: '地面建筑 (龙山)', value: 55 },
+            { name: '干栏式 (河姆渡)', value: 38 },
+            { name: '榫卯木构 (技术突破)', value: 20 }
+          ],
+extraImages: ['imgs/远古2.jpg', 'imgs/远古3.jpg', 'imgs/远古4.jpg']        },
+        
+        xianqin: {
+          title: '先秦：四合雏形与礼制注入',
+          desc: '陕西岐山凤雏村发现的西周建筑遗址，是目前中国已知最早的四合院实例。这座距今约三千年的院落，已经具备完整的影壁（屏）、门塾、中庭、前堂、后室等要素，中轴线对称布局清晰可辨——这正是后世四合院"北屋为尊，两厢次之，倒座为宾"的原型。《周礼·考工记》记载的"前朝后市、左祖右社"营国制度，通过"家国同构"理念向民居渗透：国是家的放大，家是国的缩影。长幼有序、内外有别的伦理秩序从此以建筑空间的形式固化下来，成为中华居住文化的核心基因。及至西周，木构架已上升为中国建筑的主要结构方式，瓦的发明使屋顶从“茅茨”进入陶瓦阶段，夯土版筑技术广泛应用于墙体和台基，凤雏村遗址更出现了中轴线上影壁、大门、前堂、后室依次递进的两进四合院，标志着以庭院为单元、以礼制为秩序的居住范式已初步定型。秦统一六国后，民居建筑进入规模化和制度化阶段。汉代形成了以“秦砖汉瓦”和木构架为主体的“土木之功”体系，砖瓦产量大幅提升，斗拱兼具力学支撑与装饰效果。一般民宅多采用“一堂二内”的基本格局——堂为起居兼会客的中心，左右两“内”为寝卧之所，由此衍生出“一字形”“曲尺形”“吕字形”“日字形”等多种平面形态，奠定了后世“一明两暗”民居的经典范式。',
+images: ['imgs/先秦.jpg', 'imgs/先秦1.jpg'],          chartType: 'sunburst',
+          chartTitle: '西周四合院空间层级旭日图',
+          chartData: [
+            {
+              name: '门塾',
+              children: [
+                { name: '影壁', value: 10 },
+                { name: '大门', value: 8 }
+              ]
+            },
+            {
+              name: '中庭',
+              children: [
+                { name: '东阶', value: 6 },
+                { name: '西阶', value: 6 },
+                { name: '碑', value: 4 }
+              ]
+            },
+            {
+              name: '前堂',
+              children: [
+                { name: '东堂', value: 12 },
+                { name: '西堂', value: 12 },
+                { name: '楹柱', value: 8 }
+              ]
+            },
+            {
+              name: '后室',
+              children: [
+                { name: '东寝', value: 10 },
+                { name: '西寝', value: 10 },
+                { name: '北堂', value: 8 }
+              ]
+            }
+          ],
+extraImages: ['imgs/先秦2.jpg', 'imgs/先秦3.jpg', 'imgs/先秦4.jpg']        },
+        
+       hantang: {
+  title: '汉至唐：高床广厦与民族激荡',
+  desc: '汉代画像砖、明器陶楼中大量出现坞堡、望楼、多重庭院形象——这些既是豪强地主庄园经济的写照，也反映出乱世中"聚族自保"的防御需求。木构技术日趋成熟，抬梁式、穿斗式结构体系基本确立。与此同时，丝绸之路带来的文化交融深刻影响了建筑形态：北方游牧民族的毡帐技术传入中原，胡床、高足家具逐渐改变席地而坐的习惯，促使建筑室内空间升高。云冈石窟、龙门石窟的浮雕中，可见中原殿堂与西域穹窿、印度窣堵坡等多种建筑样式的融合景象，见证了汉唐盛世海纳百川的文化胸襟。',
+images: ['imgs/汉唐.jpg', 'imgs/汉唐1.jpg'],  chartType: 'custom_dual', // 自定义双图表：和弦图 + 桑基图
+extraImages: ['imgs/汉唐2.jpg', 'imgs/汉唐3.jpg', 'imgs/汉唐4.jpg']},
+        songyuan: {
+          title: '宋元：街巷革命与四合定型',
+          desc: '宋代是中国城市形态发生巨变的关键时期。唐代及以前严格的里坊制——居民被封闭在坊墙之内、商业限定于东西两市——在宋代商品经济冲击下彻底崩溃。取而代之的是开放的街巷制：民居沿街而建，前店后宅、下店上宅的商住混合模式普及，《清明上河图》中鳞次栉比的悬山顶民居与繁华市井正是这一变革的生动写照。建筑技术方面，《营造法式》总结出"材分制"模数体系，使木构建筑走向标准化。元代北京后英房遗址则呈现了完备的四合院格局——正房、东西厢房、倒座房围合，院落空间成为居住核心，这一模式影响至今。技术上，宋代《营造法式》以斗拱构件的“材”作为模数标准，建立起了一整套包括设计原则、类型等级与加工施工标准的完整制度，意味着木构建筑从此走向程式化与标准化。元代南北差异进一步拉大：北方出现沿中轴线左中右三组纵列的大型合院，南方则在封闭式院落基础上发展出更为灵活的园林化住宅，为明清民居的鼎盛奠定了格局基础。',
+images: ['imgs/宋元.jpg', 'imgs/宋元1.jpg'],          chartType: 'treemap',
+          chartTitle: '宋代城市功能空间矩形树图',
+          chartData: [
+            { name: '沿街商铺', value: 38 },
+            { name: '普通民居', value: 32 },
+            { name: '官署府邸', value: 10 },
+            { name: '寺庙道观', value: 8 },
+            { name: '仓储库房', value: 6 },
+            { name: '手工作坊', value: 12 },
+            { name: '瓦舍勾栏', value: 5 },
+            { name: '园林别业', value: 4 }
+          ],
+extraImages: ['imgs/宋元2.jpg', 'imgs/宋元3.jpg', 'imgs/宋元4.jpg']        },
+        
+        mingqing: {
+          title: '明清：地域建筑集大成',
+          desc: '明清时期，中国民居建筑迈入成熟与定型化的高峰。元末明初，煤炭大量使用促使粘土砖产量激增，官式建筑与城市民居普遍采用砖墙，出檐深度和斗拱尺寸随之缩小，形体愈趋简练稳重。明政府对各阶层宅第制度规定严苛：庶民房屋不过三间五架，不许用斗拱、不许施彩绘，由此催生出高度规整的合院体系。北方以北京四合院为代表，中轴对称、内外有别、尊卑有序，沿纵轴线依次布置大门、影壁、正房、厢房与后罩房；南方则因地制宜，苏州、徽州等地发展出天井院、一颗印等紧凑格局，白墙黛瓦，以穿斗式构架适应起伏地形。此外，福建土楼、西北窑洞、西南吊脚楼等地域类型日趋成熟，形成了“规整式合院为主流，自由式地域民居百花齐放”的总体格局，标志着中国传统民居在空间形制、结构技术与审美体系上均达到了最高峰。',
+images: ['imgs/明清.jpg', 'imgs/明清1.jpg'],          chartType: 'sankey',
+          chartTitle: '明清民居类型与地域分布桑基图',
+          chartNodes: [
+            { name: '华北地区' },
+            { name: '江南地区' },
+            { name: '华南地区' },
+            { name: '西南地区' },
+            { name: '西北地区' },
+            { name: '四合院' },
+            { name: '天井院' },
+            { name: '土楼' },
+            { name: '围龙屋' },
+            { name: '窑洞' },
+            { name: '吊脚楼' },
+            { name: '竹楼' }
+          ],
+          chartLinks: [
+            { source: '华北地区', target: '四合院', value: 18 },
+            { source: '华北地区', target: '窑洞', value: 10 },
+            { source: '江南地区', target: '天井院', value: 16 },
+            { source: '江南地区', target: '四合院', value: 6 },
+            { source: '华南地区', target: '土楼', value: 8 },
+            { source: '华南地区', target: '围龙屋', value: 7 },
+            { source: '华南地区', target: '天井院', value: 5 },
+            { source: '西南地区', target: '吊脚楼', value: 9 },
+            { source: '西南地区', target: '竹楼', value: 5 },
+            { source: '西北地区', target: '窑洞', value: 12 }
+          ],
+extraImages: ['imgs/明清2.jpg', 'imgs/明清3.jpg', 'imgs/明清4.jpg']        },
+        
+        jindai: {
+          title: '近代：中西交汇的晨曦',
+          desc: '鸦片战争后，通商口岸的开辟带来了西方建筑技术与现代生活观念的全面冲击，中国传统木构民居开始走向中西交融的转型之路。石库门与里弄成为最具代表性的近代民居类型：上海石库门前楼后屋、天井夹壁，砖木混合结构取代了纯粹的抬梁与穿斗，以联排式布局适应城市人口的高密度居住需求；武汉“里分”更是中西合璧的独特产物——它吸纳了欧洲联排住宅的规划理念，同时保留了中国传统天井院的空间逻辑，以天井、侧院解决通风采光与防潮需求，形成“一户一院”的私密格局。同时，民国时期大量洋楼在通商口岸涌现，钢筋混凝土、水泥、铸铁栏杆等新材料与新工艺广受采用，西方古典柱式与中式砖雕门楼和谐共生，成为传统木构向现代城市住宅过渡的历史桥梁——既延续了“院落”的空间传统，也打开了中国民居走向现代的大门。',
+images: ['imgs/近代.jpg', 'imgs/近代1.jpg'],          chartType: 'sunburst',
+          chartTitle: '近代中西建筑元素融合旭日图',
+          chartData: [
+            {
+              name: '传统基座',
+              children: [
+                { name: '木构梁架', value: 15 },
+                { name: '院落格局', value: 12 },
+                { name: '坡屋顶', value: 10 },
+                { name: '彩画雕刻', value: 8 }
+              ]
+            },
+            {
+              name: '外来层叠',
+              children: [
+                { name: '拱券柱式', value: 10 },
+                { name: '水泥钢铁', value: 8 },
+                { name: '玻璃门窗', value: 7 },
+                { name: '外廊阳台', value: 9 }
+              ]
+            },
+            {
+              name: '融合创新',
+              children: [
+                { name: '骑楼式', value: 8 },
+                { name: '石库门', value: 7 },
+                { name: '碉楼式', value: 6 },
+                { name: '别墅式', value: 5 }
+              ]
+            }
+          ],
+extraImages: ['imgs/近代2.jpg', 'imgs/近代3.jpg', 'imgs/近代4.jpg']        },
+        
+        hero: {
+          title: '立体的文化 · 民居基因',
+          desc: '中国民居远非遮风避雨之所，它是哲学、礼制、宗族、地域、民族的"活态博物馆"。从天人合一的宇宙观到长幼有序的伦理，从因地制宜的材料智慧到聚族而居的社会结构，一砖一瓦皆可解读。点击时间轴上各时期节点，深入探索七千年居住文明的演进密码。',
+          images: ['https://picsum.photos/400/250?grayscale&seed=vernacular1', 'https://picsum.photos/400/250?grayscale&seed=vernacular2'],
+          chartType: 'treemap',
+          chartTitle: '民居文化维度矩形树图',
+          chartData: [
+            { name: '哲学思想', value: 25 },
+            { name: '礼制伦理', value: 22 },
+            { name: '宗族结构', value: 18 },
+            { name: '地域气候', value: 20 },
+            { name: '民族文化', value: 15 },
+            { name: '技术材料', value: 12 }
+          ],
+          extraImages: ['https://picsum.photos/200/140?grayscale&seed=philosophy', 'https://picsum.photos/200/140?grayscale&seed=ethics', 'https://picsum.photos/200/140?grayscale&seed=clan']
+        }
+      };
+
+      // 渲染图表函数
+      function renderChart(containerId, type, chartTitle, chartData, chartNodes, chartLinks) {
+        const dom = document.getElementById(containerId);
+        if (!dom) return;
+        
+        // 销毁旧实例避免冲突
+        if (dom._echartInstance) {
+          dom._echartInstance.dispose();
+        }
+        
+        const chart = echarts.init(dom);
+        dom._echartInstance = chart;
+        let option = {};
+        
+        const baseColor = ['#c9a87c', '#b08968', '#8b5a3c', '#6b4e3a', '#a58364', '#d4b896', '#e8d5c0', '#9c7a5c'];
+        
+        switch(type) {
+          case 'funnel':
+            option = {
+              title: { text: chartTitle, left: 'center', top: 10, textStyle: { color: '#4d3722', fontSize: 16, fontWeight: 'normal' } },
+              tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
+              series: [{
+                type: 'funnel',
+                left: '10%',
+                right: '10%',
+                top: 60,
+                bottom: 20,
+                minSize: '15%',
+                maxSize: '100%',
+                gap: 2,
+                label: { show: true, position: 'inside', fontSize: 13, color: '#fff' },
+                itemStyle: { borderColor: '#fcf7f1', borderWidth: 2 },
+                data: chartData
+              }]
+            };
+            break;
+            
+          case 'sunburst':
+            option = {
+              title: { text: chartTitle, left: 'center', top: 10, textStyle: { color: '#4d3722', fontSize: 16, fontWeight: 'normal' } },
+              tooltip: { trigger: 'item' },
+              series: {
+                type: 'sunburst',
+                data: chartData,
+                radius: [0, '90%'],
+                center: ['50%', '55%'],
+                itemStyle: { borderRadius: 4, borderWidth: 2, borderColor: '#fcf7f1' },
+                label: { rotate: 'radial', fontSize: 11, color: '#3a2c1c' },
+                emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.2)' } }
+              }
+            };
+            break;
+            
+          case 'chord':
+            option = {
+              title: { text: chartTitle, left: 'center', top: 10, textStyle: { color: '#4d3722', fontSize: 16, fontWeight: 'normal' } },
+              tooltip: { trigger: 'item' },
+              series: [{
+                type: 'chord',
+                data: chartNodes,
+                links: chartLinks,
+                itemStyle: { borderWidth: 1, borderColor: '#fcf7f1' },
+                lineStyle: { color: 'source', curveness: 0.3 },
+                label: { fontSize: 11, color: '#3a2c1c' },
+                edgeSymbol: ['circle', 'arrow'],
+                edgeSymbolSize: [4, 8]
+              }]
+            };
+            break;
+            
+          case 'treemap':
+            option = {
+              title: { text: chartTitle, left: 'center', top: 10, textStyle: { color: '#4d3722', fontSize: 16, fontWeight: 'normal' } },
+              tooltip: { trigger: 'item', formatter: '{b}: {c}' },
+              series: [{
+                type: 'treemap',
+                data: chartData,
+                roam: false,
+                breadcrumb: { show: false },
+                label: { show: true, fontSize: 14, fontWeight: 'bold', color: '#fff' },
+                itemStyle: { borderColor: '#fcf7f1', borderWidth: 3 },
+                levels: [{ itemStyle: { borderColor: '#fcf7f1', borderWidth: 3, gapWidth: 1 } }]
+              }]
+            };
+            break;
+            
+          case 'sankey':
+            option = {
+              title: { text: chartTitle, left: 'center', top: 10, textStyle: { color: '#4d3722', fontSize: 16, fontWeight: 'normal' } },
+              tooltip: { trigger: 'item' },
+              series: [{
+                type: 'sankey',
+                data: chartNodes,
+                links: chartLinks,
+                emphasis: { focus: 'adjacency' },
+                lineStyle: { color: 'gradient', curveness: 0.5 },
+                label: { fontSize: 12, color: '#3a2c1c' },
+                nodeWidth: 20,
+                nodeGap: 12
+              }]
+            };
+            break;
+        }
+        
+        chart.setOption(option);
+        
+        // 响应式调整
+        const resizeHandler = () => chart.resize();
+        window.addEventListener('resize', resizeHandler);
+        dom._resizeHandler = resizeHandler;
+      }
+        // ============ 汉唐和弦图 - 建筑文化交流 ============
+              // ============ 汉唐和弦图（改为关系图） ============
+      function renderChordChart(containerId) {
+        const dom = document.getElementById(containerId);
+        if (!dom) return;
+        if (dom._echartInstance) dom._echartInstance.dispose();
+        
+        const chart = echarts.init(dom);
+        dom._echartInstance = chart;
+        
+        const nodes = [
+          { id: '中原木构', name: '中原木构', symbolSize: 55, category: 0 },
+          { id: '游牧毡帐', name: '游牧毡帐', symbolSize: 42, category: 1 },
+          { id: '西域砖石', name: '西域砖石', symbolSize: 42, category: 1 },
+          { id: '印度佛寺', name: '印度佛寺', symbolSize: 48, category: 2 },
+          { id: '南方干栏', name: '南方干栏', symbolSize: 38, category: 3 },
+          { id: '高句丽石构', name: '高句丽石构', symbolSize: 38, category: 4 }
+        ];
+        
+        const links = [
+          { source: '中原木构', target: '游牧毡帐', value: 8 },
+          { source: '中原木构', target: '西域砖石', value: 7 },
+          { source: '中原木构', target: '印度佛寺', value: 9 },
+          { source: '中原木构', target: '南方干栏', value: 6 },
+          { source: '西域砖石', target: '印度佛寺', value: 5 },
+          { source: '游牧毡帐', target: '西域砖石', value: 4 },
+          { source: '南方干栏', target: '印度佛寺', value: 3 },
+          { source: '中原木构', target: '高句丽石构', value: 5 },
+          { source: '高句丽石构', target: '西域砖石', value: 2 }
+        ];
+        
+        const categories = [
+          { name: '中原核心' },
+          { name: '北方游牧' },
+          { name: '西域佛寺' },
+          { name: '南方百越' },
+          { name: '东北亚' }
+        ];
+        
+        const option = {
+          title: {
+            text: '汉唐建筑文化交流关系图',
+            left: 'center',
+            top: 8,
+            textStyle: { color: '#4d3722', fontSize: 16, fontWeight: '500' }
+          },
+          tooltip: {
+            formatter: function(params) {
+              if (params.dataType === 'edge') {
+                return `<b>${params.data.source}</b> → <b>${params.data.target}</b><br/>交流强度: ${params.data.value}`;
+              }
+              return `<b>${params.name}</b><br/>所属: ${categories[params.data.category]?.name || ''}`;
+            }
+          },
+          legend: {
+            data: categories.map(c => c.name),
+            bottom: 10,
+            textStyle: { fontSize: 11, color: '#4d3722' }
+          },
+          series: [{
+            type: 'graph',
+            layout: 'force',
+            force: {
+              repulsion: 350,
+              edgeLength: [120, 250],
+              gravity: 0.15
+            },
+            roam: true,
+            draggable: true,
+            categories: categories,
+            data: nodes,
+            links: links,
+            label: {
+              show: true,
+              fontSize: 12,
+              color: '#2e241b',
+              fontWeight: '500'
+            },
+            emphasis: {
+              focus: 'adjacency',
+              itemStyle: { shadowBlur: 15, shadowColor: 'rgba(0,0,0,0.3)' },
+              lineStyle: { width: 4, opacity: 0.9 }
+            },
+            lineStyle: {
+              color: 'source',
+              curveness: 0.3,
+              opacity: 0.5,
+              width: 2
+            },
+            itemStyle: {
+              borderColor: '#fff',
+              borderWidth: 2,
+              shadowBlur: 5,
+              shadowColor: 'rgba(0,0,0,0.2)'
+            }
+          }]
+        };
+        
+        chart.setOption(option);
+        const resizeHandler = () => chart.resize();
+        window.addEventListener('resize', resizeHandler);
+        dom._resizeHandler = resizeHandler;
+      }
+      // ============ 汉唐桑基图 - 技术传播路径 ============
+      function renderSankeyChart(containerId) {
+        const dom = document.getElementById(containerId);
+        if (!dom) return;
+        if (dom._echartInstance) dom._echartInstance.dispose();
+        
+        const chart = echarts.init(dom);
+        dom._echartInstance = chart;
+        
+        const nodes = [
+          { name: '汉代木构', itemStyle: { color: '#8B4513' } },
+          { name: '丝绸之路', itemStyle: { color: '#DAA520' } },
+          { name: '佛教东传', itemStyle: { color: '#CD853F' } },
+          { name: '唐代殿堂', itemStyle: { color: '#A0522D' } },
+          { name: '斗拱体系', itemStyle: { color: '#6B3A2E' } },
+          { name: '庑殿顶', itemStyle: { color: '#8B6914' } },
+          { name: '歇山顶', itemStyle: { color: '#9B7B4A' } },
+          { name: '须弥座', itemStyle: { color: '#B8860B' } },
+          { name: '琉璃瓦', itemStyle: { color: '#C4A35A' } },
+          { name: '毡帐穹顶', itemStyle: { color: '#D2691E' } },
+          { name: '高足家具', itemStyle: { color: '#A0724E' } }
+        ];
+        
+        const links = [
+          { source: '汉代木构', target: '斗拱体系', value: 8 },
+          { source: '汉代木构', target: '庑殿顶', value: 6 },
+          { source: '丝绸之路', target: '毡帐穹顶', value: 5 },
+          { source: '丝绸之路', target: '琉璃瓦', value: 4 },
+          { source: '佛教东传', target: '须弥座', value: 7 },
+          { source: '佛教东传', target: '歇山顶', value: 5 },
+          { source: '斗拱体系', target: '唐代殿堂', value: 9 },
+          { source: '庑殿顶', target: '唐代殿堂', value: 7 },
+          { source: '歇山顶', target: '唐代殿堂', value: 8 },
+          { source: '须弥座', target: '唐代殿堂', value: 6 },
+          { source: '琉璃瓦', target: '唐代殿堂', value: 5 },
+          { source: '毡帐穹顶', target: '高足家具', value: 4 },
+          { source: '高足家具', target: '唐代殿堂', value: 6 }
+        ];
+        
+        const option = {
+          title: {
+            text: '技术传播·影响路径桑基图',
+            left: 'center',
+            top: 8,
+            textStyle: { color: '#4d3722', fontSize: 15, fontWeight: '500' }
+          },
+          tooltip: {
+            trigger: 'item',
+            formatter: function(params) {
+              if (params.dataType === 'edge') {
+                return `${params.data.source} → ${params.data.target}<br/>影响强度: ${params.data.value}`;
+              }
+              return `${params.name}`;
+            }
+          },
+          series: [{
+            type: 'sankey',
+            data: nodes,
+            links: links,
+            emphasis: { focus: 'adjacency' },
+            nodeWidth: 20,
+            nodeGap: 14,
+            label: { 
+              show: true, 
+              fontSize: 10, 
+              color: '#3a2c1c'
+            },
+            lineStyle: { 
+              color: 'gradient', 
+              curveness: 0.5,
+              opacity: 0.4
+            }
+          }]
+        };
+        
+        chart.setOption(option);
+        const resizeHandler = () => chart.resize();
+        window.addEventListener('resize', resizeHandler);
+        dom._resizeHandler = resizeHandler;
+      }
+
+      // ============ 明清精美桑基图 - 地域民居类型分布 ============
+      function renderMingqingSankey(containerId) {
+        const dom = document.getElementById(containerId);
+        if (!dom) return;
+        if (dom._echartInstance) dom._echartInstance.dispose();
+        
+        const chart = echarts.init(dom);
+        dom._echartInstance = chart;
+        
+        const nodes = [
+          { name: '华北平原', itemStyle: { color: '#8B4513', borderColor: '#fff', borderWidth: 2 } },
+          { name: '黄土高原', itemStyle: { color: '#D2691E', borderColor: '#fff', borderWidth: 2 } },
+          { name: '江南水乡', itemStyle: { color: '#2E8B57', borderColor: '#fff', borderWidth: 2 } },
+          { name: '岭南地区', itemStyle: { color: '#CD853F', borderColor: '#fff', borderWidth: 2 } },
+          { name: '闽粤沿海', itemStyle: { color: '#B8860B', borderColor: '#fff', borderWidth: 2 } },
+          { name: '云贵山地', itemStyle: { color: '#6B8E23', borderColor: '#fff', borderWidth: 2 } },
+          { name: '川渝盆地', itemStyle: { color: '#708090', borderColor: '#fff', borderWidth: 2 } },
+          { name: '青藏高原', itemStyle: { color: '#A0522D', borderColor: '#fff', borderWidth: 2 } },
+          { name: '四合院', itemStyle: { color: '#C41E3A', borderColor: '#fff', borderWidth: 2 } },
+          { name: '窑洞', itemStyle: { color: '#E67E22', borderColor: '#fff', borderWidth: 2 } },
+          { name: '天井院', itemStyle: { color: '#27AE60', borderColor: '#fff', borderWidth: 2 } },
+          { name: '土楼', itemStyle: { color: '#E74C3C', borderColor: '#fff', borderWidth: 2 } },
+          { name: '围龙屋', itemStyle: { color: '#F39C12', borderColor: '#fff', borderWidth: 2 } },
+          { name: '吊脚楼', itemStyle: { color: '#3498DB', borderColor: '#fff', borderWidth: 2 } },
+          { name: '竹楼', itemStyle: { color: '#1ABC9C', borderColor: '#fff', borderWidth: 2 } },
+          { name: '碉楼', itemStyle: { color: '#9B59B6', borderColor: '#fff', borderWidth: 2 } },
+          { name: '马头墙天井', itemStyle: { color: '#2ECC71', borderColor: '#fff', borderWidth: 2 } },
+          { name: '一颗印', itemStyle: { color: '#E91E63', borderColor: '#fff', borderWidth: 2 } }
+        ];
+        
+        const links = [
+          { source: '华北平原', target: '四合院', value: 22 },
+          { source: '黄土高原', target: '窑洞', value: 18 },
+          { source: '黄土高原', target: '四合院', value: 8 },
+          { source: '江南水乡', target: '天井院', value: 15 },
+          { source: '江南水乡', target: '马头墙天井', value: 12 },
+          { source: '岭南地区', target: '围龙屋', value: 10 },
+          { source: '岭南地区', target: '天井院', value: 8 },
+          { source: '闽粤沿海', target: '土楼', value: 14 },
+          { source: '闽粤沿海', target: '围龙屋', value: 9 },
+          { source: '闽粤沿海', target: '碉楼', value: 7 },
+          { source: '云贵山地', target: '吊脚楼', value: 16 },
+          { source: '云贵山地', target: '竹楼', value: 8 },
+          { source: '川渝盆地', target: '吊脚楼', value: 10 },
+          { source: '川渝盆地', target: '天井院', value: 7 },
+          { source: '川渝盆地', target: '一颗印', value: 6 },
+          { source: '青藏高原', target: '碉楼', value: 12 },
+          { source: '闽粤沿海', target: '四合院', value: 5 },
+          { source: '江南水乡', target: '四合院', value: 6 },
+          { source: '岭南地区', target: '碉楼', value: 5 }
+        ];
+        
+        const option = {
+          title: {
+            text: '明清民居·地域类型分布桑基图',
+            left: 'center',
+            top: 10,
+            textStyle: { color: '#4d3722', fontSize: 16, fontWeight: '500' }
+          },
+          tooltip: {
+            trigger: 'item',
+            triggerOn: 'mousemove',
+            formatter: function(params) {
+              if (params.dataType === 'edge') {
+                return `<strong>${params.data.source}</strong> → <strong>${params.data.target}</strong><br/>分布密度: ${params.data.value}`;
+              }
+              return `<strong>${params.name}</strong>`;
+            }
+          },
+          series: [{
+            type: 'sankey',
+            data: nodes,
+            links: links,
+            emphasis: { 
+              focus: 'adjacency',
+              lineStyle: { opacity: 0.8, width: 3 }
+            },
+            nodeWidth: 22,
+            nodeGap: 14,
+            layoutIterations: 64,
+            label: { 
+              show: true, 
+              fontSize: 11, 
+              color: '#2e241b',
+              fontWeight: '500'
+            },
+            lineStyle: { 
+              color: 'gradient', 
+              curveness: 0.5,
+              opacity: 0.35
+            }
+          }]
+        };
+        
+        chart.setOption(option);
+        const resizeHandler = () => chart.resize();
+        window.addEventListener('resize', resizeHandler);
+        dom._resizeHandler = resizeHandler;
+      }
+
+      // 打开弹窗
+      function openModal(topicKey) {
+        const data = knowledgeBase[topicKey] || knowledgeBase.ancient;
+        modalTitle.innerText = data.title;
+        
+        let imagesHtml = '';
+        if (data.images && data.images.length > 0) {
+          imagesHtml = data.images.map(img => 
+            `<div class="modal-img" style="background-image:url('${img}');"></div>`
+          ).join('');
+        }
+        
+        let extraImagesHtml = '';
+        if (data.extraImages && data.extraImages.length > 0) {
+          extraImagesHtml = data.extraImages.map(img => 
+            `<div class="extra-img" style="background-image:url('${img}');"></div>`
+          ).join('');
+        }
+        
+        const chartId1 = 'modalChart1_' + topicKey;
+const chartId2 = 'modalChart2_' + topicKey;
+
+let chartHtml = '';
+if (topicKey === 'hantang') {
+  // 汉唐：双图表并排布局
+  chartHtml = `
+    <div class="chart-row">
+      <div class="chart-box" id="${chartId1}"></div>
+      <div class="chart-box" id="${chartId2}"></div>
+    </div>
+  `;
+} else if (topicKey === 'mingqing') {
+  // 明清：大尺寸桑基图
+  chartHtml = `
+    <div class="chart-row">
+      <div class="chart-box chart-box-full" id="${chartId1}"></div>
+    </div>
+  `;
+} else {
+  // 其他时期：单图表
+  const isSankeyOrChord = (data.chartType === 'sankey' || data.chartType === 'chord');
+  const chartBoxClass = isSankeyOrChord ? 'chart-box chart-box-full' : 'chart-box';
+  chartHtml = `
+    <div class="chart-row">
+      <div class="${chartBoxClass}" id="${chartId1}"></div>
+    </div>
+  `;
+}
+
+let html = `
+  <div class="modal-text-section">
+    <div class="modal-desc">${data.desc}</div>
+    <div class="modal-image-group">${imagesHtml}</div>
+  </div>
+  ${chartHtml}
+  <div class="extra-images">
+    ${extraImagesHtml}
+  </div>
+  <div class="modal-tip">
+    ※ ${data.chartTitle || ''} · 图片占位可替换为遗址照片、出土明器线图或画像砖摹本
+  </div>
+`;
+        
+        modalBody.innerHTML = html;
+        modalOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // 延迟渲染图表确保DOM就绪
+        // 延迟渲染图表确保DOM就绪
+setTimeout(() => {
+  if (topicKey === 'hantang') {
+  // 汉唐：渲染双图表 - 增加延迟确保DOM就绪
+  setTimeout(() => {
+    renderChordChart(chartId1);
+    renderSankeyChart(chartId2);
+  }, 400);
+  } else if (topicKey === 'mingqing') {
+    // 明清：渲染精美桑基图
+    renderMingqingSankey(chartId1);
+  } else if (data.chartType && data.chartData) {
+    renderChart(
+      chartId1, 
+      data.chartType, 
+      data.chartTitle, 
+      data.chartData, 
+      data.chartNodes || null, 
+      data.chartLinks || null
+    );
+  }
+}, 200);
+      }
+
+      // 关闭弹窗
+      function closeModal() {
+    modalOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+    
+    // 立即清理所有echarts实例（不延迟）
+    const chartDoms = modalBody.querySelectorAll('[id^="modalChart"]');
+    chartDoms.forEach(dom => {
+      if (dom._echartInstance) {
+        dom._echartInstance.dispose();
+        dom._echartInstance = null;
+        if (dom._resizeHandler) {
+          window.removeEventListener('resize', dom._resizeHandler);
+          dom._resizeHandler = null;
+        }
+      }
+    });
+    
+    // 延迟清空内容，确保动画完成
+    setTimeout(() => {
+      modalBody.innerHTML = '';
+    }, 400);
+  }
+
+      // 绑定点击事件
+      document.querySelectorAll('[data-topic]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const topic = el.getAttribute('data-topic');
+          if(topic) openModal(topic);
+        });
+      });
+      
+      document.querySelectorAll('.node-dot').forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const parent = dot.closest('.timeline-node');
+          if(parent) {
+            const content = parent.querySelector('[data-topic]');
+            if(content) openModal(content.getAttribute('data-topic'));
+          }
+        });
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+      document.addEventListener('keydown', (e) => { 
+        if(e.key === 'Escape') closeModal(); 
+      });
+
+      // 导航平滑滚动
+           // 导航平滑滚动
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.addEventListener('click', e => {
+          const href = a.getAttribute('href');
+          if (href.startsWith('#')) {
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+    })();
+  </script>
+ <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+<script>
+  new CozeWebSDK.WebChatClient({
+    config: {
+      bot_id: '7630147707260305442',
+      islframe: false
+    },
+    componentProps: {
+      title: 'Coze',
+      layout: 'pc',              // 'pc' | 'mobile' | 'auto'，移动端模式更小
+      width: '360px',            // 自定义宽度
+      height: '500px',           // 自定义高度
+    },
+    auth: {
+      type: 'token',
+      token: 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX',
+      onRefreshToken: function () {
+        return 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX'
+      }
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>闽派建筑 · 悬停鉴古</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #3a352d;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', serif;
+            padding: 24px;
+        }
+
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: #fcf7ef;
+            border-radius: 36px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.25);
+            padding: 30px 30px 40px;
+            transition: all 0.2s;
+            border: 1px solid #d6c5b2;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-weight: 500;
+            font-size: 2.6rem;
+            letter-spacing: 8px;
+            color: #7a3e1a;
+            text-align: center;
+            margin-bottom: 6px;
+            margin-top: 0;
+            text-shadow: 2px 2px 0 rgba(210, 170, 120, 0.25);
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #8b5e3c;
+            font-style: italic;
+            border-bottom: 1.5px dashed #b29172;
+            padding-bottom: 14px;
+            font-size: 1.2rem;
+        }
+
+        /* 图片容器 + 热区 */
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(180, 140, 100, 0.3), 0 16px 28px -8px rgba(0,0,0,0.4);
+            background: #362e26;
+            line-height: 0;
+        }
+
+        .arch-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 20px;
+            transition: filter 0.2s;
+            pointer-events: none;
+        }
+
+        .hotspot-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .hotspot {
+            position: absolute;
+            cursor: help;
+            pointer-events: auto;
+            border-radius: 10px;
+            transition: background 0.25s, box-shadow 0.2s, border 0.15s;
+            background: transparent;
+            border: 2px solid transparent;
+        }
+
+        .hotspot:hover {
+            background: rgba(210, 150, 70, 0.18);
+            border: 2.5px solid #d98f2e;
+            box-shadow: 0 0 0 4px rgba(220, 150, 30, 0.3), inset 0 0 0 3px rgba(255, 240, 180, 0.5);
+            backdrop-filter: blur(1px);
+        }
+
+        /* ★ 左侧抽拉信息面板 (原先右侧，现改为左侧滑出) */
+        .info-panel-slide {
+            position: absolute;
+            top: 0;
+            left: -400px;           /* 改为从左侧隐藏 */
+            width: 380px;
+            max-width: 88%;
+            height: 100%;
+            background: rgba(250, 242, 230, 0.96);
+            backdrop-filter: blur(10px);
+            box-shadow: 8px 0 30px rgba(0, 0, 0, 0.2);  /* 阴影方向调整 */
+            border-right: 8px solid #b35e1e;            /* 改为右边框装饰 (视觉上像左侧抽拉) */
+            border-left: none;
+            padding: 30px 26px;
+            display: flex;
+            flex-direction: column;
+            transition: left 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.0);
+            z-index: 25;
+            border-radius: 0 28px 28px 0;              /* 圆角调整为右侧圆角，左侧平齐 */
+            color: #2f1f0f;
+            pointer-events: none;
+            overflow-y: auto;
+        }
+
+        .info-panel-slide.active {
+            left: 0;                /* 滑入显示 */
+        }
+
+        .panel-inner {
+            opacity: 0;
+            transform: translateX(-20px);   /* 配合左侧出现动画 */
+            transition: opacity 0.3s ease 0.1s, transform 0.35s ease 0.1s;
+        }
+
+        .info-panel-slide.active .panel-inner {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .info-title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            border-bottom: 1.5px dashed #b29172;
+            padding-bottom: 14px;
+        }
+
+        .info-name {
+            font-size: 2.0rem;
+            font-weight: 650;
+            color: #7b3f0e;
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        .info-tag {
+            background: #e1c7a8;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 1.0rem;
+            color: #3d2816;
+            font-weight: 500;
+            border: 1px solid #b27a4a;
+        }
+
+        .info-desc {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            color: #3e2a17;
+            margin: 0 0 20px 0;
+        }
+
+        .click-hint {
+            margin-top: auto;
+            font-size: 1.0rem;
+            color: #7a5e44;
+            background: #ecdccb;
+            padding: 12px 18px;
+            border-radius: 40px;
+            text-align: center;
+            font-style: italic;
+            border: 1px solid #c7a67e;
+        }
+
+        .hint-note {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+            font-size: 1.0rem;
+            color: #7a5e44;
+        }
+
+        .hint-note i {
+            font-style: normal;
+            background: #e8d7c2;
+            padding: 4px 18px;
+            border-radius: 40px;
+            border: 1px solid #b8946e;
+        }
+
+        /* 轮播弹窗 */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(20, 15, 10, 0.9);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .lightbox-content {
+            max-width: 960px;
+            width: 100%;
+            background: #faf0e2;
+            border-radius: 48px 16px 48px 16px;
+            padding: 26px 26px 36px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+            position: relative;
+            border-left: 12px solid #b35e1e;
+        }
+
+        .lightbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 8px;
+        }
+
+        .lightbox-title {
+            font-size: 2.0rem;
+            color: #5e2f0e;
+            font-weight: 550;
+            letter-spacing: 2px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 38px;
+            cursor: pointer;
+            color: #7b4a1e;
+            line-height: 1;
+            padding: 0 10px;
+            transition: transform 0.2s;
+        }
+        .close-btn:hover { transform: scale(1.2); color: #b3510a; }
+
+        .carousel-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide {
+            display: flex;
+            overflow: hidden;
+            border-radius: 28px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+            background: #d9c6b0;
+        }
+
+        .carousel-images {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .carousel-images img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            flex-shrink: 0;
+            border-radius: 24px;
+            background: #6f5540;
+            aspect-ratio: 16 / 10;
+        }
+
+        .carousel-btn {
+            background: rgba(215, 180, 140, 0.9);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #3f260f;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            transition: 0.15s;
+            margin: 0 12px;
+            backdrop-filter: blur(4px);
+            border: 1.5px solid #b35e1e;
+        }
+        .carousel-btn:hover {
+            background: #ebd3b5;
+            transform: scale(1.05);
+        }
+        .carousel-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            background: #bbaa96;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 22px;
+        }
+        .dot {
+            width: 14px; height: 14px;
+            background: #b59570;
+            border-radius: 20px;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dot.active {
+            background: #914d1a;
+            width: 32px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 700px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+            .info-panel-slide { width: 300px; left: -320px; }
+            .info-name { font-size: 1.5rem; }
+        }
+
+        /* 内部文字等 */
+        .info-panel-slide .panel-inner, .click-hint {
+            pointer-events: none;
+        }
+            /* ========== 左侧竖排派系导航栏 ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110px;
+      height: 100vh;
+      background: rgba(249, 245, 238, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-right: 2px solid #a77b50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #c9b896;
+      width: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      transition: all 0.3s ease;
+      width: 100%;
+      padding: 8px 0;
+    }
+
+    .home-link {
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      gap: 2px;
+    }
+
+    .home-link i {
+      font-size: 0.9rem;
+      color: #a77b50;
+    }
+
+    .home-link:hover {
+      color: #8b5a2b;
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      padding: 10px 0;
+    }
+
+    .brand-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #533e28;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    .brand-sub {
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: #8b6f4c;
+      font-weight: 300;
+      margin-top: 4px;
+      writing-mode: vertical-rl;
+    }
+
+    .brand-link:hover {
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link:hover .brand-text {
+      color: #8b5a2b;
+    }
+
+    .nav-divider {
+      width: 60%;
+      height: 1px;
+      background: #c9b896;
+      margin: 4px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      padding: 12px 8px;
+      border-radius: 0px;
+      transition: all 0.3s ease;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      width: 100%;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .nav-item:hover {
+      background: rgba(167, 123, 80, 0.1);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+    }
+
+    .nav-item.active {
+      background: rgba(167, 123, 80, 0.15);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+    }
+
+    /* body 左侧留出导航栏空间 */
+    body {
+      padding-left: 130px !important;
+      padding-top: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 80px;
+        padding: 15px 0;
+      }
+      
+      .brand-text {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      
+      .nav-item {
+        padding: 10px 4px;
+        font-size: 0.6rem;
+      }
+      
+      .nav-icon {
+        font-size: 1rem;
+      }
+      
+      .nav-name {
+        font-size: 0.65rem;
+      }
+      
+      body {
+        padding-left: 90px !important;
+      }
+    }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+    <!-- 左侧：返回首页 + 派系解构 -->
+    <div class="nav-left">
+      <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+      <a href="architecture-schools.html" class="nav-link brand-link">
+        <span class="brand-text">派系解构</span>
+        <span class="brand-sub">GENIUS LOCI</span>
+      </a>
+    </div>
+
+    <!-- 右侧：六大派系导航 -->
+    <div class="nav-right">
+      <a href="hui.html" class="nav-item">
+        <span class="nav-name">徽派</span>
+      </a>
+      <a href="jin.html" class="nav-item">
+        <span class="nav-name">京派</span>
+      </a>
+      <a href="jing.html" class="nav-item">
+        <span class="nav-name">晋派</span>
+      </a>
+      <a href="chuan.html" class="nav-item">
+        <span class="nav-name">川派</span>
+      </a>
+      <a href="su.html" class="nav-item">
+        <span class="nav-name">苏派</span>
+      </a>
+      <a href="min.html" class="nav-item active">
+        <span class="nav-name">闽派</span>
+      </a>
+    </div>
+  </nav>
+<div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; max-width:1300px; width:100%; margin:0 auto; flex-wrap:wrap;">
+  <div style="flex-shrink:0;">
+    <div onclick="window.location.href='min.html'" style="display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;border:2px solid #a77b50;background:rgba(249,245,238,0.9);cursor:pointer;transition:all 0.3s;box-shadow:0 2px 10px rgba(0,0,0,0.15);flex-shrink:0;" onmouseenter="this.style.background='rgba(167,123,80,0.2)';this.style.transform='scale(1.1)'" onmouseleave="this.style.background='rgba(249,245,238,0.9)';this.style.transform='scale(1)'">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5a4028" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </div>
+  </div>
+  <h1 style="margin-bottom:0;">· 闽 南 古 厝 ·</h1>
+  <div style="width:50px; flex-shrink:0;"></div>
+</div>
+    <div class="subtitle">燕尾凌空 · 红砖古厝</div>
+
+    <!-- 图片交互区 -->
+    <div class="image-wrapper" id="imageWrapper">
+        <!-- 请将闽派建筑图片放在 img 文件夹下，文件名为 闽派.png，或自行修改 src -->
+        <img class="arch-image" src="imgs/闽派建筑.png
+        " alt="闽派建筑 · 燕尾脊 马鞍墙 红砖厝 三雕" id="mainImage">
+
+        <!-- 热区层: 根据描述精准划分区域 (依照上传图片标注) -->
+        <div class="hotspot-layer">
+            <!-- 1. 顶部：燕尾脊与多重歇山顶 (最上方黄色框) -->
+            <div class="hotspot" id="hotspot-yanwei"
+                 data-name="燕尾脊 · 重檐歇山顶"
+                 data-desc="闽南建筑标志性符号——燕尾脊，屋脊弧线优美，末端分叉如燕尾，寓意家族兴旺。主厝与护厝三重燕尾高低错落，形成重檐歇山顶轮廓，气韵灵动。"
+                 data-gallery='["img4/yanwei1.jpg"]'
+                 style="top: 10%; left: 0%; width: 100%; height: 22%; border-top-left-radius: 20px; border-top-right-radius: 20px;">
+            </div>
+
+            <!-- 2. 上部山墙：马鞍墙 (两侧黄色框，合并为一个连续热区，或分左右，这里为了体验设置左右两个) -->
+            <div class="hotspot" id="hotspot-maan-right"
+                 data-name="马鞍墙 · 右"
+                 data-desc="右侧护厝马鞍墙，曲线柔和，与左侧呼应。红砖白石，体现闽南‘红墙白石’经典配色，防潮耐腐。"
+                 data-gallery='["img4/maan_right1.jpg"]'
+                 style="top: 38%; left: 66%; width: 25%; height: 28%;">
+            </div>
+
+            <!-- 3. 红砖古厝墙体 (中下部两侧) 大面积红砖区域 -->
+            
+            <div class="hotspot" id="hotspot-redbrick-right"
+                 data-name="红砖古厝 · 右墙"
+                 data-desc="右侧护厝红砖墙，大面积烟炙砖砌筑，底部白石防潮。竖条窗点缀，古朴厚重。"
+                 data-gallery='["img4/brick_right1.jpg"]'
+                 style="top: 64%; left: 66%; width: 25%; height: 25%;">
+            </div>
+
+            <!-- 4. 中部装饰：闽南三雕 (木雕、石雕、砖雕集中区域) -->
+            <div class="hotspot" id="hotspot-sandiao"
+                 data-name="闽南三雕 · 木石砖雕"
+                 data-desc="主厝与护厝交接处、门楣上方布满木雕、石雕、砖雕。屋脊龙纹、斗拱花鸟，工艺繁复，印证‘无雕不成厝’。"
+                 data-gallery='["img4/diao1.jpg"]'
+                 style="top: 40%; left: 30%; width: 40%; height: 18%;">
+            </div>
+
+            <!-- 5. 下部主入口：门堵石雕 (最下方中间) -->
+            <div class="hotspot" id="hotspot-doorway"
+                 data-name="门堵石雕 · 主入口"
+                 data-desc="大门两侧对看堵石雕，花鸟瑞兽吉祥图案，线条细腻，闽南石雕精华。门楣牌匾与木雕尽显庄重。"
+                 data-gallery='["img4/door_carve1.jpg"]'
+                 style="top: 60%; left: 38%; width: 24%; height: 28%;">
+            </div>
+        </div>
+
+        <!-- ★ 左侧抽拉信息面板 (改为左侧滑出) -->
+        <div class="info-panel-slide" id="slidePanel">
+            <div class="panel-inner">
+                <div class="info-title">
+                    <span class="info-name" id="displayName">闽派建筑</span>
+                    <span class="info-tag" id="displayTag">悬停探微</span>
+                </div>
+                <div class="info-desc" id="displayDesc">
+                    将鼠标移至图中燕尾脊、马鞍墙、红砖墙、三雕或门堵石雕上，信息从左侧滑出。
+                </div>
+                <div class="click-hint">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint-note">
+        <i> 悬停浏览 </i>
+    </div>
+</div>
+
+<!-- 轮播弹窗 -->
+<div class="lightbox-modal" id="lightboxModal">
+    <div class="lightbox-content">
+        <div class="lightbox-header">
+            <span class="lightbox-title" id="modalTitle">燕尾脊 · 图</span>
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="carousel-container">
+            <button class="carousel-btn" id="prevBtn" aria-label="上一张">←</button>
+            <div class="carousel-slide">
+                <div class="carousel-images" id="carouselImages"></div>
+            </div>
+            <button class="carousel-btn" id="nextBtn" aria-label="下一张">→</button>
+        </div>
+        <div class="carousel-dots" id="carouselDots"></div>
+        <div style="text-align: right; margin-top: 16px; color: #6b4e31; font-size: 1.0rem; padding-right: 10px;">
+            <span id="currentIndexSpan">1</span> / <span id="totalCountSpan">3</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        // 抽拉面板逻辑 —— 左侧滑出
+        const slidePanel = document.getElementById('slidePanel');
+        const displayName = document.getElementById('displayName');
+        const displayTag = document.getElementById('displayTag');
+        const displayDesc = document.getElementById('displayDesc');
+        const hotspots = document.querySelectorAll('.hotspot');
+        const wrapper = document.getElementById('imageWrapper');
+
+        const defaultTitle = '闽派建筑 · 古韵';
+        const defaultTag = '燕尾马鞍 · 红砖白石';
+        const defaultDesc = '将鼠标移至图中燕尾脊、马鞍墙、红砖厝、三雕或门堵石雕，信息从左侧滑出。点击热区查看图集。';
+
+        function showPanelForHotspot(hotspot) {
+            const name = hotspot.dataset.name;
+            const desc = hotspot.dataset.desc;
+            if (!name || !desc) return;
+
+            let displayTitle = name;
+            let tagText = '';
+            if (name.includes('燕尾')) tagText = '燕尾归脊 · 重檐';
+            else if (name.includes('马鞍')) tagText = '马鞍山墙 · 韵律';
+            else if (name.includes('红砖')) tagText = '红墙白石 · 古厝';
+            else if (name.includes('三雕')) tagText = '无雕不成厝';
+            else if (name.includes('门堵')) tagText = '对看堵 · 石雕';
+            else tagText = '闽派精粹';
+            
+            displayName.textContent = displayTitle;
+            displayTag.textContent = tagText;
+            displayDesc.textContent = desc;
+
+            slidePanel.classList.add('active');
+        }
+
+        function resetPanelToDefault() {
+            displayName.textContent = defaultTitle;
+            displayTag.textContent = defaultTag;
+            displayDesc.textContent = defaultDesc;
+            slidePanel.classList.remove('active');
+        }
+
+        hotspots.forEach(hotspot => {
+            hotspot.addEventListener('mouseenter', (e) => {
+                showPanelForHotspot(e.currentTarget);
+            });
+            hotspot.addEventListener('mouseleave', () => {
+                resetPanelToDefault();
+            });
+        });
+
+        wrapper.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('hotspot')) {
+                resetPanelToDefault();
+            }
+        });
+
+        wrapper.addEventListener('mouseleave', () => {
+            resetPanelToDefault();
+        });
+
+        // 移动端点击热区: 展示面板 (轮播下面处理)
+        hotspots.forEach(h => {
+            h.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPanelForHotspot(h);
+            });
+        });
+
+        // ---------- 轮播弹窗 ----------
+        const modal = document.getElementById('lightboxModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const carouselImagesDiv = document.getElementById('carouselImages');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('carouselDots');
+        const currentIdxSpan = document.getElementById('currentIndexSpan');
+        const totalSpan = document.getElementById('totalCountSpan');
+        const closeBtn = document.getElementById('closeModalBtn');
+
+        let currentImages = [];
+        let currentIndex = 0;
+        let currentHotspotName = '';
+
+        function renderCarousel(images, name) {
+            currentImages = images;
+            currentIndex = 0;
+            currentHotspotName = name;
+            
+            let titleShow = name;
+            if (name.includes('燕尾')) titleShow = '燕尾脊 · 重檐';
+            else if (name.includes('马鞍')) titleShow = '马鞍墙 · 韵律';
+            else if (name.includes('红砖')) titleShow = '红砖古厝 · 墙面';
+            else if (name.includes('三雕')) titleShow = '闽南三雕 · 匠心';
+            else if (name.includes('门堵')) titleShow = '门堵石雕 · 宅门';
+            modalTitle.textContent = titleShow + ' 图集';
+
+            carouselImagesDiv.innerHTML = '';
+            images.forEach((src) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = name;
+                img.style.width = '100%';
+                img.onerror = function() {
+                    this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' viewBox=\'0 0 600 400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%23a77b55\'/%3E%3Ctext x=\'40\' y=\'220\' font-family=\'serif\' font-size=\'28\' fill=\'%23f2e3d0\'%3E🏮 闽派图集 %3C/text%3E%3Ctext x=\'50\' y=\'260\' font-size=\'20\' fill=\'%23eee\'%3E图片待添加%3C/text%3E%3C/svg%3E';
+                    this.style.background = '#8b6240';
+                };
+                carouselImagesDiv.appendChild(img);
+            });
+
+            totalSpan.textContent = images.length;
+            updateCarouselPosition();
+            renderDots();
+            modal.style.display = 'flex';
+        }
+
+        function updateCarouselPosition() {
+            if (!carouselImagesDiv.firstChild) return;
+            const offset = -currentIndex * 100;
+            carouselImagesDiv.style.transform = `translateX(${offset}%)`;
+            carouselImagesDiv.querySelectorAll('img').forEach(img => img.style.width = '100%');
+            
+            currentIdxSpan.textContent = currentIndex + 1;
+            updateDots();
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === currentImages.length - 1;
+        }
+
+        function renderDots() {
+            dotsContainer.innerHTML = '';
+            currentImages.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.classList.add('dot');
+                if (idx === currentIndex) dot.classList.add('active');
+                dot.addEventListener('click', () => {
+                    currentIndex = idx;
+                    updateCarouselPosition();
+                });
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        function updateDots() {
+            const dots = dotsContainer.querySelectorAll('.dot');
+            dots.forEach((dot, i) => {
+                if (i === currentIndex) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (modal.style.display === 'flex') updateCarouselPosition();
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCarouselPosition();
+            }
+        });
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < currentImages.length - 1) {
+                currentIndex++;
+                updateCarouselPosition();
+            }
+        });
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // 点击热区打开轮播
+        hotspots.forEach(hotspot => {
+            hotspot.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const galleryAttr = hotspot.dataset.gallery;
+                let images = [];
+                if (galleryAttr) {
+                    try {
+                        images = JSON.parse(galleryAttr);
+                    } catch {
+                        images = ['img/fallback1.jpg','img/fallback2.jpg'];
+                    }
+                } else {
+                    images = ['img/placeholder1.jpg','img/placeholder2.jpg'];
+                }
+                if (!images.length) images = ['img/placeholder.jpg'];
+                const name = hotspot.dataset.name || '闽派细节';
+                renderCarousel(images, name);
+            });
+        });
+
+        // 主图错误提醒
+        const mainImg = document.getElementById('mainImage');
+        mainImg.addEventListener('error', function() {
+            this.style.backgroundColor = '#5f4a34';
+            const notice = document.createElement('div');
+            notice.style.position = 'absolute'; notice.style.bottom = '12px'; notice.style.left = '16px';
+            notice.style.background = '#2f1f0fcc'; notice.style.color = '#f0dfcc';
+            notice.style.padding = '6px 18px'; notice.style.borderRadius = '40px';
+            notice.style.fontSize = '15px'; notice.style.backdropFilter = 'blur(4px)';
+            notice.style.pointerEvents = 'none'; notice.style.zIndex = '15';
+            notice.innerText = '⚠️ 主图未加载，热区仍可交互';
+            wrapper.appendChild(notice);
+        });
+
+        resetPanelToDefault();
+    })();
+</script>
+<!-- 注：图片路径请自行替换，如img/闽派.png 及轮播图。若无图片，将显示占位SVG。 -->
+</body>
+</html>

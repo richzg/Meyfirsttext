@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>晋派窑洞 · 悬停鉴古 & 地热恒温</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f5efe2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', 'SimSun', '宋体', serif;
+      padding: 2rem 2rem 2rem;
+      color: #2e2416;
+    }
+
+    /* ---------- 上方区域：晋窑韵卡片（去除外框圆角背景，融入页面）---------- */
+    .card {
+      max-width: 1300px;
+      width: 100%;
+      background: transparent;
+      box-shadow: none;
+      padding: 0 0 2rem 0;
+      border: none;
+      position: relative;
+      overflow: visible;
+    }
+
+    h1 {
+      font-weight: 500;
+      font-size: 2.8rem;
+      letter-spacing: 10px;
+      color: #5b432b;
+      text-align: center;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 rgba(160, 130, 90, 0.2);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #5a4a34;
+      font-style: italic;
+      border-bottom: 2px dashed #b09565;
+      padding-bottom: 16px;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+    }
+
+    .image-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+      background: #4b4438;
+      line-height: 0;
+      aspect-ratio: 3 / 2;
+    }
+
+    .arch-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 24px;
+      background: #e3d7c8;
+      pointer-events: none;
+    }
+
+    .hotspot-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      pointer-events: auto;
+      border-radius: 12px;
+      transition: background 0.25s, box-shadow 0.2s, border 0.2s;
+      background: transparent;
+      border: 2px solid transparent;
+    }
+
+    .hotspot:hover {
+      background: rgba(150, 120, 70, 0.22);
+      border: 2.5px solid #b3955a;
+      box-shadow: 0 0 0 5px rgba(165, 130, 55, 0.35), inset 0 0 0 4px rgba(240, 225, 180, 0.6);
+      backdrop-filter: blur(2px);
+    }
+
+    .hint-note {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 26px;
+      font-size: 1.05rem;
+      color: #5e4e3c;
+    }
+
+    .hint-note i {
+      font-style: normal;
+      background: #e3d3bb;
+      padding: 6px 24px;
+      border-radius: 40px;
+      border: 1px solid #a18562;
+    }
+
+    /* 轮播弹窗保持原样 */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(18, 15, 10, 0.93);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .lightbox-content {
+      max-width: 900px;
+      width: 100%;
+      background: #f4ede1;
+      border-radius: 48px 16px 48px 16px;
+       padding: 16px 18px 20px; 
+      box-shadow: 0 35px 60px rgba(0, 0, 0, 0.6);
+      position: relative;
+      border-left: 12px solid #8b6f4d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .lightbox-title {
+      font-size: 1.5rem;
+      color: #4e3822;
+      font-weight: 550;
+      letter-spacing: 1px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 40px;
+      cursor: pointer;
+      color: #6b4f34;
+      line-height: 1;
+      transition: 0.2s;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.2);
+      color: #9e5c2b;
+    }
+
+    .intro-section {
+      background: #faf3e9;
+      border-radius: 28px;
+       padding: 12px 16px;   /* 原来是 20px 22px，改小 */
+    margin: 6px 0 12px;
+      border: 1px solid #ccb690;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .intro-name {
+      font-size: 1.5rem;
+      font-weight: 650;
+      color: #4e3520;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .intro-tag {
+      background: #d6c1a5;
+      padding: 1px 10px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      color: #3d2c1a;
+      font-weight: 500;
+      border: 1px solid #8b7555;
+    }
+
+    .intro-desc {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #3e2b1a;
+      margin-top: 4px;
+    }
+
+    .carousel-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .carousel-slide {
+      overflow: hidden;
+      border-radius: 28px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      background: #cfbea5;
+      width: 100%;
+    }
+
+    .carousel-images {
+      display: flex;
+      transition: transform 0.4s ease;
+    }
+
+    .carousel-images img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      flex-shrink: 0;
+      border-radius: 24px;
+      aspect-ratio: 16 / 10;
+      background: #7c6a57;
+    }
+
+    .carousel-btn {
+      background: rgba(185, 155, 115, 0.9);
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #382716;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      margin: 0 6px;
+      border: 1.5px solid #6f5436;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+
+    .carousel-btn:hover {
+      background: #decaae;
+    }
+
+    .carousel-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #ad8b68;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: #6b421d;
+      width: 24px;
+    }
+
+    .carousel-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      color: #4e3b28;
+      padding: 0 8px;
+    }
+
+    /* ---------- 优雅分隔线 ---------- */
+    .section-divider {
+      width: 100%;
+      max-width: 1300px;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 2rem 0 2rem;
+      padding: 0 0.5rem;
+    }
+
+    .section-divider .line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #b09565, #8b6f4d, #b09565, transparent);
+    }
+
+    .section-divider .ornament {
+      font-size: 2rem;
+      color: #8b6f4d;
+      letter-spacing: 8px;
+      opacity: 0.7;
+      white-space: nowrap;
+    }
+
+    /* ---------- 下方区域：被动式建筑·地热恒温效应 (融合背景，无边框) ---------- */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      gap: 2.5rem;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: transparent;
+      padding: 0 0.2rem;
+    }
+
+    .left-panel {
+      flex: 1 1 55%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      min-width: 380px;
+      background: transparent;
+      padding: 0;
+    }
+
+    .strata-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #e7d3b5;
+      padding: 1.8rem 1.2rem 2rem;
+      border-radius: 50% 50% 8px 8px / 45% 45% 8px 8px;
+      box-shadow: inset 0 -8px 15px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(90, 55, 20, 0.25);
+    }
+
+    .strata-item {
+      width: 100%;
+      text-align: center;
+      padding: 0.8rem 0.4rem;
+      margin: 0.25rem 0;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      background: rgba(253, 248, 238, 0.8);
+      color: #2e2617;
+      font-size: 0.95rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .strata-surface {
+      background: linear-gradient(90deg, #9bb7d4, #e3b180, #c87848);
+      color: #1f2a33;
+      text-shadow: 0.5px 0.5px 0 white;
+      padding: 0.9rem 0.4rem;
+      font-weight: 800;
+      width: 98%;
+      border-radius: 50% 50% 10px 10px / 60% 60% 10px 10px;
+    }
+
+    .strata-buffer {
+      background: linear-gradient(90deg, #cfb186, #b48a57);
+      color: #2c2415;
+      width: 90%;
+      border-radius: 50% 50% 10px 10px / 55% 55% 10px 10px;
+    }
+
+    .strata-stable {
+      background: linear-gradient(90deg, #bb8248, #8b5d32);
+      color: #fdf3e0;
+      text-shadow: 0 1px 3px #201406;
+      width: 82%;
+      border-radius: 50% 50% 10px 10px / 50% 50% 10px 10px;
+    }
+
+    .strata-cave {
+      width: 72%;
+      padding: 1.1rem 0.4rem;
+      margin: 0.4rem 0 0.1rem;
+      background: linear-gradient(160deg, #db9345, #b7581e, #653812);
+      color: #fff7e6;
+      font-size: 1.7rem;
+      text-align: center;
+      border-radius: 50% 50% 18px 18px / 55% 55% 18px 18px;
+      box-shadow: inset 0 0 30px #ffa14a, 0 6px 12px rgba(0, 0, 0, 0.5);
+      letter-spacing: 4px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 3px 6px #2a1808;
+    }
+
+    .chart-area {
+      background: #fef7ea;
+      padding: 1rem 0.6rem;
+      box-shadow: 0 8px 18px rgba(120, 75, 25, 0.2);
+    }
+
+    canvas#yaodong-temp-chart {
+      width: 100%;
+      height: auto;
+      max-height: 330px;
+    }
+
+    .right-panel {
+      flex: 1 1 45%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      background: transparent;
+      padding: 0.2rem 0 0 0;
+      min-width: 300px;
+    }
+
+    .intro-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #4a3118;
+      letter-spacing: 1px;
+      line-height: 1.3;
+      border-left: 6px solid #8b5a2b;
+      padding-left: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 0.2rem;
+    }
+
+    .layer-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .layer-entry .layer-head {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #5e3c1c;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px dashed #c8a77b;
+      padding-bottom: 0.2rem;
+    }
+
+    .layer-entry .layer-desc {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #3d3022;
+      padding-left: 0.1rem;
+    }
+
+    .wisdom-section {
+      margin-top: 0.4rem;
+      background: #f9f1e2;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 4px 12px rgba(100, 65, 20, 0.15);
+      line-height: 1.65;
+      font-size: 0.92rem;
+    }
+
+    .wisdom-section p {
+      margin: 0.55rem 0;
+      text-align: justify;
+    }
+
+    .highlight {
+      font-weight: 700;
+      color: #784b1f;
+      background: #ffefd6;
+      padding: 0 0.2rem;
+    }
+
+    .divider {
+      margin: 0.8rem 0 0.4rem;
+      height: 1px;
+      background: #d5b58b;
+      width: 100%;
+    }
+
+    .footnote {
+      text-align: right;
+      font-weight: 500;
+      color: #6b4a24;
+      margin-top: 0.2rem;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        padding: 1rem;
+      }
+      .main-layout {
+        flex-direction: column;
+        gap: 2rem;
+      }
+      .card {
+        padding-bottom: 1rem;
+      }
+      .section-divider {
+        margin: 1.5rem 0;
+      }
+    }
+        /* ========== 左侧竖排派系导航栏 ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110px;
+      height: 100vh;
+      background: rgba(249, 245, 238, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-right: 2px solid #a77b50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #c9b896;
+      width: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      transition: all 0.3s ease;
+      width: 100%;
+      padding: 8px 0;
+    }
+
+    .home-link {
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      gap: 2px;
+    }
+
+    .home-link i {
+      font-size: 0.9rem;
+      color: #a77b50;
+    }
+
+    .home-link:hover {
+      color: #8b5a2b;
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      padding: 10px 0;
+    }
+
+    .brand-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #533e28;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    .brand-sub {
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: #8b6f4c;
+      font-weight: 300;
+      margin-top: 4px;
+      writing-mode: vertical-rl;
+    }
+
+    .brand-link:hover {
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link:hover .brand-text {
+      color: #8b5a2b;
+    }
+
+    .nav-divider {
+      width: 60%;
+      height: 1px;
+      background: #c9b896;
+      margin: 4px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      padding: 12px 8px;
+      border-radius: 0px;
+      transition: all 0.3s ease;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      width: 100%;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .nav-item:hover {
+      background: rgba(167, 123, 80, 0.1);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+    }
+
+    .nav-item.active {
+      background: rgba(167, 123, 80, 0.15);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+    }
+
+    /* body 左侧留出导航栏空间 */
+    body {
+      padding-left: 130px !important;
+      padding-top: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 80px;
+        padding: 15px 0;
+      }
+      
+      .brand-text {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      
+      .nav-item {
+        padding: 10px 4px;
+        font-size: 0.6rem;
+      }
+      
+      .nav-icon {
+        font-size: 1rem;
+      }
+      
+      .nav-name {
+        font-size: 0.65rem;
+      }
+      
+      body {
+        padding-left: 90px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <!-- 左侧：返回首页 + 派系解构 -->
+    <div class="nav-left">
+      <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+      <a href="architecture-schools.html" class="nav-link brand-link">
+        <span class="brand-text">派系解构</span>
+        <span class="brand-sub">GENIUS LOCI</span>
+      </a>
+    </div>
+
+    <!-- 右侧：六大派系导航 -->
+    <div class="nav-right">
+      <a href="hui.html" class="nav-item">
+        <span class="nav-name">徽派</span>
+      </a>
+      <a href="jin.html" class="nav-item">
+        <span class="nav-name">京派</span>
+      </a>
+      <a href="jing.html" class="nav-item active">
+        <span class="nav-name">晋派</span>
+      </a>
+      <a href="chuan.html" class="nav-item">
+        <span class="nav-name">川派</span>
+      </a>
+      <a href="su.html" class="nav-item">
+        <span class="nav-name">苏派</span>
+      </a>
+      <a href="min.html" class="nav-item">
+        <span class="nav-name">闽派</span>
+      </a>
+    </div>
+  </nav>
+<div class="card">
+  <div style="display:flex; align-items:center; justify-content:space-between; max-width:1300px; width:100%; margin:0 auto; flex-wrap:wrap;">
+  <div style="flex:1;"></div>
+  <h1 style="margin-bottom:0;">· 晋 窑 ·</h1>
+  <div style="flex:1; display:flex; justify-content:flex-end;">
+    <div onclick="window.location.href='jing2.html'" style="display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;border:2px solid #a77b50;background:rgba(249,245,238,0.9);cursor:pointer;transition:all 0.3s;box-shadow:0 2px 10px rgba(0,0,0,0.15);flex-shrink:0;" onmouseenter="this.style.background='rgba(167,123,80,0.2)';this.style.transform='scale(1.1)'" onmouseleave="this.style.background='rgba(249,245,238,0.9)';this.style.transform='scale(1)'">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5a4028" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </div>
+  </div>
+</div>
+  <div class="subtitle">地坑天井 · 拱券冬暖</div>
+
+  <div class="image-wrapper" id="imageWrapper">
+    <img class="arch-image" src="imgs/窑洞.png" alt="晋派下沉式窑洞地坑院·黄土崖壁·拱券窑洞·门楼" id="mainImage">
+
+    <div class="hotspot-layer">
+      <div class="hotspot" id="hotspot-top"
+           data-name="黄土崖壁 · 顶部矮墙"
+           data-desc="陕西窑洞黄土崖壁顶部矮墙俗称“拦马墙”，属防护性附属结构。墙体多就地取土夯筑或土坯砌筑，高约0.3–0.6米。结构上，它几乎不承受侧向土压力，主要承受自重、风荷载及顶部偶然积水荷载。其核心作用在于截断坡面径流，防止雨水贴崖面下泄冲刷、掏蚀窑脸，加剧垂直节理发育。矮墙同时压覆崖口边缘，可抑制卸荷裂隙张开，对维持拱顶以上土体稳定有益。墙根与崖壁交接处须夯实并设草泥抹面泛水，避免渗入软化地基。整体与其下崖体共同工作，形成延缓崩塌、风化的重要屏障。"
+           data-gallery='["img4/yaotop1.jpg","img4/yaotop2.jpg"]'
+           style="top: 10%; left: 0%; width: 55%; height: 24%; border-top-left-radius: 24px; border-top-right-radius: 24px;">
+      </div>
+      <div class="hotspot" id="hotspot-left-cave"
+           data-name="窑洞 · 拱券结构"
+           data-desc="陕西窑洞拱券多取半圆拱或双心圆拱，以土坯或砖石侧立“夯砌”，券脚根植厚重窑腿。拱券将竖向覆土荷载转化为沿拱轴线的推力传至窑腿，拱身截面主要受压，发挥生土抗压之长并避其拉弯之短。拱顶以上“券背”须分层夯实填土，形成拱效应协同承载。相邻拱券间设拉结墙体，靠自身重抵御侧推力。施工时模架支拱、错缝砌筑，锁心石压顶锁定拱形。该构造尺度近人、空间高敞，极具原生力学智慧。"
+           data-gallery='["img4/cave_left1.jpg","img4/cave_left2.jpg"]'
+           style="top: 40%; left: 10%; width: 20%; height: 39%;">
+      </div>
+      <div class="hotspot" id="hotspot-stove"
+           data-name="连锅灶 · 土炕"
+           data-desc="陕西窑洞连锅灶与土炕属一体式暖居结构，俗称“锅连炕”。炕体以土坯砌筑矩形炕墙，内布“回”字形炕洞烟道，上覆厚约6厘米土坯炕面，草泥抹平。灶台贴炕前砖砌，灶膛经喉眼通入烟道，末端立烟囱。结构上，炕面土坯承受卧息荷载兼传热，炕墙及隔墙支撑烟道拱顶。热工上，炊火烟气由喉眼引入炕洞迂回放热，土坯蓄热后缓释，实现匀温供暖。烟囱根设落灰膛防倒烟，喉眼可置挡火砖调抽力，炕体常与窑壁拉结增强整体性。炕面受力弯曲，隔墙承压；草泥层防裂并易于清扫。一火两用，是黄土窑居高效节能的经典构造。"
+           data-gallery='["img4/stove1.jpg"]'
+           style="top: 50%; left: 38%; width: 25%; height: 18%;">
+      </div>
+      <div class="hotspot" id="hotspot-gate"
+           data-name="门楼 · 晋派入口"
+           data-desc="晋派小式门楼，硬山顶筒瓦屋面，檐下砖雕装饰精美。门楣木雕细节丰富，连接下沉通道，是地坑院唯一出入口，兼具防御排水。"
+           data-gallery='["img4/gate1.jpg","img4/gate2.jpg"]'
+           style="top: 42%; left: 62%; width: 24%; height: 48%;">
+      </div>
+      <div class="hotspot" id="hotspot-courtyard"
+           data-name="下沉天井 · 院落"
+           data-desc="下沉天井为露天庭院，四面窑洞，通过斜坡门洞出入。结构上，天井院壁为原状黄土，挖方形成垂直崖面，洞口留设护崖墙，顶部边缘有拦马墙和挡水墙，院下设渗井排水，窑脸有檐口防雨，天井整体作为半地下掩土空间，保温隔热，受力上以拱形窑洞和周围土体自稳。"
+           data-gallery='["img4/courtyard1.jpg","img4/courtyard2.jpg","img4/courtyard3.jpg"]'
+           style="top: 70%; left: 25%; width: 35%; height: 22%;">
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-note">
+ </i>
+  </div>
+</div>
+
+<div class="lightbox-modal" id="lightboxModal">
+  <div class="lightbox-content">
+    <div class="lightbox-header">
+      <span class="lightbox-title" id="modalTitle">黄土崖壁 · 图</span>
+      <button class="close-btn" id="closeModalBtn">&times;</button>
+    </div>
+    <div class="intro-section" id="introSection">
+      <div class="intro-name">
+        <span id="introName">黄土崖壁</span>
+        <span class="intro-tag" id="introTag">黄土·矮墙</span>
+      </div>
+      <div class="intro-desc" id="introDesc">地坑院顶部保留原生黄土，边缘用带镂空花砖的矮墙围合。</div>
+    </div>
+    <div class="carousel-container">
+      <button class="carousel-btn" id="prevBtn" aria-label="上一张">←</button>
+      <div class="carousel-slide">
+        <div class="carousel-images" id="carouselImages"></div>
+      </div>
+      <button class="carousel-btn" id="nextBtn" aria-label="下一张">→</button>
+    </div>
+    <div class="carousel-dots" id="carouselDots"></div>
+    <div class="carousel-footer">
+      <span> 轮播图集</span>
+      <span><span id="currentIndexSpan">1</span> / <span id="totalCountSpan">3</span></span>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider">
+  <span class="line"></span>
+  <span class="ornament">◆ 地热恒温 ◆</span>
+  <span class="line"></span>
+</div>
+
+<div class="main-layout">
+  <div class="left-panel">
+    <div class="strata-group">
+      <div class="strata-item strata-surface">地表层  -5°C ~ 30°C</div>
+      <div class="strata-item strata-buffer">过渡层  10°C ~ 20°C</div>
+      <div class="strata-item strata-stable"> 恒温层  14°C ~ 16°C</div>
+      <div class="strata-cave">窑洞内部</div>
+    </div>
+    <div class="chart-area">
+      <canvas id="yaodong-temp-chart" aria-label="窑洞与地表建筑全年温度对比曲线" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="intro-title">被动式建筑<br>地热恒温效应</div>
+
+    <div class="layer-list">
+      <div class="layer-entry">
+        <div class="layer-head"> 窑洞内部</div>
+        <div class="layer-desc">全年14°C~21°C，冬暖夏凉。厚实黄土如天然保温瓶，隔绝外界寒暑。</div>
+      </div>
+      <div class="layer-entry">
+        <div class="layer-head"> 恒温层</div>
+        <div class="layer-desc">深度5~8米，地温常年14~16°C。古人择此层开挖居室，利用大地热惰性。</div>
+      </div>
+      <div class="layer-entry">
+        <div class="layer-head">过渡层</div>
+        <div class="layer-desc">温度波动缓和(10~20°C)，充当缓冲地带，削弱极端气温传递。</div>
+      </div>
+      <div class="layer-entry">
+        <div class="layer-head">地表层</div>
+        <div class="layer-desc">直接受日照气流影响，温度剧烈(-5°C~30°C)。窑洞完全避开此层干扰。</div>
+      </div>
+    </div>
+
+    <div class="wisdom-section">
+      <p><span class="highlight">🔍 为何这样建造？</span> 黄土高原昼夜温差大、冬季严寒、夏季燥热，且木材石材匮乏。先民发现深厚黄土具有"热惰性"——地下深处温度几乎终年不变。利用生土隔热、蓄热的原理，直接在黄土崖壁或地坑中开挖洞穴，无需大量建材，便能获得冬暖夏凉的栖身之所。这即是世界上最早的被动式太阳能建筑之一。</p>
+      <p><span class="highlight">🛠️ 怎样建造？</span> 选址多在向阳的黄土塬或沟壑崖壁，土质密实直立性强。匠人依据土层走向，先剖开崖面，再向内掏挖拱形洞室。拱券结构分散压力，不需梁柱。关键要预留足够厚的"覆土层"（通常3~6米以上），确保居住空间位于恒温层附近。内部土炕、通风孔进一步调节微气候。整套建造完全顺应自然，低技却高效，将"天人合一"的生态观展现得淋漓尽致。</p>
+      <div class="divider"></div>
+      <p class="footnote">一孔窑洞，半部居住智慧史 · 地热恒温至今仍启迪现代绿色建筑。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const modal = document.getElementById('lightboxModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const introName = document.getElementById('introName');
+    const introTag = document.getElementById('introTag');
+    const introDesc = document.getElementById('introDesc');
+    const carouselImagesDiv = document.getElementById('carouselImages');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('carouselDots');
+    const currentIdxSpan = document.getElementById('currentIndexSpan');
+    const totalSpan = document.getElementById('totalCountSpan');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const hotspots = document.querySelectorAll('.hotspot');
+
+    let currentImages = [];
+    let currentIndex = 0;
+
+    function getTagForName(name) {
+      if (!name) return '窑洞精粹';
+      if (name.includes('崖壁') || name.includes('顶部')) return '黄土·矮墙';
+      if (name.includes('窑洞') || name.includes('拱券')) return '拱券·冬暖';
+      if (name.includes('灶') || name.includes('炕')) return '灶炕相连';
+      if (name.includes('门楼')) return '晋派门楼';
+      if (name.includes('天井') || name.includes('院落')) return '下沉天井';
+      return '窑洞精粹';
+    }
+
+    function updateIntroSection(name, desc) {
+      introName.textContent = name || '晋派窑洞';
+      introTag.textContent = getTagForName(name);
+      introDesc.textContent = desc || '点击箭头浏览图集。';
+    }
+
+    function getModalTitle(name) {
+      if (!name) return '窑洞图集';
+      if (name.includes('崖壁')) return '黄土崖壁 · 矮墙';
+      if (name.includes('窑洞')) return '拱券窑洞 · 木门窗';
+      if (name.includes('灶')) return '连锅灶 · 土炕';
+      if (name.includes('门楼')) return '晋派门楼 · 砖雕';
+      if (name.includes('天井')) return '下沉天井 · 院落';
+      return '窑洞细节';
+    }
+
+    function openModalWithHotspot(hotspot) {
+      const name = hotspot.dataset.name || '晋派窑洞';
+      const desc = hotspot.dataset.desc || '晋派下沉式窑洞特色细节。';
+      let images = [];
+      try {
+        images = JSON.parse(hotspot.dataset.gallery);
+      } catch (e) {
+        images = ['img/yaodong_fallback1.jpg', 'img/yaodong_fallback2.jpg'];
+      }
+      if (!images.length) images = ['img/placeholder.jpg'];
+
+      currentImages = images;
+      currentIndex = 0;
+
+      updateIntroSection(name, desc);
+      modalTitle.textContent = getModalTitle(name) + ' · 图集';
+
+      carouselImagesDiv.innerHTML = '';
+      images.forEach((src) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = name;
+        img.onerror = function() {
+          this.src =
+            'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' viewBox=\'0 0 600 400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%239b8a70\'/%3E%3Ctext x=\'40\' y=\'220\' font-family=\'serif\' font-size=\'28\' fill=\'%23f2e8d5\'%3E🏺 窑洞图集%3C/text%3E%3Ctext x=\'50\' y=\'265\' font-size=\'20\' fill=\'%23ddd\'%3E图片待添加%3C/text%3E%3C/svg%3E';
+        };
+        carouselImagesDiv.appendChild(img);
+      });
+
+      totalSpan.textContent = images.length;
+      updateCarousel();
+      renderDots();
+      modal.style.display = 'flex';
+    }
+
+    function updateCarousel() {
+      if (!carouselImagesDiv.firstChild) return;
+      carouselImagesDiv.style.transform = `translateX(-${currentIndex * 100}%)`;
+      currentIdxSpan.textContent = currentIndex + 1;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === currentImages.length - 1;
+      updateDots();
+    }
+
+    function renderDots() {
+      dotsContainer.innerHTML = '';
+      currentImages.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === currentIndex ? ' active' : '');
+        dot.addEventListener('click', () => {
+          currentIndex = idx;
+          updateCarousel();
+        });
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateDots() {
+      const dots = dotsContainer.querySelectorAll('.dot');
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateCarousel();
+      }
+    });
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < currentImages.length - 1) {
+        currentIndex++;
+        updateCarousel();
+      }
+    });
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    hotspots.forEach(h => {
+      h.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openModalWithHotspot(h);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') {
+        closeModal();
+      }
+    });
+
+    const ctx = document.getElementById('yaodong-temp-chart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+        datasets: [{
+          label: '窑洞内部温度 (°C)',
+          data: [14, 14, 15, 16, 18, 20, 21, 21, 19, 17, 15, 14],
+          borderColor: '#8B4513',
+          backgroundColor: 'rgba(139, 69, 19, 0.08)',
+          tension: 0.4,
+          pointBackgroundColor: '#61380c',
+          pointBorderColor: '#f3e0bf',
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          borderWidth: 3,
+          fill: false,
+        }, {
+          label: '地表建筑温度 (°C)',
+          data: [-5, 0, 8, 15, 22, 28, 30, 29, 23, 15, 5, -2],
+          borderColor: '#CD853F',
+          backgroundColor: 'rgba(205, 133, 63, 0.12)',
+          borderDash: [5, 5],
+          tension: 0.3,
+          pointBackgroundColor: '#b95d1a',
+          pointBorderColor: '#fff2db',
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          borderWidth: 2.7,
+          fill: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          title: {
+            display: true,
+            text: '全年温度对比 · 窑洞 vs 地表建筑',
+            font: { size: 15, family: "'Noto Serif SC', '楷体', 'KaiTi', serif", weight: 'bold' },
+            color: '#4d2e15',
+            padding: { bottom: 10, top: 2 }
+          },
+          legend: {
+            labels: { usePointStyle: true, font: { size: 12 }, color: '#3f2c14', padding: 14 },
+            position: 'top',
+          },
+          tooltip: {
+            backgroundColor: '#34281b',
+            titleColor: '#ffdea4',
+            bodyColor: '#fef0d7',
+            callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}°C` }
+          }
+        },
+        scales: {
+          y: {
+            min: -8,
+            max: 35,
+            grid: { color: '#e2cdac' },
+            title: { display: true, text: '温度 (°C)', color: '#5b3b1a' },
+            ticks: { callback: (v) => v + '°C', stepSize: 5 }
+          },
+          x: {
+            grid: { color: '#dcc29e' },
+            ticks: { color: '#4f3a21' }
+          }
+        }
+      }
+    });
+  })();
+</script>
+</body>
+</html>

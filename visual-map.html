@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>中国古民居 · 六大派系传播路径</title>
+    <!-- ECharts & 字体 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-image: url('img/bj1.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 1.5s ease-in-out;
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .app-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            height: calc(100vh - 40px);
+            min-height: 700px;
+        }
+
+        /* ========= 左侧双卡片容器 (结合文本文档样式) ========= */
+        .left-col {
+            flex: 1.2;  /* 适当宽度，与右侧协调 */
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+            min-width: 260px;
+        }
+        .left-col::-webkit-scrollbar { width: 4px; }
+        .left-col::-webkit-scrollbar-thumb { background: #b39364; border-radius: 8px; }
+
+        /* 卡片通用样式 (融合原风格) */
+        .card {
+            background: rgba(253, 251, 247, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 0;
+            padding: 16px 14px;
+            box-shadow: 0 15px 30px rgba(60, 45, 30, 0.15), inset 0 1px 0 #fff8f0;
+            border: 1px solid #d4c5b0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            border-bottom: 2px dashed #b99f7c;
+            padding-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .card-header i { font-size: 1.5rem; margin-right: 8px; color: #5e3e22; }
+        .card-header h3 { font-size: 1.1rem; font-weight: 600; color: #2e1f0e; }
+
+        .chart-box { 
+            flex: 1; 
+            min-height: 200px; 
+            width: 100%; 
+        }
+        /* 雷达图容器稍微定高 */
+        #radarChart {
+            min-height: 210px;
+        }
+        #culturePieChart {
+            min-height: 190px;
+        }
+
+        /* 文化基因标签 & 引文 */
+        .culture-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+        .culture-tag {
+            background: #a58357;
+            color: #fef6e0;
+            padding: 2px 8px;
+            border-radius: 0;
+            font-size: 0.7rem;
+        }
+        .culture-quote {
+            margin-top: 6px;
+            font-size: 0.6rem;
+            color: #3d2a16;
+            font-style: italic;
+            background: #e9ddce;
+            padding: 5px 10px;
+            border-radius: 0;
+            flex-shrink: 0;
+             line-height: 1.4;
+        }
+        /* ========= 历史建筑学家轮播卡片 ========= */
+.architect-card {
+    flex: 0 0 auto !important;  /* 固定高度，不拉伸 */
+    min-height: 150px;
+}
+
+.architect-carousel {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 110px;
+}
+
+.architect-slide {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 4px 2px;
+}
+
+.architect-slide.active {
+    display: flex;
+}
+
+.architect-name {
+    margin-bottom: 8px;
+    border-left: 3px solid #b39364;
+    padding-left: 10px;
+}
+
+.architect-name .name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #3a2c1b;
+}
+
+.architect-name .title {
+    font-size: 0.85rem;
+    color: #8f7a60;
+    font-weight: 400;
+    margin-left: 4px;
+}
+
+.architect-desc {
+    font-size: 0.75rem;
+    color: #4a3828;
+    line-height: 1.55;
+    margin-bottom: 6px;
+    text-align: justify;
+}
+
+/* 轮播指示器 */
+.architect-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
+.indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #cbbaa4;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.indicator.active {
+    width: 16px;
+    border-radius: 10px;
+    background: #a58357;
+}
+
+.indicator:hover {
+    background: #8f6e48;
+}
+
+/* 左右箭头 */
+.architect-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    background: rgba(180, 150, 110, 0.3);
+    backdrop-filter: blur(2px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #5a3f26;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0;
+    z-index: 5;
+}
+
+.architect-carousel:hover .architect-arrow {
+    opacity: 1;
+}
+
+.architect-arrow:hover {
+    background: rgba(180, 150, 110, 0.6);
+    color: #2e1f0e;
+}
+
+.architect-prev {
+    left: 0;
+}
+
+.architect-next {
+    right: 0;
+}
+
+        /* 典籍依据小字 */
+        .classic-ref {
+            font-size: 0.7rem; 
+            color: #5a3f26; 
+            margin-bottom: 2px;
+        }
+
+        /* 右侧区域保持原样 */
+        .map-section {
+            flex: 2.5;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 400;
+            color: #3a2c1b;
+            letter-spacing: 8px;
+            text-shadow: 3px 3px 0 rgba(200, 180, 150, 0.1);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #6b5a44;
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            border-bottom: 1px solid #b8a68b;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .school-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin: 10px 0 12px;
+            flex-shrink: 0;
+        }
+
+        .school-btn {
+            background: rgba(253, 251, 247, 0.1);
+            border: 2px solid;
+            padding: 6px 16px;
+            border-radius: 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(60, 45, 30, 0.1);
+            backdrop-filter: blur(4px);
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        .school-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(60, 45, 30, 0.15);
+            opacity: 0.9;
+        }
+
+        .school-btn.active {
+            opacity: 1;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            font-weight: 600;
+            color: white;
+        }
+
+        .school-btn.jing { border-color: #3a7bd5; color: #2a5a9a; }
+        .school-btn.jing.active { background: #3a7bd5; color: white; }
+        .school-btn.jin { border-color: #e67e22; color: #b85e0e; }
+        .school-btn.jin.active { background: #e67e22; color: white; }
+        .school-btn.su { border-color: #27ae60; color: #1a7a3f; }
+        .school-btn.su.active { background: #27ae60; color: white; }
+        .school-btn.hui { border-color: #16a085; color: #0f6e5c; }
+        .school-btn.hui.active { background: #16a085; color: white; }
+        .school-btn.chuan { border-color: #c0392b; color: #96271e; }
+        .school-btn.chuan.active { background: #c0392b; color: white; }
+        .school-btn.min { border-color: #8e44ad; color: #6a2e82; }
+        .school-btn.min.active { background: #8e44ad; color: white; }
+
+        .map-card {
+            background: rgba(253, 251, 247, 0.1);
+            border-radius: 0;
+            padding: 18px;
+            box-shadow: 0 20px 40px rgba(60, 45, 30, 0.12), 
+                        0 4px 12px rgba(0,0,0,0.05),
+                        inset 0 1px 0 #fff8f0;
+            border: 1px solid #d4c5b0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #mapChart {
+            width: 100%;
+            flex: 1;
+            background: rgba(250, 245, 235, 0.1);
+            border-radius: 18px;
+        }
+
+        .hint-badge {
+            margin-top: 12px;
+            text-align: center;
+            color: #8f7a60;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .info-section {
+            flex: 1.2;
+            background: rgba(253, 251, 247, 0.1);
+            border-radius: 0;
+            box-shadow: 0 20px 40px rgba(60, 45, 30, 0.12), 
+                        0 4px 12px rgba(0,0,0,0.05),
+                        inset 0 1px 0 #fff8f0;
+            border: 1px solid #d4c5b0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .info-content {
+            padding: 28px 24px;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        .info-image {
+            width: 100%;
+            border-radius: 0;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border: 3px solid #fff;
+            background: #e0d3c0;
+        }
+
+        .info-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            aspect-ratio: 16/11;
+            transition: transform 0.5s;
+        }
+
+        .info-image img:hover { transform: scale(1.02); }
+
+        .province-tag {
+            display: inline-block;
+            background: #a58357;
+            color: white;
+            padding: 5px 18px;
+            border-radius: 0;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .info-title {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #2e2419;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            border-left: 6px solid #b39364;
+            padding-left: 20px;
+        }
+
+        .info-building {
+            font-size: 1.3rem;
+            color: #6f4f2b;
+            margin-bottom: 22px;
+            font-style: italic;
+            font-weight: 350;
+        }
+
+        .info-description {
+            background: rgba(243, 237, 227, 0.1);
+            padding: 20px;
+            border-radius: 0;
+            color: #2c241a;
+            font-size: 1rem;
+            line-height: 1.7;
+            border: 1px solid #ddd0bc;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
+            margin-bottom: 15px;
+        }
+
+        .info-footer {
+            color: #8f7a60;
+            font-size: 0.9rem;
+            border-top: 1px dashed #cdbc9f;
+            padding-top: 18px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-link {
+            color: #8f7a60;
+            text-decoration: none;
+            border-bottom: 1px dashed #b39364;
+            padding-bottom: 2px;
+            transition: all 0.2s;
+        }
+        .info-link:hover { color: #5a4834; border-bottom-color: #8f7a60; }
+
+        .info-content::-webkit-scrollbar { width: 5px; }
+        .info-content::-webkit-scrollbar-track { background: #ede3d6; border-radius: 10px; }
+        .info-content::-webkit-scrollbar-thumb { background: #b39364; border-radius: 10px; }
+
+        @media (max-width: 1100px) {
+            .app-wrapper { flex-wrap: wrap; height: auto; }
+            .left-col { flex: 1 1 100%; order: -1; }
+            .map-section { flex: 2; min-width: 300px; }
+            .info-section { flex: 1.2; }
+        }
+        @media (max-width: 700px) {
+            .app-wrapper { flex-direction: column; }
+        }
+        /* ========== 导航栏样式 ========== */
+/* ========== 导航栏样式 ========== */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 18px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(249, 245, 238, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 999;
+    border-bottom: 1px solid rgba(180, 147, 100, 0.3);
+}
+
+.logo {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 8px;
+    color: #533e28;
+}
+
+.logo span {
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    margin-left: 12px;
+    font-weight: 300;
+    color: #8b6f4c;
+}
+
+/* 左侧品牌区域 */
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* 右侧数据可视化链接 - 无边框，紧贴右侧 */
+.data-viz-link {
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: #8b6f4c;
+    text-decoration: none;
+    font-weight: 400;
+    padding: 8px 0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.data-viz-link:hover {
+    color: #5e3e22;
+}
+
+/* 调整原body的padding-top，给导航栏让出空间 */
+body {
+    padding-top: 85px !important;
+}
+
+@media (max-width: 900px) {
+    .navbar {
+        padding: 15px 20px;
+    }
+    .logo {
+        font-size: 1.5rem;
+        letter-spacing: 4px;
+    }
+    .data-viz-link {
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+    }
+}</style>
+</head>
+<body>
+    <!-- 导航栏 -->
+<!-- 导航栏 -->
+<nav class="navbar">
+    <div class="nav-left">
+        <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+            <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+        </a>
+        <div class="logo">派系数据<span>ARCHITECTURAL HERITAGE</span></div>
+    </div>
+    <a href="data-charts.html" class="data-viz-link">民居数据可视化</a>
+</nav>
+<div class="app-wrapper">
+    <!-- 左侧双卡片容器（雷达图 + 文化基因饼图） -->
+    <div class="left-col">
+        <!-- 历史建筑学家轮播卡片 -->
+<div class="card architect-card">
+    <div class="card-header">
+        
+        <h3>营造名家 · 匠心传承</h3>
+    </div>
+    <div class="architect-carousel">
+        <div class="architect-slide active" data-index="0">
+            <div class="architect-name">
+                <span class="name">鲁班</span>
+                <span class="title">· 百工圣祖</span>
+            </div>
+            <div class="architect-desc">春秋时期鲁国人，被尊为中国土木工匠的祖师。发明曲尺、墨斗、刨子等工具，其"方圆规矩"思想奠定了中国传统建筑模数制的基础。</div>
+        </div>
+        <div class="architect-slide" data-index="1">
+            <div class="architect-name">
+                <span class="name">蒯祥</span>
+                <span class="title">· 香山帮鼻祖</span>
+            </div>
+            <div class="architect-desc">明代杰出建筑家，"香山帮"匠人的杰出代表。主持设计了北京故宫三大殿、天安门（原承天门）等皇家建筑，被誉为"蒯鲁班"。</div>
+        </div>
+        <div class="architect-slide" data-index="2">
+            <div class="architect-name">
+                <span class="name">喻皓</span>
+                <span class="title">· 木经鼻祖</span>
+            </div>
+            <div class="architect-desc">北宋著名建筑匠师，著有《木经》三卷（已佚），是中国古代第一部系统论述木结构建筑的专著，为《营造法式》的重要参考文献。</div>
+        </div>
+        <div class="architect-slide" data-index="3">
+            <div class="architect-name">
+                <span class="name">计成</span>
+                <span class="title">· 造园宗师</span>
+            </div>
+            <div class="architect-desc">在民居方面，他主张"因地制宜、巧于因借"，强调建筑与自然的和谐共生。其"借景""对景"手法深刻影响了苏派、徽派民居的庭院布局。</div>
+        </div>
+        
+        <!-- 轮播指示器 -->
+        <div class="architect-indicators">
+            <span class="indicator active" data-index="0"></span>
+            <span class="indicator" data-index="1"></span>
+            <span class="indicator" data-index="2"></span>
+            <span class="indicator" data-index="3"></span>
+        </div>
+        
+        <!-- 左右箭头 -->
+        <div class="architect-arrow architect-prev">〈</div>
+        <div class="architect-arrow architect-next">〉</div>
+    </div>
+</div>
+        <!-- 典籍依据卡片（雷达图） -->
+        <div class="card">
+            <div class="card-header">
+               
+                <h3>典籍依据 · 营造法脉</h3>
+            </div>
+            <div class="classic-ref">
+                《营造法式》《鲁班经》《园冶》《清式营造则例》《工程做法》
+            </div>
+            <div class="chart-box" id="radarChart"></div>
+        </div>
+        
+        <!-- 文化基因卡片（实心饼图+标签+引文） -->
+        <div class="card">
+            <div class="card-header">
+              
+                <h3>文化基因 · 立体传承</h3>
+            </div>
+            <div class="chart-box" id="culturePieChart"></div>
+            <div class="culture-tags" id="cultureTagContainer"></div>
+            <div class="culture-quote" id="cultureQuoteText"></div>
+        </div>
+    </div>
+
+    <!-- 中间地图区域 + 按钮 -->
+    <div class="map-section">
+        <div class="header">
+            <h1>走进传统民居——六大主流派系源流与传承</h1>
+             <div class="subtitle">基于地图可视化的中国古代民居建筑成就研究</div>
+        </div>
+        
+        <!-- 六大派系按钮 -->
+        <div class="school-buttons">
+            <button class="school-btn jing active" data-school="jing">🔵 京派</button>
+            <button class="school-btn jin" data-school="jin">🟠 晋派</button>
+            <button class="school-btn su" data-school="su">🟢 苏派</button>
+            <button class="school-btn hui" data-school="hui">🔷 徽派</button>
+            <button class="school-btn chuan" data-school="chuan">🔴 川派</button>
+            <button class="school-btn min" data-school="min">🟣 闽派</button>
+        </div>
+        
+        <div class="map-card">
+            <div id="mapChart"></div>
+        </div>
+        
+        <div class="hint-badge">
+            
+        </div>
+    </div>
+
+    <!-- 右侧信息面板 -->
+    <div class="info-section">
+        <div class="info-content">
+            <div class="info-image">
+                <img id="infoImg" src="img/北京.png" alt="京派建筑">
+            </div>
+            <span class="province-tag" id="infoBadge">北京市</span>
+            <div class="info-title" id="infoProvince">北京市</div>
+            <div class="info-building" id="infoArchName">四合院 · 胡同</div>
+            <div class="info-description" id="infoDesc">
+                规矩方圆的院落，北房为正、东西为厢。大门开在东南角，影壁遮挡视线，院内自成天地。
+            </div>
+            <div class="info-footer">
+                <a id="infoLink" href="https://baike.baidu.com/item/%E5%9B%9B%E5%90%88%E9%99%A2" target="_blank" class="info-link">📖 了解更多 →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- 背景轮播 ----------
+        const bgImages = ['img/bj1.jpg', 'img/bj2.jpg', 'img/bj3.jpg', 'img/bj4.jpg', 'img/bj5.jpg'];
+        let currentBgIndex = 0;
+        setInterval(() => {
+            currentBgIndex = (currentBgIndex + 1) % bgImages.length;
+            document.body.style.backgroundImage = `url('${bgImages[currentBgIndex]}')`;
+        }, 5000);
+
+        // ---------- 文化基因数据 (联动饼图) ----------
+        const cultureMap = {
+            jing: {
+                data: [
+                    { name: '哲学·天人合一', value: 32 },
+                    { name: '礼制·宗族', value: 38 },
+                    { name: '地域·北方合院', value: 20 },
+                    { name: '民族·满汉融合', value: 10 }
+                ],
+                tags: ['中轴对称', ' 长幼有序', ' 京畿合院', ' 满汉交融'],
+                quote: '京派四合院恪守儒家礼制，院落围合而居。'
+            },
+            jin: {
+                data: [
+                    { name: '哲学·天人合一', value: 25 },
+                    { name: '礼制·宗族', value: 30 },
+                    { name: '地域·晋商大院', value: 30 },
+                    { name: '民族·汉族', value: 15 }
+                ],
+                tags: [' 窑洞顺应自然', '家族聚居', ' 晋商财富', ' 汉族营造'],
+                quote: '晋派大院展现晋商诚信，窑洞是黄土智慧。'
+            },
+            su: {
+                data: [
+                    { name: '哲学·天人合一', value: 40 },
+                    { name: '礼制·文人士大夫', value: 25 },
+                    { name: '地域·江南水乡', value: 25 },
+                    { name: '民族·汉族', value: 10 }
+                ],
+                tags: [' 师法自然', ' 文人雅集', ' 小桥流水', ' 吴越文化'],
+                quote: '苏派园林虽由人作，宛自天开。'
+            },
+            hui: {
+                data: [
+                    { name: '哲学·天人合一', value: 28 },
+                    { name: '礼制·宗族祠堂', value: 36 },
+                    { name: '地域·徽商儒雅', value: 22 },
+                    { name: '民族·汉族', value: 14 }
+                ],
+                tags: [' 天井通天', ' 宗祠礼制', ' 粉墙黛瓦', ' 徽骆驼'],
+                quote: '徽派建筑集山水灵气，融儒商文化。'
+            },
+            chuan: {
+                data: [
+                    { name: '哲学·天人合一', value: 30 },
+                    { name: '礼制·巴蜀民俗', value: 20 },
+                    { name: '地域·山地吊脚', value: 35 },
+                    { name: '民族·多民族', value: 15 }
+                ],
+                tags: [' 顺应地势', ' 移民包容', ' 川西林盘', ' 藏羌彝融合'],
+                quote: '川派建筑不拘一格，道法自然。'
+            },
+            min: {
+                data: [
+                    { name: '哲学·天圆地方', value: 35 },
+                    { name: '礼制·宗族聚居', value: 35 },
+                    { name: '地域·闽南红砖', value: 20 },
+                    { name: '民族·客家/闽南', value: 10 }
+                ],
+                tags: [' 土楼天圆地方', ' 聚族而居', ' 红砖燕尾脊', ' 客家团结'],
+                quote: '闽派土楼是世界奇观，宗族礼制完美结合。'
+            }
+        };
+
+        // 派系信息 (用于右侧)
+        const schoolInfo = {
+            jing: {
+                name: '京派 · 官式四合院',
+                desc: '京派建筑以北京四合院为代表，起源于元明清皇城核心。其布局严整、中轴对称，体现礼制秩序。传播路径覆盖河北、天津、山东、河南及东北南部，是北方合院建筑的典范。',
+                img: 'img/北京.png',
+                link: 'https://baike.baidu.com/item/%E5%9B%9B%E5%90%88%E9%99%A2'
+            },
+            jin: {
+                name: '晋派 · 大院与窑洞',
+                desc: '晋派建筑包含晋商大院与黄土窑洞两大体系。以山西晋中为核心，向陕西、甘肃、宁夏、内蒙古南部及河南北部传播，乔家大院、王家大院是晋商文化的建筑见证。',
+                img: 'img/山西.png',
+                link: 'https://baike.baidu.com/item/%E6%99%8B%E5%95%86%E5%A4%A7%E9%99%A2'
+            },
+            su: {
+                name: '苏派 · 江南园林',
+                desc: '苏派建筑以苏州园林和水乡民居为代表，粉墙黛瓦、清新雅致。从太湖流域向扬州、杭州、皖南及江西北部传播，周庄、拙政园是江南建筑艺术的巅峰之作。',
+                img: 'img/江苏.png',
+                link: 'https://baike.baidu.com/item/%E8%8B%8F%E5%B7%9E%E5%9B%AD%E6%9E%97'
+            },
+            hui: {
+                name: '徽派 · 马头墙',
+                desc: '徽派建筑以粉墙黛瓦、马头墙、天井为特征。起源于古徽州（皖南及江西婺源），向浙西、赣东北、南京、苏南及鄂东传播，宏村、西递被誉为"中国画里的乡村"。',
+                img: 'img/安徽.png',
+                link: 'https://baike.baidu.com/item/%E5%BE%BD%E6%B4%BE%E5%BB%BA%E7%AD%91'
+            },
+            chuan: {
+                name: '川派 · 吊脚楼',
+                desc: '川派建筑以吊脚楼和巴蜀民居为代表，适应山地地形。从成都平原向重庆、贵州、云南东北部、湘西及鄂西山地传播，依山就势、灵活多变是其最大特色。',
+                img: 'img/四川.jpg',
+                link: 'https://baike.baidu.com/item/%E5%90%8A%E8%84%9A%E6%A5%BC'
+            },
+            min: {
+                name: '闽派 · 土楼古厝',
+                desc: '闽派建筑以土楼和闽南红砖古厝为代表。从闽西、闽南向广东潮汕、浙南、江西东南及台湾传播，福建土楼是世界文化遗产，聚族而居的建筑奇观。',
+                img: 'img/福建.jpg',
+                link: 'https://baike.baidu.com/item/%E7%A6%8F%E5%BB%BA%E5%9C%9F%E6%A5%BC'
+            }
+        };
+
+
+        // 省份建筑数据库 (略缩，保持原样)
+        const buildingDatabase = {
+            '黑龙江省': {
+                archName: '黑龙江・赫哲族撮罗子',
+                desc: '撮罗子（也叫"仙人柱"）是赫哲族、鄂伦春族等渔猎民族的传统居所，以桦木杆搭建圆锥形骨架，外层覆盖桦树皮或兽皮，搭建与拆卸仅需数小时，完美适配三江平原渔猎迁徙的生活方式。',
+                img: 'img/黑龙江.png',
+                link: 'https://baike.baidu.com/item/%E6%92%AE%E7%BD%97%E5%AD%90'
+            },
+            '吉林省': {
+                archName: '朝鲜族瓦房 · 长白山木屋',
+                desc: '吉林传统建筑融合满族、朝鲜族特色。朝鲜族瓦房多为歇山顶，屋身平矮，室内满铺火炕；长白山区的"木克楞"井干式房屋古朴厚重，与自然融为一体。',
+                img: 'img/吉林.png',
+                link: 'https://baike.baidu.com/item/%E6%9C%9D%E9%B2%9C%E6%97%8F%E6%B0%91%E5%B1%85'
+            },
+            '辽宁省': {
+                archName: '辽宁・满族口袋房',
+                desc: '满族"口袋房"也叫"斗室"，因整体形如口袋得名，多为坐北朝南的三间房，东侧开门，形似"口袋"，既防风御寒，又能抵御冬季的寒风。',
+                img: 'img/辽宁.png',
+                link: 'https://baike.baidu.com/item/%E5%8F%A3%E8%A2%8B%E6%88%BF/2585625'
+            },
+            '内蒙古自治区': {
+                archName: '蒙古包 · 毡帐',
+                desc: '蒙古包是游牧文化的象征，由木架、毛毡和绳索构成，拆装方便。内部对长生天的敬畏体现在穹顶与天窗。固定建筑亦受藏传佛教影响，色彩绚丽。',
+                img: 'img/内蒙古.png',
+                link: 'https://baike.baidu.com/item/%E8%92%99%E5%8F%A4%E5%8C%85'
+            },
+            '河北省': {
+                archName: '冀南四合院 · 保定直隶官府',
+                desc: '河北民居多为砖木结构平顶房，以正房、厢房围合。冀南"两甩袖"布局独具特色。正定隆兴寺、保定直隶总督署展现官式建筑的雄浑气派。',
+                img: 'img/河北.png',
+                link: 'https://baike.baidu.com/item/%E7%9B%B4%E9%9A%B6%E6%80%BB%E7%9D%A3%E7%BD%B2/172854'
+            },
+            '山西省': {
+                archName: '晋商大院',
+                desc: '以乔家大院、王家大院为代表，城堡式建筑群层层叠叠，砖雕木雕精美绝伦，堪称"民间故宫"。',
+                img: 'img/山西.png',
+                link: 'https://baike.baidu.com/item/%E6%99%8B%E5%95%86%E5%A4%A7%E9%99%A2'
+            },
+            '北京市': {
+                archName: '四合院 · 胡同',
+                desc: '规矩方圆的院落，北房为正、东西为厢。大门开在东南角，影壁遮挡视线，院内自成天地，是中国人心中最经典的"家"的模样。',
+                img: 'img/北京.png',
+                link: 'https://baike.baidu.com/item/%E5%9B%9B%E5%90%88%E9%99%A2'
+            },
+            '天津市': {
+                archName: '天津·石家大院',
+                desc: '华北地区保存最完整的清代民居，砖木结构、雕梁画栋，体现北方商贾宅院的恢弘气派。',
+                img: 'img/天津.png',
+                link: 'https://baike.baidu.com/item/%E7%9F%B3%E5%AE%B6%E5%A4%A7%E9%99%A2'
+            },
+            '新疆维吾尔自治区': {
+                archName: '阿以旺 · 维吾尔民居',
+                desc: '新疆传统建筑以生土建造，阿以旺厅是核心。喀什高台民居错落有致，雕花木柱、石膏花饰色彩绚丽，融合伊斯兰与西域风情。',
+                img: 'img/新疆.png',
+                link: 'https://baike.baidu.com/item/%E9%98%BF%E4%BB%A5%E6%97%BA'
+            },
+            '甘肃省': {
+                archName: '甘肃・庄窠',
+                desc: '四面房屋围合、高墙封闭，形似堡垒，适应河西走廊多风沙的环境。',
+                img: 'img/甘肃.png',
+                link: 'https://baike.baidu.com/item/%E5%BA%84%E7%AA%A0'
+            },
+            '青海省': {
+                archName: '庄廓院 · 碉房',
+                desc: '青海"庄廓"是高墙围合的土木平顶院落，适应高寒气候。玉树、果洛的藏式碉房用石砌成，厚重沉稳。',
+                img: 'img/青海.png',
+                link: 'https://baike.baidu.com/item/%E5%BA%84%E5%BB%93'
+            },
+            '宁夏回族自治区': {
+                archName: '宁夏・高房子',
+                desc: '夯土高台之上建屋，下储杂物、上住人，兼具晾晒与瞭望功能。',
+                img: 'img/宁夏.png',
+                link: 'https://zhuanlan.zhihu.com/p/710989068'
+            },
+            '陕西省': {
+                archName: '关中窄院 · 陕北窑洞',
+                desc: '陕西"房子半边盖"的厦子房节约木材。关中四合院狭长幽深。陕北窑洞是黄土高原的生态智慧，冬暖夏凉。',
+                img: 'img/陕西.png',
+                link: 'https://baike.baidu.com/item/%E7%AA%91%E6%B4%9E'
+            },
+            '西藏自治区': {
+                archName: '碉房 · 藏式寺院',
+                desc: '西藏碉房以石木结构筑成，外墙收分，门窗挑出，白墙红檐。布达拉宫是宫堡式建筑的巅峰。',
+                img: 'img/西藏.jpg',
+                link: 'https://baike.baidu.com/item/%E7%A2%89%E6%88%BF'
+            },
+            '四川省': {
+                archName: '川西林盘 · 吊脚楼',
+                desc: '四川民居灵活多变，川西平原"林盘"院落掩映竹木。川东吊脚楼依山就势。',
+                img: 'img/四川.jpg',
+                link: 'https://baike.baidu.com/item/%E5%B7%9D%E8%A5%BF%E6%9E%97%E7%9B%98'
+            },
+            '云南省': {
+                archName: '一颗印 · 竹楼 · 三坊一照壁',
+                desc: '云南"一颗印"住宅方正紧凑。傣家竹楼干栏式，白族"三坊一照壁"精雕细琢。',
+                img: 'img/云南.jpg',
+                link: 'https://baike.baidu.com/item/%E4%B8%80%E9%A2%97%E5%8D%B0'
+            },
+            '贵州省': {
+                archName: '吊脚楼 · 石板房',
+                desc: '贵州多山地，苗族、侗族吊脚楼层层叠叠，以杉木搭建。布依族石板房以石为瓦。',
+                img: 'img/贵州.jpg',
+                link: 'https://baike.baidu.com/item/%E5%90%8A%E8%84%9A%E6%A5%BC'
+            },
+            '重庆市': {
+                archName: '山城吊脚楼 · 洪崖洞',
+                desc: '重庆传统建筑依山而建，吊脚楼层层叠叠。磁器口古镇展现巴渝山地建筑智慧。',
+                img: 'img/重庆.jpg',
+                link: 'https://baike.baidu.com/item/%E6%B4%AA%E5%B4%96%E6%B4%9E'
+            },
+            '河南省': {
+                archName: '豫西窑洞 · 中原四合院',
+                desc: '河南传统民居以四合院为主，豫西地坑院"见树不见村"。',
+                img: 'img/河南.jpg',
+                link: 'https://baike.baidu.com/item/%E5%9C%B0%E5%9D%91%E9%99%A2'
+            },
+            '湖北省': {
+                archName: '鄂西吊脚楼 · 天井屋',
+                desc: '湖北民居兼有南北特色。鄂西土家族吊脚楼巧用山地。',
+                img: 'img/湖北.jpg',
+                link: 'https://baike.baidu.com/item/%E5%9C%9F%E5%AE%B6%E6%97%8F%E5%90%8A%E8%84%9A%E6%A5%BC'
+            },
+            '湖南省': {
+                archName: '湘西吊脚楼 · 湘南天井院',
+                desc: '湖南传统建筑以木构为主，湘西吊脚楼临水而建。',
+                img: 'img/湖南.jpg',
+                link: 'https://baike.baidu.com/item/%E6%B9%98%E8%A5%BF%E5%90%8A%E8%84%9A%E6%A5%BC'
+            },
+            '江西省': {
+                archName: '赣派天井 · 赣南围屋',
+                desc: '集居住与防御于一体的客家民居，外墙高大厚重、四角设炮楼。',
+                img: 'img/江西.png',
+                link: 'https://baike.baidu.com/item/%E8%B5%A3%E5%8D%97%E5%9B%B4%E5%B1%8B'
+            },
+            '山东省': {
+                archName: '鲁中四合院 · 海草房',
+                desc: '山东民居以合院为主，胶东海草房以海草苫顶，冬暖夏凉。',
+                img: 'img/山东.png',
+                link: 'https://baike.baidu.com/item/%E6%B5%B7%E8%8D%89%E6%88%BF'
+            },
+            '江苏省': {
+                archName: '苏式园林 · 江南水乡',
+                desc: '江苏传统建筑以苏州园林为代表，粉墙黛瓦，清新雅致。',
+                img: 'img/江苏.png',
+                link: 'https://baike.baidu.com/item/%E8%8B%8F%E5%B7%9E%E5%9B%AD%E6%9E%97'
+            },
+            '安徽省': {
+                archName: '徽派建筑 · 马头墙',
+                desc: '徽州民居以粉墙黛瓦、马头墙、天井为特征。宏村、西递如泼墨山水。',
+                img: 'img/安徽.png',
+                link: 'https://baike.baidu.com/item/%E5%BE%BD%E6%B4%BE%E5%BB%BA%E7%AD%91'
+            },
+            '浙江省': {
+                archName: '浙派民居 · 浙南大屋',
+                desc: '多为合院式木结构建筑，院落开阔、雕梁画栋，规模宏大。',
+                img: 'img/浙江.png',
+                link: 'https://baike.baidu.com/item/%E6%B5%99%E6%B1%9F%E6%B0%91%E5%B1%85'
+            },
+            '福建省': {
+                archName: '土楼 · 红砖厝',
+                desc: '福建土楼是世界奇观，生土夯筑的环形建筑聚族而居。',
+                img: 'img/福建.jpg',
+                link: 'https://baike.baidu.com/item/%E7%A6%8F%E5%BB%BA%E5%9C%9F%E6%A5%BC'
+            },
+            '上海市': {
+                archName: '石库门 · 里弄',
+                desc: '上海石库门融合江南民居与西方联排风格，中西合璧。',
+                img: 'img/上海.png',
+                link: 'https://baike.baidu.com/item/%E7%9F%B3%E5%BA%93%E9%97%A8'
+            },
+            '广东省': {
+                archName: '镬耳屋 · 围龙屋',
+                desc: '广府镬耳山墙如官帽，潮汕"下山虎"布局紧凑。',
+                img: 'img/广东.jpg',
+                link: 'https://baike.baidu.com/item/%E9%95%AC%E8%80%B3%E5%B1%8B'
+            },
+            '广西壮族自治区': {
+                archName: '干栏式木楼 · 骑楼',
+                desc: '广西壮族、侗族干栏木楼底层架空。风雨桥、鼓楼是侗寨的标志。',
+                img: 'img/广西.jpg',
+                link: 'https://baike.baidu.com/item/%E5%B9%B2%E6%A0%8F%E5%BC%8F%E5%BB%BA%E7%AD%91'
+            },
+            '海南省': {
+                archName: '琼北民居 · 火山石屋',
+                desc: '海南传统民居有琼北火山石屋、黎族船型屋。',
+                img: 'img/海南.jpg',
+                link: 'https://baike.baidu.com/item/%E8%88%B9%E5%9E%8B%E5%B1%8B'
+            },
+            '香港特别行政区': {
+                archName: '围村 · 唐楼',
+                desc: '香港传统建筑保留客家围村、本地祠堂。',
+                img: 'img/香港.jpg',
+                link: 'https://baike.baidu.com/item/%E5%9B%B4%E6%9D%91'
+            },
+            '澳门特别行政区': {
+                archName: '中西合璧 · 葡式民居',
+                desc: '澳门建筑融合岭南与葡萄牙风格，郑家大屋展现中西结合。',
+                img: 'img/澳门.jpg',
+                link: 'https://baike.baidu.com/item/%E9%83%91%E5%AE%B6%E5%A4%A7%E5%B1%8B'
+            },
+            '台湾省': {
+                archName: '闽南式合院 · 客家夥房',
+                desc: '台湾传统建筑承袭闽南风格，红砖红瓦，燕尾脊。',
+                img: 'img/台湾.jpg',
+                link: 'https://baike.baidu.com/item/%E5%8F%B0%E6%B9%BE%E6%B0%91%E5%B1%85'
+            }
+        };
+        // 补充默认数据 (实际项目中有完整数据库，此处简写但保留核心)
+        const defaultBuilding = { archName: '传统民居', desc: '该地区传统建筑正在收录。', img: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%23cdbc9f\'/%3E%3Ctext x=\'150\' y=\'210\' font-family=\'Microsoft YaHei\' font-size=\'28\' fill=\'%2355442e\'%3E🏗️ 图片收集中%3C/text%3E%3C/svg%3E', link: '#' };
+
+        // 路径数据 (简化)
+        const routeData = {
+            jing: [
+                { coords: [[116.40, 39.90], [117.20, 39.13]] },
+                { coords: [[116.40, 39.90], [114.48, 38.03]] },
+                { coords: [[116.40, 39.90], [117.00, 36.65]] },
+                { coords: [[116.40, 39.90], [113.65, 34.76]] },
+                { coords: [[116.40, 39.90], [123.43, 41.80]] }
+            ],
+            jin: [
+                { coords: [[112.55, 37.87], [108.95, 34.27]] },
+                { coords: [[112.55, 37.87], [103.82, 36.06]] },
+                { coords: [[112.55, 37.87], [106.27, 38.47]] },
+                { coords: [[112.55, 37.87], [111.65, 40.82]] },
+                { coords: [[112.55, 37.87], [113.65, 34.76]] }
+            ],
+            su: [
+                { coords: [[120.58, 31.30], [119.42, 32.39]] },
+                { coords: [[120.58, 31.30], [119.45, 32.20]] },
+                { coords: [[120.58, 31.30], [120.15, 30.28]] },
+                { coords: [[120.58, 31.30], [118.35, 31.38]] },
+                { coords: [[120.58, 31.30], [115.85, 28.68]] }
+            ],
+            hui: [
+                { coords: [[118.33, 29.71], [117.20, 29.31]] },
+                { coords: [[118.33, 29.71], [118.85, 28.93]] },
+                { coords: [[118.33, 29.71], [118.78, 32.05]] },
+                { coords: [[118.33, 29.71], [120.58, 31.30]] },
+                { coords: [[118.33, 29.71], [114.30, 30.60]] }
+            ],
+            chuan: [
+                { coords: [[104.06, 30.67], [106.55, 29.56]] },
+                { coords: [[104.06, 30.67], [106.71, 26.57]] },
+                { coords: [[104.06, 30.67], [102.71, 25.05]] },
+                { coords: [[104.06, 30.67], [109.74, 28.15]] },
+                { coords: [[104.06, 30.67], [110.35, 31.85]] }
+            ],
+            min: [
+                { coords: [[119.30, 26.08], [116.70, 23.37]] },
+                { coords: [[119.30, 26.08], [119.70, 28.45]] },
+                { coords: [[119.30, 26.08], [115.85, 28.68]] },
+                { coords: [[119.30, 26.08], [121.52, 25.03]] }
+            ]
+        };
+
+        const origins = {
+            jing: { name: '京派·北京', value: [116.40, 39.90] },
+            jin: { name: '晋派·山西', value: [112.55, 37.87] },
+            su: { name: '苏派·苏州', value: [120.58, 31.30] },
+            hui: { name: '徽派·徽州', value: [118.33, 29.71] },
+            chuan: { name: '川派·成都', value: [104.06, 30.67] },
+            min: { name: '闽派·福建', value: [119.30, 26.08] }
+        };
+
+        const schoolColors = {
+            jing: '#3a7bd5',
+            jin: '#e67e22',
+            su: '#27ae60',
+            hui: '#16a085',
+            chuan: '#c0392b',
+            min: '#8e44ad'
+        };
+
+        // 全局变量
+        let radarChart = null, culturePie = null;
+        let mapChart = null, geoJsonData = null;
+        let currentSchool = 'jing';
+        const chRoughLatitude = 35;
+
+        // DOM 元素
+        const tagContainer = document.getElementById('cultureTagContainer');
+        const quoteDiv = document.getElementById('cultureQuoteText');
+        const infoImg = document.getElementById('infoImg');
+        const infoBadge = document.getElementById('infoBadge');
+        const infoProvince = document.getElementById('infoProvince');
+        const infoArchName = document.getElementById('infoArchName');
+        const infoDesc = document.getElementById('infoDesc');
+        const infoLink = document.getElementById('infoLink');
+
+        // ---------- 初始化左侧图表 (雷达 + 饼图) ----------
+        function initLeftCharts() {
+            // 雷达图
+            radarChart = echarts.init(document.getElementById('radarChart'));
+            radarChart.setOption({
+                radar: {
+                    indicator: [
+                        { name: '模数/尺度', max: 100 },
+                        { name: '木作/工料', max: 100 },
+                        { name: '民居形制', max: 100 },
+                        { name: '口诀/吉凶', max: 100 },
+                        { name: '规范/则例', max: 100 }
+                    ],
+                    shape: 'circle', center: ['50%', '45%'], radius: '65%'
+                },
+                series: [
+                    { name: '营造法式', type: 'radar', data: [{ value: [98, 95, 70, 30, 88] }], lineStyle: { color: '#6f4e2e' }, areaStyle: { color: 'rgba(111,78,46,0.1)' } },
+                    { name: '鲁班经', type: 'radar', data: [{ value: [65, 70, 90, 98, 45] }], lineStyle: { color: '#9b7e5a' } },
+                    { name: '园冶', type: 'radar', data: [{ value: [55, 40, 85, 40, 35] }], lineStyle: { color: '#56784a' } },
+                    { name: '清式则例', type: 'radar', data: [{ value: [88, 85, 75, 30, 92] }] },
+                    { name: '工程做法', type: 'radar', data: [{ value: [82, 90, 68, 20, 95] }] }
+                ],
+                legend: { data: ['营造法式', '鲁班经', '园冶', '清式则例', '工程做法'], bottom: 0, itemWidth: 10 }
+            });
+
+            // 实心饼图 (内径0即实心)
+            culturePie = echarts.init(document.getElementById('culturePieChart'));
+            culturePie.setOption({
+                tooltip: { trigger: 'item' },
+                legend: { orient: 'horizontal', bottom: 0 },
+                series: [{
+                    type: 'pie',
+                    radius: ['0%', '65%'],   // 实心饼图
+                    center: ['50%', '42%'],
+                    label: { show: true, formatter: '{b}', fontSize: 11 },
+                    data: cultureMap.jing.data,
+                    itemStyle: { borderRadius: 6, borderColor: '#f5ede1', borderWidth: 1 }
+                }]
+            });
+
+            updateCulturePanel('jing');
+        }
+            // ========== 历史建筑学家轮播 ==========
+function initArchitectCarousel() {
+    const slides = document.querySelectorAll('.architect-slide');
+    const indicators = document.querySelectorAll('.indicator');
+    const prevBtn = document.querySelector('.architect-prev');
+    const nextBtn = document.querySelector('.architect-next');
+    
+    let currentIndex = 0;
+    let autoTimer = null;
+    const totalSlides = slides.length;
+    
+    // 切换到指定 slide
+    function goToSlide(index) {
+        // 边界循环处理
+        if (index < 0) index = totalSlides - 1;
+        if (index >= totalSlides) index = 0;
+        
+        // 更新 active 状态
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+        indicators.forEach((ind, i) => {
+            ind.classList.toggle('active', i === index);
+        });
+        
+        currentIndex = index;
+    }
+    
+    // 下一张
+    function nextSlide() {
+        goToSlide(currentIndex + 1);
+    }
+    
+    // 上一张
+    function prevSlide() {
+        goToSlide(currentIndex - 1);
+    }
+    
+    // 启动自动轮播
+    function startAutoPlay() {
+        stopAutoPlay();
+        autoTimer = setInterval(nextSlide, 5000); // 5秒切换
+    }
+    
+    // 停止自动轮播
+    function stopAutoPlay() {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+    }
+    
+    // 绑定事件
+    if (prevBtn) prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        prevSlide();
+        stopAutoPlay();
+        startAutoPlay(); // 重置计时
+    });
+    
+    if (nextBtn) nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        nextSlide();
+        stopAutoPlay();
+        startAutoPlay();
+    });
+    
+    indicators.forEach((ind, i) => {
+        ind.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goToSlide(i);
+            stopAutoPlay();
+            startAutoPlay();
+        });
+    });
+    
+    // 鼠标悬停时暂停自动轮播
+    const carousel = document.querySelector('.architect-carousel');
+    if (carousel) {
+        carousel.addEventListener('mouseenter', stopAutoPlay);
+        carousel.addEventListener('mouseleave', startAutoPlay);
+    }
+    
+    // 启动自动轮播
+    startAutoPlay();
+}
+
+        // 更新文化基因面板 (饼图、标签、引文)
+        function updateCulturePanel(school) {
+            const cult = cultureMap[school];
+            if (culturePie) {
+                culturePie.setOption({ series: [{ data: cult.data }] });
+            }
+            tagContainer.innerHTML = cult.tags.map(t => `<span class="culture-tag">${t}</span>`).join('');
+            quoteDiv.innerHTML = `🏡 ${cult.quote} —— ${schoolInfo[school].name}`;
+        }
+
+        // 更新右侧信息 (省份)
+        function updateInfoPanelByProvince(provinceName) {
+            const data = buildingDatabase[provinceName];
+            if (!data) {
+                infoBadge.textContent = provinceName || '未知区域';
+                infoProvince.textContent = provinceName || '';
+                infoArchName.textContent = '资料整理中';
+                infoDesc.textContent = '该地区传统建筑资料正在收录，敬请期待。';
+                infoImg.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%23cdbc9f\'/%3E%3Ctext x=\'150\' y=\'210\' font-family=\'Microsoft YaHei\' font-size=\'28\' fill=\'%2355442e\'%3E🏗️ 图片收集中%3C/text%3E%3C/svg%3E';
+                infoLink.href = '#';
+            } else {
+                infoBadge.textContent = provinceName;
+                infoProvince.textContent = provinceName;
+                infoArchName.textContent = data.archName;
+                infoDesc.textContent = data.desc;
+                infoImg.src = data.img;
+                infoLink.href = data.link || '#';
+            }
+        }
+
+
+        // 更新右侧信息 (派系)
+        function updateInfoPanelBySchool(school) {
+            const info = schoolInfo[school];
+            infoBadge.textContent = '六大派系';
+            infoProvince.textContent = info.name;
+            infoArchName.textContent = '1900年前传播路径';
+            infoDesc.textContent = info.desc;
+            infoImg.src = info.img;
+            infoLink.href = info.link;
+        }
+
+        // 更新按钮状态
+    function updateButtonState(school) {
+        document.querySelectorAll('.school-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+        document.querySelector(`.school-btn[data-school="${school}"]`).classList.add('active');
+    }
+    // 创建图表配置（使用geo作为统一底图）
+function createChartOption(activeSchool) {
+    const color = schoolColors[activeSchool];
+    const origin = origins[activeSchool];
+    
+    return {
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: '#f5efe5',
+            borderColor: '#b39364',
+            borderWidth: 1,
+            textStyle: { color: '#3a2c1b', fontSize: 12 },
+            formatter: function(params) {
+                if (params.componentType === 'geo' && params.name) {
+                    return `${params.name}<br/>👆 点击查看传统建筑`;
+                }
+                if (params.componentSubType === 'lines') {
+                    return `🛤️ ${schoolInfo[activeSchool].name}<br/>传播路径`;
+                }
+                if (params.componentSubType === 'scatter') {
+                    return `⭐ ${params.name}<br/>起源地 / 核心区域`;
+                }
+                return params.name;
+            }
+        },
+        geo: {
+            map: 'china',
+            roam: true,
+            scaleLimit: { min: 0.8, max: 3 },
+            zoom: 1.15,
+            center: [104.5, 36.0],
+            aspectScale: Math.cos((chRoughLatitude * Math.PI) / 180),
+            label: {
+                show: true,
+                color: '#3a2e22',
+                fontSize: 11,
+                textBorderColor: '#f0e8db',
+                textBorderWidth: 2,
+                fontWeight: '500'
+            },
+            itemStyle: {
+                areaColor: '#e8ddce',
+                borderColor: '#a08060',
+                borderWidth: 1.2,
+                shadowBlur: 6,
+                shadowColor: 'rgba(0,0,0,0.05)'
+            },
+            emphasis: {
+                label: { show: true, fontWeight: 'bold', color: '#1f160c' },
+                itemStyle: { areaColor: '#d4c4ae', borderColor: '#6b4f33', borderWidth: 1.8 }
+            }
+        },
+        series: [
+            {
+                name: activeSchool,
+                type: 'lines',
+                coordinateSystem: 'geo',
+                z: 2,
+                effect: {
+                    show: true,
+                    period: 7,
+                    trailLength: 0.25,
+                    symbol: 'arrow',
+                    symbolSize: 7
+                },
+                lineStyle: {
+                    color: color,
+                    width: 3,
+                    curveness: 0.2,
+                    opacity: 0.85,
+                    cap: 'round'
+                },
+                data: routeData[activeSchool]
+            },
+            {
+                name: '起源地',
+                type: 'scatter',
+                coordinateSystem: 'geo',
+                z: 10,
+                symbol: 'circle',
+                symbolSize: 12,
+                label: {
+                    show: true,
+                    position: 'bottom',
+                    offset: [0, 12],
+                    color: '#2c3e50',
+                    fontSize: 11,
+                    fontWeight: 'bold',
+                    textBorderColor: '#f0e8db',
+                    textBorderWidth: 2
+                },
+                itemStyle: {
+                    color: color,
+                    borderColor: '#fff',
+                    borderWidth: 2.5,
+                    shadowBlur: 8,
+                    shadowColor: 'rgba(0,0,0,0.15)'
+                },
+                data: [origin]
+            }
+        ]
+    };
+}
+        // 切换派系 (核心联动)
+        // 切换派系 (核心联动 - 修复版)
+    function switchSchool(school) {
+        currentSchool = school;
+    
+    // 按钮状态
+        updateButtonState(school);
+    
+    // 右侧信息
+        updateInfoPanelBySchool(school);
+    
+    // 左侧文化基因联动 ★
+        updateCulturePanel(school);
+    
+    // 地图更新 - 使用 createChartOption 完整替换配置
+    if (mapChart && geoJsonData) {
+        mapChart.setOption(createChartOption(school), { notMerge: true });
+        
+        // 重新绑定省份点击事件
+        mapChart.off('click');
+        mapChart.on('click', function(params) {
+            if (params.componentType === 'geo' && params.name) {
+                updateInfoPanelByProvince(params.name);
+            }
+        });
+    }
+}
+
+        // 初始化地图
+        function initMap() {
+            const chartDom = document.getElementById('mapChart');
+            mapChart = echarts.init(chartDom);
+            mapChart.showLoading({ text: '加载地图...', color: '#b39364' });
+            
+            fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+                .then(r => r.json())
+                .then(geoJson => {
+                    geoJsonData = geoJson;
+                    echarts.registerMap('china', geoJson);
+                    mapChart.hideLoading();
+                    
+                    const option = {
+                        tooltip: { trigger: 'item', backgroundColor: '#f5efe5', borderColor: '#b39364' },
+                        geo: {
+                            map: 'china', roam: true, zoom: 1.15, center: [104.5, 36.0],
+                            label: { show: true, color: '#3a2e22', fontSize: 11 },
+                            itemStyle: { areaColor: '#e8ddce', borderColor: '#a08060', borderWidth: 1.2 },
+                            emphasis: { label: { fontWeight: 'bold' }, itemStyle: { areaColor: '#d4c4ae' } }
+                        },
+                        series: [
+                            { name: 'jing', type: 'lines', coordinateSystem: 'geo', z:2, effect:{show:true}, lineStyle:{color:'#3a7bd5',width:3}, data: routeData.jing },
+                            { name: '起源地', type: 'scatter', coordinateSystem: 'geo', z:10, symbolSize:12, itemStyle:{color:'#3a7bd5'}, data: [origins.jing] }
+                        ]
+                    };
+                    mapChart.setOption(option);
+                    mapChart.setOption({
+        graphic: [
+            {
+                type: 'text',
+                left: 15,
+                bottom: 15,
+                style: {
+                    text: '审图号：GS(2024)0650号',
+                    fill: '#6b5a44',
+                    fontSize: 11,
+                    fontWeight: '400',
+                    opacity: 0.75
+                }
+            }
+        ]
+    });
+                    
+                    mapChart.on('click', params => {
+                        if (params.componentType === 'geo' && params.name) {
+                            updateInfoPanelByProvince(params.name);
+                        }
+                    });
+                    
+                    window.addEventListener('resize', () => { mapChart?.resize(); radarChart?.resize(); culturePie?.resize(); });
+                })
+                .catch(err => { console.warn('地图加载失败', err); mapChart.hideLoading(); });
+        }
+
+        // 绑定按钮事件
+        document.querySelectorAll('.school-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchSchool(btn.dataset.school));
+        });
+
+        // 启动
+        initLeftCharts();
+        initMap();
+        initArchitectCarousel(); 
+        updateCulturePanel('jing');
+        
+        // resize 监听
+        window.addEventListener('resize', () => {
+            radarChart?.resize();
+            culturePie?.resize();
+        });
+    })();
+</script>
+</body>
+</html>

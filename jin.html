@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>京派建筑 · 悬停鉴古 | 四合院日照模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #4a3b2f;
+            font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', 'STSong', '宋体', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 24px;
+            gap: 40px;
+        }
+
+        /* ========== 第一部分：京派建筑热区卡片 ========== */
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: #fef9ed;
+            border-radius: 40px;
+            box-shadow: 0 28px 55px rgba(0, 0, 0, 0.4), 0 8px 18px rgba(80, 40, 20, 0.3);
+            padding: 30px 30px 40px;
+            border: 1px solid #c8a87c;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .card h1 {
+            font-weight: 500;
+            font-size: 2.8rem;
+            letter-spacing: 10px;
+            color: #8b3a1f;
+            text-align: center;
+            margin-bottom: 4px;
+            margin-top: 0;
+            text-shadow: 2px 2px 0 rgba(200, 150, 80, 0.2);
+            font-family: "Noto Serif SC", "华文楷体", "KaiTi", serif;
+        }
+
+        .card .subtitle {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #7b4a2c;
+            font-style: italic;
+            border-bottom: 2px dashed #bf9a6a;
+            padding-bottom: 16px;
+            font-size: 1.25rem;
+            letter-spacing: 3px;
+            font-weight: 400;
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(190, 140, 70, 0.35), 0 18px 32px -10px rgba(0, 0, 0, 0.5);
+            background: #4f3b2a;
+            line-height: 0;
+            aspect-ratio: 1608 / 1096;
+        }
+
+        .arch-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 22px;
+            transition: filter 0.25s;
+            pointer-events: none;
+            background: #6b4e32;
+        }
+
+        .hotspot-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .hotspot {
+            position: absolute;
+            cursor: pointer;
+            pointer-events: auto;
+            border-radius: 12px;
+            background: transparent;
+            border: 2px solid transparent;
+            transition: background 0.25s ease, box-shadow 0.2s, border 0.2s, backdrop-filter 0.2s;
+        }
+
+        .hotspot:hover {
+            background: rgba(200, 140, 30, 0.22);
+            border: 2.5px solid #c57a2c;
+            box-shadow: 0 0 0 5px rgba(205, 130, 20, 0.35), inset 0 0 0 4px rgba(255, 230, 140, 0.6);
+            backdrop-filter: blur(2px);
+        }
+
+        .info-panel-slide {
+            position: absolute;
+            top: 0;
+            left: -400px;
+            width: 390px;
+            max-width: 85%;
+            height: 100%;
+            background: rgba(252, 244, 228, 0.96);
+            backdrop-filter: blur(14px);
+            box-shadow: 8px 0 32px rgba(60, 30, 10, 0.25);
+            border-right: 9px solid #a4491c;
+            border-left: none;
+            padding: 30px 26px;
+            display: flex;
+            flex-direction: column;
+            transition: left 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.0);
+            z-index: 30;
+            border-radius: 0 30px 30px 0;
+            color: #2b1a0a;
+            pointer-events: none;
+            overflow-y: auto;
+        }
+
+        .info-panel-slide.active {
+            left: 0;
+        }
+
+        .panel-inner {
+            opacity: 0;
+            transform: translateX(-18px);
+            transition: opacity 0.3s ease 0.1s, transform 0.38s ease 0.1s;
+        }
+
+        .info-panel-slide.active .panel-inner {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .info-title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #b38b5b;
+            padding-bottom: 16px;
+        }
+
+        .info-name {
+            font-size: 2.0rem;
+            font-weight: 650;
+            color: #7c3812;
+            letter-spacing: 3px;
+            line-height: 1.3;
+        }
+
+        .info-tag {
+            background: #ddc09e;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 1.0rem;
+            color: #3f2712;
+            font-weight: 600;
+            border: 1px solid #b1763c;
+            white-space: nowrap;
+        }
+
+        .info-desc {
+            font-size: 1.2rem;
+            line-height: 1.75;
+            color: #3b2813;
+            margin: 0 0 20px 0;
+            word-break: break-word;
+        }
+
+        .click-hint {
+            margin-top: auto;
+            font-size: 1.0rem;
+            color: #644c32;
+            background: #ebd9c0;
+            padding: 14px 18px;
+            border-radius: 44px;
+            text-align: center;
+            font-style: italic;
+            border: 1px solid #c19a6b;
+            font-weight: 500;
+        }
+
+        .hint-note {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 24px;
+            font-size: 1.05rem;
+            color: #5a3f28;
+        }
+
+        .hint-note i {
+            font-style: normal;
+            background: #efddc4;
+            padding: 5px 22px;
+            border-radius: 40px;
+            border: 1px solid #b48a5a;
+            letter-spacing: 1px;
+        }
+
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 18, 8, 0.92);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .lightbox-content {
+            max-width: 960px;
+            width: 100%;
+            background: #faf1e1;
+            border-radius: 48px 16px 48px 16px;
+            padding: 26px 26px 36px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.55);
+            position: relative;
+            border-left: 12px solid #b24a1b;
+        }
+
+        .lightbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .lightbox-title {
+            font-size: 2.0rem;
+            color: #632f0c;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 42px;
+            cursor: pointer;
+            color: #7b431b;
+            line-height: 1;
+            padding: 0 10px;
+            transition: 0.2s;
+        }
+        .close-btn:hover {
+            transform: scale(1.25);
+            color: #b1440a;
+        }
+
+        .carousel-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide {
+            overflow: hidden;
+            border-radius: 26px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+            background: #cdb091;
+        }
+
+        .carousel-images {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .carousel-images img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            flex-shrink: 0;
+            border-radius: 22px;
+            background: #775c41;
+            aspect-ratio: 16 / 10;
+        }
+
+        .carousel-btn {
+            background: rgba(220, 175, 120, 0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #3e2208;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+            margin: 0 12px;
+            border: 1.5px solid #b2581c;
+            backdrop-filter: blur(5px);
+            transition: 0.15s;
+        }
+        .carousel-btn:hover {
+            background: #e9cfa8;
+            transform: scale(1.05);
+        }
+        .carousel-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: #b9a080;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 22px;
+        }
+        .dot {
+            width: 15px;
+            height: 15px;
+            background: #b78f5c;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dot.active {
+            background: #a14417;
+            width: 34px;
+        }
+
+        /* ========== 第二部分：3D四合院日照模拟 ========== */
+        .simulation-section {
+            max-width: 1300px;
+            width: 100%;
+            position: relative;
+        }
+
+        .three-container {
+            position: relative;
+            width: 100%;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+            border: 2px solid #8b7a62;
+            aspect-ratio: 16 / 9;
+            background: #1a2230;
+        }
+
+        #three-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .overlay-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 20, 20, 0.75);
+            color: #e0d7c6;
+            padding: 12px 25px;
+            border-radius: 40px;
+            backdrop-filter: blur(15px);
+            pointer-events: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border-left: 4px solid #c9a87c;
+            letter-spacing: 2px;
+            z-index: 10;
+        }
+        .overlay-info h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #f7e5c2;
+            text-shadow: 1px 1px 3px black;
+        }
+        .overlay-info p {
+            margin: 5px 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            color: #cfc1a6;
+        }
+
+        .solar-terms-box {
+            position: absolute;
+            left: 25px;
+            top: 140px;
+            background: rgba(30, 25, 20, 0.8);
+            backdrop-filter: blur(18px);
+            padding: 15px 22px;
+            border-radius: 24px;
+            border: 1px solid #8b7a62;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            color: #eedbba;
+            z-index: 10;
+            min-width: 200px;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            letter-spacing: 0.8px;
+        }
+        .solar-terms-box .term-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .term-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        .term-text {
+            color: #cfc1a6;
+        }
+        .term-highlight {
+            color: #f7d9a0;
+            font-weight: bold;
+        }
+
+        .season-selector {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(30, 25, 20, 0.8);
+            backdrop-filter: blur(18px);
+            padding: 12px 25px;
+            border-radius: 60px;
+            border: 1px solid #8b7a62;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .season-btn {
+            background: transparent;
+            color: #d4cdbc;
+            border: 1px solid #5e5140;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            background: rgba(40, 35, 30, 0.5);
+            backdrop-filter: blur(5px);
+            white-space: nowrap;
+        }
+        .season-btn:hover {
+            background: #6b5e4a;
+            color: #fff3e0;
+            border-color: #b89b7b;
+            box-shadow: 0 0 15px #b89b7b80;
+        }
+        .season-btn.active {
+            background: #b89b7b;
+            color: #1e1810;
+            border-color: #e6d7b4;
+            font-weight: bold;
+            box-shadow: 0 0 25px #d4af7c;
+            text-shadow: none;
+        }
+
+        .thermal-data {
+            position: absolute;
+            bottom: 130px;
+            right: 25px;
+            background: rgba(20, 18, 15, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 18px 20px;
+            border-radius: 24px;
+            color: #eedbba;
+            border: 1px solid #7a6a54;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+            min-width: 170px;
+            z-index: 10;
+        }
+        .temp-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .bar {
+            width: 90px;
+            background: #c9a87c;
+            height: 28px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #1e160e;
+            box-shadow: 0 0 15px #b38b5b;
+            transition: width 0.4s ease;
+            background: linear-gradient(90deg, #d4af7c, #b68b5c);
+        }
+        .bar.cold {
+            background: linear-gradient(90deg, #7f8c8d, #5d6d6e);
+            box-shadow: 0 0 12px #7f8c8d;
+            color: white;
+        }
+        .label {
+            color: #cfc1a6;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            width: 70px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 16px;
+            }
+            .info-panel-slide {
+                width: 280px;
+                left: -300px;
+            }
+            .info-name {
+                font-size: 1.5rem;
+            }
+            .carousel-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 28px;
+            }
+            .season-selector {
+                gap: 8px;
+                padding: 10px 18px;
+            }
+            .season-btn {
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+            .thermal-data {
+                bottom: 120px;
+                right: 15px;
+                padding: 12px 15px;
+            }
+            .solar-terms-box {
+                left: 15px;
+                top: 130px;
+                padding: 10px 15px;
+                font-size: 0.8rem;
+            }
+        }
+            /* ========== 左侧竖排派系导航栏 ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110px;
+      height: 100vh;
+      background: rgba(249, 245, 238, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-right: 2px solid #a77b50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #c9b896;
+      width: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      transition: all 0.3s ease;
+      width: 100%;
+      padding: 8px 0;
+    }
+
+    .home-link {
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      gap: 2px;
+    }
+
+    .home-link i {
+      font-size: 0.9rem;
+      color: #a77b50;
+    }
+
+    .home-link:hover {
+      color: #8b5a2b;
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      padding: 10px 0;
+    }
+
+    .brand-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #533e28;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    .brand-sub {
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: #8b6f4c;
+      font-weight: 300;
+      margin-top: 4px;
+      writing-mode: vertical-rl;
+    }
+
+    .brand-link:hover {
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link:hover .brand-text {
+      color: #8b5a2b;
+    }
+
+    .nav-divider {
+      width: 60%;
+      height: 1px;
+      background: #c9b896;
+      margin: 4px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      padding: 12px 8px;
+      border-radius: 0px;
+      transition: all 0.3s ease;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      width: 100%;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .nav-item:hover {
+      background: rgba(167, 123, 80, 0.1);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+    }
+
+    .nav-item.active {
+      background: rgba(167, 123, 80, 0.15);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+    }
+
+    /* body 左侧留出导航栏空间 */
+    body {
+      padding-left: 130px !important;
+      padding-top: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 80px;
+        padding: 15px 0;
+      }
+      
+      .brand-text {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      
+      .nav-item {
+        padding: 10px 4px;
+        font-size: 0.6rem;
+      }
+      
+      .nav-icon {
+        font-size: 1rem;
+      }
+      
+      .nav-name {
+        font-size: 0.65rem;
+      }
+      
+      body {
+        padding-left: 90px !important;
+      }
+    }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+    <!-- 左侧：返回首页 + 派系解构 -->
+    <div class="nav-left">
+      <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+      <a href="architecture-schools.html" class="nav-link brand-link">
+        <span class="brand-text">派系解构</span>
+        <span class="brand-sub">GENIUS LOCI</span>
+      </a>
+    </div>
+
+    <!-- 右侧：六大派系导航 -->
+    <div class="nav-right">
+      <a href="hui.html" class="nav-item">
+        <span class="nav-name">徽派</span>
+      </a>
+      <a href="jin.html" class="nav-item active">
+        <span class="nav-name">京派</span>
+      </a>
+      <a href="jing.html" class="nav-item">
+        <span class="nav-name">晋派</span>
+      </a>
+      <a href="chuan.html" class="nav-item">
+        <span class="nav-name">川派</span>
+      </a>
+      <a href="su.html" class="nav-item">
+        <span class="nav-name">苏派</span>
+      </a>
+      <a href="min.html" class="nav-item">
+        <span class="nav-name">闽派</span>
+      </a>
+    </div>
+  </nav>
+    <!-- ==================== 第一部分：京派建筑热区卡片 ==================== -->
+    <div class="card">
+        <h1>· 京 韵 ·</h1>
+        <div class="subtitle">红墙黄瓦 · 礼序四方</div>
+
+        <div class="image-wrapper" id="imageWrapper">
+            <img class="arch-image" src="imgs/京派建筑.png" alt="京派官式四合院·重檐歇山·红墙黄瓦·对称布局" id="mainImage">
+
+            <div class="hotspot-layer">
+                <div class="hotspot" id="hotspot-zhengfang"
+                     data-name="正房 · 重檐歇山顶"
+                     data-desc="院落核心，重檐歇山金黄琉璃瓦，朱红立柱，和玺彩画。坐于高大石台基与月台之上，居中为尊，礼制象征。四合院设计中最重要的房间就是正房，正房就是北房，也称上房或主房。由于祖宗牌位及堂屋设在正房的中间，所以正房在全宅中所处的地位最高，正房的开间、进深和高度等方面在尺度上都大于其他房间。四合院正房的开间一般为三间，中间一间为祖堂，东侧的次间住祖父母，西侧的次间住父母，而且老房子正房东边的次间、稍间比西边的略大，这是受左为上传统习俗影响的结果"
+                     data-gallery='["img4/jing_zheng1.jpg","img4/jing_zheng2.jpg","img4/jing_zheng3.jpg"]'
+                     style="top: 21%; left: 31%; width: 37%; height: 35%; border-radius: 16px;">
+                </div>
+
+                <div class="hotspot" id="hotspot-damen"
+                     data-name="大门 · 歇山门楼"
+                     data-desc="单檐歇山黄琉璃瓦顶，朱红双开大门，汉白玉石狮镇守两侧。石阶台基抬高，彰显官式威仪。门在四合院整体建筑中占有的面积非常小，地位却非常高。这不仅表现在它的构成要素众多，还在于它被赋予了很多的文化意义。四合院的门有很多的讲究。首先它是地位的象征，因为人们认为门是脸面，住宅及其大门直接代表着主人的品第等级和社会地位，所以对门的要求尤其严格。人们经常用门来形容人的等级，如朱门大户、柴门草户等。所谓“门第相当”“门当户对”，指的也是这个意思。其次，它代表了一种主人与客人的界限，尤其对于显贵与贫民，门的不同很容易让人感到等级差别。"
+                     data-gallery='["img4/jing_gate1.jpg","img4/jing_gate2.jpg","img4/jing_gate3.jpg"]'
+                     style="top: 61%; left: 30.5%; width: 38%; height: 36%;">
+                </div>
+
+                <div class="hotspot" id="hotspot-xixiang"
+                     data-name="东、西配殿 · 对称廊庑"
+                     data-desc="分列正殿东西两侧，与正殿呈 “一正两厢” 格局，右侧配殿，单檐硬山顶，灰色筒瓦（部分黄琉璃），檐廊连通院落。左右严格对称，主次分明，与东配殿形制、体量完全一致。朱红立柱与檐廊形成连续韵律，体现京派对称秩序。"
+                     data-gallery='["img4/jing_west1.jpg","img4/jing_west2.jpg"]'
+                     style="top: 32%; left: 72%; width: 23%; height: 38%;">
+                </div>
+
+                <div class="hotspot" id="hotspot-gongqiang"
+                     data-name="朱红宫墙 · 黄瓦压顶"
+                     data-desc="环绕院落的高大红墙，底部条石基座，顶部黄琉璃瓦压顶。形成封闭围合空间，红墙黄瓦京派标志。若说朱红是帝王的衣袍，明黄便是皇冠上的明珠。自唐高宗下令“禁士庶不得以黄为服饰”，黄色逐渐成为皇家专属。至明清，黄色等级森严：明黄为帝王，杏黄为太子，金黄为亲王，民间连黄色器物亦不可擅用。故宫的琉璃瓦便遵循此制：太和殿顶覆明黄琉璃，如烈日当空；东西六宫用绿剪边黄瓦，似众星拱月；而太庙、社稷坛等祭祀建筑则用黑瓦，以示对天地的敬畏。一瓦一色，皆是“普天之下，莫非王土”的无声宣言。"
+                     data-gallery='["img4/jing_wall1.jpg","img4/jing_wall2.jpg","img4/jing_wall3.jpg"]'
+                     style="top: 15%; left: 4%; width: 92%; height: 18%; border-radius: 18px;">
+                </div>
+
+                <div class="hotspot" id="hotspot-yuanluo"
+                     data-name="中心院落 · 石板甬道"
+                     data-desc="四合院的中庭是整个建筑的核心区域，它不仅是家庭成员日常活动的场所，更是整个建筑空间的视觉焦点。在传统的四合院设计中，中庭通常被设计成一个相对开阔的空间，四周被正房、厢房等建筑所环绕，形成一个“口”字形的布局。这种布局方式不仅有利于采光和通风，还能够营造出一种围合感，给人以安全和舒适的心理体验　十字甬道是四合院中庭设计中一个极具特色的元素。它通常位于中庭的中心位置，将中庭划分为四个相对独立而又相互联系的空间。十字甬道的设置不仅在视觉上起到了划分空间的作用，更在功能上为家庭成员的活动提供了便利。"
+                     data-gallery='["img4/jing_yard1.jpg","img4/jing_yard2.jpg"]'
+                     style="top: 50%; left: 28%; width: 40%; height: 15%;">
+                </div>
+            </div>
+
+            <div class="info-panel-slide" id="slidePanel">
+                <div class="panel-inner">
+                    <div class="info-title">
+                        <span class="info-name" id="displayName">京派官式四合院</span>
+                        <span class="info-tag" id="displayTag">红墙黄瓦·礼序</span>
+                    </div>
+                    <div class="info-desc" id="displayDesc">
+                        将鼠标移至重檐正房、大门、配殿、宫墙或院落，信息自左侧滑出。点击热区可查看轮播图集。
+                    </div>
+                    <div class="click-hint">
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint-note">
+            <i>悬停浏览</i>
+        </div>
+    </div>
+
+    <!-- 轮播弹窗 -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <div class="lightbox-content">
+            <div class="lightbox-header">
+                <span class="lightbox-title" id="modalTitle">京派 · 图集</span>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="carousel-container">
+                <button class="carousel-btn" id="prevBtn" aria-label="上一张">←</button>
+                <div class="carousel-slide">
+                    <div class="carousel-images" id="carouselImages"></div>
+                </div>
+                <button class="carousel-btn" id="nextBtn" aria-label="下一张">→</button>
+            </div>
+            <div class="carousel-dots" id="carouselDots"></div>
+            <div style="text-align: right; margin-top: 18px; color: #5a3b1e; font-size: 1.05rem;">
+                <span id="currentIndexSpan">1</span> / <span id="totalCountSpan">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 第二部分：3D四合院日照模拟 ==================== -->
+    <div class="simulation-section">
+        <div class="three-container" id="threeContainer">
+            <div class="overlay-info">
+                <h1>京派四合院 </h1>
+                <p>北纬39.9° 北京 | 日照模拟</p>
+            </div>
+
+            <div class="solar-terms-box">
+                <div class="term-item">
+                    <span class="term-icon">❄️</span>
+                    <span class="term-text">冬至：<span class="term-highlight">日最低，影最长</span></span>
+                </div>
+                <div class="term-item">
+                    <span class="term-icon">🍂</span>
+                    <span class="term-text">春秋分：<span class="term-highlight">日居中，影适中</span></span>
+                </div>
+                <div class="term-item">
+                    <span class="term-icon">☀️</span>
+                    <span class="term-text">夏至：<span class="term-highlight">日最高，影最短</span></span>
+                </div>
+            </div>
+
+            <div class="season-selector">
+                <button id="btn-winter" class="season-btn active">冬至 · 最短日照</button>
+                <button id="btn-summer" class="season-btn">夏至 · 最长日照</button>
+                <button id="btn-equinox" class="season-btn">春分 / 秋分</button>
+            </div>
+
+            <div class="thermal-data">
+                <div class="temp-chart">
+                    <div class="bar-wrapper">
+                        <span class="label">庭院温度</span>
+                        <div id="courtyard-temp" class="bar" style="width: 85%;">+5.2°C</div>
+                    </div>
+                    <div class="bar-wrapper">
+                        <span class="label">室外基准</span>
+                        <div class="bar cold" style="width: 45%;">0°C</div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; font-size:0.8rem; color:#b9aa8f; text-align:center;">影长系数: <span id="shadow-factor">2.85</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.126.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.126.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ========== 第一部分：热区交互逻辑 ==========
+            const slidePanel = document.getElementById('slidePanel');
+            const displayName = document.getElementById('displayName');
+            const displayTag = document.getElementById('displayTag');
+            const displayDesc = document.getElementById('displayDesc');
+            const hotspots = document.querySelectorAll('.hotspot');
+            const wrapper = document.getElementById('imageWrapper');
+
+            const defaultTitle = '京派官式 · 四合院';
+            const defaultTag = '重檐歇山 · 红墙黄瓦';
+            const defaultDesc = '悬停于重檐正房、大门、配殿、宫墙或院落上方，信息从左侧滑出。点击热区浏览京派图集。';
+
+            function showPanelForHotspot(hotspot) {
+                const name = hotspot.dataset.name;
+                const desc = hotspot.dataset.desc;
+                if (!name || !desc) return;
+
+                let tagText = '';
+                if (name.includes('正房')) tagText = '重檐歇山 · 居中为尊';
+                else if (name.includes('大门')) tagText = '歇山门楼 · 石狮镇守';
+                else if (name.includes('东配') || name.includes('西配')) tagText = '硬山配殿 · 对称礼序';
+                else if (name.includes('宫墙')) tagText = '朱墙黄瓦 · 围合规制';
+                else if (name.includes('院落')) tagText = '石板甬道 · 中轴仪式';
+                else tagText = '京派精粹';
+
+                displayName.textContent = name;
+                displayTag.textContent = tagText;
+                displayDesc.textContent = desc;
+                slidePanel.classList.add('active');
+            }
+
+            function resetPanelToDefault() {
+                displayName.textContent = defaultTitle;
+                displayTag.textContent = defaultTag;
+                displayDesc.textContent = defaultDesc;
+                slidePanel.classList.remove('active');
+            }
+
+            hotspots.forEach(h => {
+                h.addEventListener('mouseenter', (e) => showPanelForHotspot(e.currentTarget));
+                h.addEventListener('mouseleave', resetPanelToDefault);
+            });
+
+            wrapper.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('hotspot')) resetPanelToDefault();
+            });
+            wrapper.addEventListener('mouseleave', resetPanelToDefault);
+
+            hotspots.forEach(h => {
+                h.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showPanelForHotspot(h);
+                });
+            });
+
+            // 轮播弹窗逻辑
+            const modal = document.getElementById('lightboxModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const carouselImagesDiv = document.getElementById('carouselImages');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('carouselDots');
+            const currentIdxSpan = document.getElementById('currentIndexSpan');
+            const totalSpan = document.getElementById('totalCountSpan');
+            const closeBtn = document.getElementById('closeModalBtn');
+
+            let currentImages = [];
+            let currentIndex = 0;
+
+            function renderCarousel(images, name) {
+                currentImages = images;
+                currentIndex = 0;
+
+                let titleShow = name;
+                if (name.includes('正房')) titleShow = '正房 · 重檐歇山';
+                else if (name.includes('大门')) titleShow = '大门 · 石狮朱门';
+                else if (name.includes('东配')) titleShow = '东配殿 · 硬山规制';
+                else if (name.includes('西配')) titleShow = '西配殿 · 对称廊庑';
+                else if (name.includes('宫墙')) titleShow = '朱红宫墙 · 黄瓦压顶';
+                else if (name.includes('院落')) titleShow = '中心院落 · 甬道';
+                modalTitle.textContent = titleShow + ' 图集';
+
+                carouselImagesDiv.innerHTML = '';
+                images.forEach((src) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = name;
+                    img.style.width = '100%';
+                    img.onerror = function() {
+                        this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' viewBox=\'0 0 600 400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%2399643b\'/%3E%3Ctext x=\'40\' y=\'220\' font-family=\'serif\' font-size=\'28\' fill=\'%23f7e5cc\'%3E🏮 京派图集 %3C/text%3E%3Ctext x=\'50\' y=\'260\' font-size=\'20\' fill=\'%23f0dfc8\'%3E图片待添加%3C/text%3E%3C/svg%3E';
+                        this.style.background = '#7b583a';
+                    };
+                    carouselImagesDiv.appendChild(img);
+                });
+
+                totalSpan.textContent = images.length;
+                updateCarouselPosition();
+                renderDots();
+                modal.style.display = 'flex';
+            }
+
+            function updateCarouselPosition() {
+                if (!carouselImagesDiv.firstChild) return;
+                const offset = -currentIndex * 100;
+                carouselImagesDiv.style.transform = `translateX(${offset}%)`;
+                carouselImagesDiv.querySelectorAll('img').forEach(img => img.style.width = '100%');
+                currentIdxSpan.textContent = currentIndex + 1;
+                updateDots();
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === currentImages.length - 1;
+            }
+
+            function renderDots() {
+                dotsContainer.innerHTML = '';
+                currentImages.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.classList.add('dot');
+                    if (idx === currentIndex) dot.classList.add('active');
+                    dot.addEventListener('click', () => {
+                        currentIndex = idx;
+                        updateCarouselPosition();
+                    });
+                    dotsContainer.appendChild(dot);
+                });
+            }
+
+            function updateDots() {
+                const dots = dotsContainer.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentIndex);
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                if (modal.style.display === 'flex') updateCarouselPosition();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) { currentIndex--; updateCarouselPosition(); }
+            });
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < currentImages.length - 1) { currentIndex++; updateCarouselPosition(); }
+            });
+
+            function closeModal() { modal.style.display = 'none'; }
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const galleryAttr = hotspot.dataset.gallery;
+                    let images = [];
+                    if (galleryAttr) {
+                        try { images = JSON.parse(galleryAttr); } catch { images = ['img/fallback1.jpg','img/fallback2.jpg']; }
+                    } else {
+                        images = ['img/placeholder.jpg'];
+                    }
+                    if (!images.length) images = ['img/placeholder.jpg'];
+                    renderCarousel(images, hotspot.dataset.name || '京派细节');
+                });
+            });
+
+            const mainImg = document.getElementById('mainImage');
+            mainImg.addEventListener('error', function() {
+                this.style.backgroundColor = '#5e412b';
+                const notice = document.createElement('div');
+                notice.style.position = 'absolute'; notice.style.bottom = '14px'; notice.style.left = '18px';
+                notice.style.background = '#2b1a0acc'; notice.style.color = '#f3ddc0';
+                notice.style.padding = '6px 20px'; notice.style.borderRadius = '40px';
+                notice.style.fontSize = '15px'; notice.style.backdropFilter = 'blur(6px)';
+                notice.style.pointerEvents = 'none'; notice.style.zIndex = '15';
+                notice.innerText = '⚠️ 主图未加载，热区仍可交互';
+                wrapper.appendChild(notice);
+            });
+
+            resetPanelToDefault();
+        })();
+    </script>
+
+    <!-- ==================== Three.js 3D场景脚本 ==================== -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        const container = document.getElementById('threeContainer');
+
+        // 场景
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x1a2230);
+        scene.fog = new THREE.Fog(0x1a2230, 20, 80);
+
+        // 相机
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.5, 200);
+        camera.position.set(12, 9, 15);
+        camera.lookAt(0, 1.2, 0);
+
+        // WebGL渲染器
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // CSS2渲染器
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(container.clientWidth, container.clientHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        container.appendChild(labelRenderer.domElement);
+
+        // 控制器
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(0, 1.5, 0);
+        controls.maxPolarAngle = Math.PI / 2.3;
+        controls.minDistance = 6;
+        controls.maxDistance = 35;
+        controls.update();
+
+        // 光照
+        const ambientLight = new THREE.AmbientLight(0x404066);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+        sunLight.castShadow = true;
+        sunLight.receiveShadow = true;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 60;
+        sunLight.shadow.camera.left = -15;
+        sunLight.shadow.camera.right = 15;
+        sunLight.shadow.camera.top = 15;
+        sunLight.shadow.camera.bottom = -8;
+        sunLight.shadow.bias = -0.0005;
+        sunLight.shadow.normalBias = 0.02;
+        scene.add(sunLight);
+
+        const fillLight = new THREE.PointLight(0x446688, 0.4, 20);
+        fillLight.position.set(0, 3, 0);
+        scene.add(fillLight);
+
+        // 地面
+        const groundGeometry = new THREE.CircleGeometry(12, 64);
+        const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x3a4a5a, roughness: 0.9, metalness: 0.2 });
+        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.01;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // 材质
+        const roofMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3c31, roughness: 0.7, metalness: 0.3 });
+        const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xc0b0a0, roughness: 0.55, metalness: 0.1 });
+        const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0x8b3a3a, roughness: 0.5, metalness: 0.2 });
+        const doorMaterial = new THREE.MeshStandardMaterial({ color: 0x5d3a1a, roughness: 0.6 });
+        const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x7a7a7a, roughness: 0.8 });
+
+        const courtyardGroup = new THREE.Group();
+
+        function addBox(parent, w, h, d, x, y, z, material, castShadow = true, receiveShadow = true) {
+            const geom = new THREE.BoxGeometry(w, h, d);
+            const mesh = new THREE.Mesh(geom, material);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = castShadow;
+            mesh.receiveShadow = receiveShadow;
+            parent.add(mesh);
+            return mesh;
+        }
+
+        function addFullRoof(parent, width, depth, x, y, z, color = 0x4a3c31) {
+            const roofGroup = new THREE.Group();
+            const roofMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.65, metalness: 0.25 });
+            const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x8b6b4d, roughness: 0.4 });
+
+            const halfW = width / 2;
+            const halfD = depth / 2;
+            const ridgeHeight = 0.9;
+
+            const frontGeom = new THREE.BufferGeometry();
+            const frontVertices = new Float32Array([
+                -halfW, 0, halfD, halfW, 0, halfD, -halfW*0.7, ridgeHeight, 0,
+                halfW, 0, halfD, halfW*0.7, ridgeHeight, 0, -halfW*0.7, ridgeHeight, 0
+            ]);
+            frontGeom.setAttribute('position', new THREE.BufferAttribute(frontVertices, 3));
+            frontGeom.setIndex([0, 1, 2, 1, 3, 2]);
+            frontGeom.computeVertexNormals();
+            const frontMesh = new THREE.Mesh(frontGeom, roofMat);
+            frontMesh.castShadow = true;
+            frontMesh.receiveShadow = false;
+            roofGroup.add(frontMesh);
+
+            const backGeom = new THREE.BufferGeometry();
+            const backVertices = new Float32Array([
+                -halfW, 0, -halfD, halfW, 0, -halfD, -halfW*0.7, ridgeHeight, 0,
+                halfW, 0, -halfD, halfW*0.7, ridgeHeight, 0, -halfW*0.7, ridgeHeight, 0
+            ]);
+            backGeom.setAttribute('position', new THREE.BufferAttribute(backVertices, 3));
+            backGeom.setIndex([0, 2, 1, 1, 2, 3]);
+            backGeom.computeVertexNormals();
+            const backMesh = new THREE.Mesh(backGeom, roofMat);
+            backMesh.castShadow = true;
+            backMesh.receiveShadow = false;
+            roofGroup.add(backMesh);
+
+            const leftGeom = new THREE.BufferGeometry();
+            const leftVertices = new Float32Array([
+                -halfW, 0, -halfD, -halfW, 0, halfD, -halfW*0.7, ridgeHeight, 0,
+                -halfW, 0, halfD, -halfW*0.7, ridgeHeight, 0, -halfW*0.7, ridgeHeight, 0
+            ]);
+            leftGeom.setAttribute('position', new THREE.BufferAttribute(leftVertices, 3));
+            leftGeom.setIndex([0, 1, 2, 1, 3, 2]);
+            leftGeom.computeVertexNormals();
+            const leftMesh = new THREE.Mesh(leftGeom, roofMat);
+            leftMesh.castShadow = true;
+            leftMesh.receiveShadow = false;
+            roofGroup.add(leftMesh);
+
+            const rightGeom = new THREE.BufferGeometry();
+            const rightVertices = new Float32Array([
+                halfW, 0, -halfD, halfW, 0, halfD, halfW*0.7, ridgeHeight, 0,
+                halfW, 0, halfD, halfW*0.7, ridgeHeight, 0, halfW*0.7, ridgeHeight, 0
+            ]);
+            rightGeom.setAttribute('position', new THREE.BufferAttribute(rightVertices, 3));
+            rightGeom.setIndex([0, 2, 1, 1, 2, 3]);
+            rightGeom.computeVertexNormals();
+            const rightMesh = new THREE.Mesh(rightGeom, roofMat);
+            rightMesh.castShadow = true;
+            rightMesh.receiveShadow = false;
+            roofGroup.add(rightMesh);
+
+            const ridge = new THREE.Mesh(new THREE.BoxGeometry(width*0.9, 0.15, 0.25), ridgeMat);
+            ridge.position.set(0, ridgeHeight, 0);
+            ridge.castShadow = true;
+            ridge.receiveShadow = false;
+            roofGroup.add(ridge);
+
+            roofGroup.position.set(x, y, z);
+            parent.add(roofGroup);
+        }
+
+        const houseHeight = 2.4;
+        const courtyardWidth = 5.5;
+        const courtyardDepth = 6.0;
+
+        // 正房
+        const mainHouse = new THREE.Group();
+        mainHouse.position.set(0, 0, -courtyardDepth/2 - 1.8);
+        addBox(mainHouse, 4.2, houseHeight, 2.5, 0, houseHeight/2, 0, wallMaterial);
+        addFullRoof(mainHouse, 4.4, 2.8, 0, houseHeight, 0, 0x4a3c31);
+        addBox(mainHouse, 0.2, houseHeight*0.9, 0.2, -1.6, houseHeight/2, 1.0, pillarMaterial);
+        addBox(mainHouse, 0.2, houseHeight*0.9, 0.2, 1.6, houseHeight/2, 1.0, pillarMaterial);
+        courtyardGroup.add(mainHouse);
+
+        // 东厢房
+        const eastHouse = new THREE.Group();
+        eastHouse.position.set(courtyardWidth/2 + 1.7, 0, -0.2);
+        addBox(eastHouse, 2.2, houseHeight*0.9, 3.6, 0, houseHeight*0.45, 0, wallMaterial);
+        addFullRoof(eastHouse, 2.4, 3.9, 0, houseHeight*0.9, 0, 0x4a3c31);
+        courtyardGroup.add(eastHouse);
+
+        // 西厢房
+        const westHouse = new THREE.Group();
+        westHouse.position.set(-courtyardWidth/2 - 1.7, 0, -0.2);
+        addBox(westHouse, 2.2, houseHeight*0.9, 3.6, 0, houseHeight*0.45, 0, wallMaterial);
+        addFullRoof(westHouse, 2.4, 3.9, 0, houseHeight*0.9, 0, 0x4a3c31);
+        courtyardGroup.add(westHouse);
+
+        // 南房大门
+        const southGroup = new THREE.Group();
+        southGroup.position.set(0, 0, courtyardDepth/2 + 1.8);
+        addBox(southGroup, 2.8, houseHeight*0.7, 1.2, 0, houseHeight*0.35, 0, wallMaterial);
+        addFullRoof(southGroup, 3.0, 1.5, 0, houseHeight*0.7, 0, 0x4a3c31);
+
+        const gateDoor = new THREE.Mesh(new THREE.BoxGeometry(1.6, houseHeight*0.55, 0.2), doorMaterial);
+        gateDoor.position.set(0, houseHeight*0.28, 0.65);
+        gateDoor.castShadow = true;
+        gateDoor.receiveShadow = true;
+        southGroup.add(gateDoor);
+
+        const knobMat = new THREE.MeshStandardMaterial({ color: 0xc9a87c, roughness: 0.3, metalness: 0.7 });
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 2; col++) {
+                const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), knobMat);
+                knob.position.set(-0.3 + col*0.6, houseHeight*0.15 + row*0.25, 0.78);
+                knob.castShadow = true;
+                southGroup.add(knob);
+            }
+        }
+
+        const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.6 });
+        addBox(southGroup, 0.25, 0.4, 0.25, -0.9, 0.2, 0.7, stoneMat);
+        addBox(southGroup, 0.25, 0.4, 0.25, 0.9, 0.2, 0.7, stoneMat);
+
+        const screenWall = new THREE.Group();
+        screenWall.position.set(0, 0, -0.7);
+        addBox(screenWall, 2.0, 1.5, 0.25, 0, 0.75, 0, wallMaterial);
+        const screenRoofMat = new THREE.MeshStandardMaterial({ color: 0x4a3c31, roughness: 0.7 });
+        const screenRoofGeom = new THREE.BoxGeometry(2.2, 0.18, 0.45);
+        const screenRoof = new THREE.Mesh(screenRoofGeom, screenRoofMat);
+        screenRoof.position.set(0, 1.55, 0);
+        screenRoof.castShadow = true;
+        screenRoof.receiveShadow = true;
+        screenWall.add(screenRoof);
+        southGroup.add(screenWall);
+        courtyardGroup.add(southGroup);
+
+        // 树木
+        const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4a3a, roughness: 0.9 });
+        const treeLeafMat = new THREE.MeshStandardMaterial({ color: 0x4a6b4a, roughness: 0.5 });
+        const treeGroup = new THREE.Group();
+        treeGroup.position.set(0.5, 0, 0.8);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 1.6), treeTrunkMat);
+        trunk.position.y = 0.8;
+        trunk.castShadow = true;
+        trunk.receiveShadow = true;
+        treeGroup.add(trunk);
+        const leaf1 = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 8), treeLeafMat);
+        leaf1.position.y = 1.9;
+        leaf1.castShadow = true;
+        leaf1.receiveShadow = true;
+        treeGroup.add(leaf1);
+        courtyardGroup.add(treeGroup);
+
+        const tableMat = new THREE.MeshStandardMaterial({ color: 0x8a7a6a, roughness: 0.7 });
+        const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.15, 16), tableMat);
+        tableTop.position.set(-0.7, 0.5, 0.9);
+        tableTop.castShadow = true;
+        tableTop.receiveShadow = true;
+        courtyardGroup.add(tableTop);
+
+        scene.add(courtyardGroup);
+
+        // 雪花
+        const snowGeometry = new THREE.BufferGeometry();
+        const snowCount = 400;
+        const snowPositions = new Float32Array(snowCount * 3);
+        for (let i = 0; i < snowCount * 3; i += 3) {
+            snowPositions[i] = (Math.random() - 0.5) * 16;
+            snowPositions[i+1] = Math.random() * 8 + 1;
+            snowPositions[i+2] = (Math.random() - 0.5) * 14;
+        }
+        snowGeometry.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+        const snowMaterial = new THREE.PointsMaterial({
+            color: 0xffffff,
+            size: 0.12,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending
+        });
+        const snowParticles = new THREE.Points(snowGeometry, snowMaterial);
+        scene.add(snowParticles);
+
+        // 太阳位置计算
+        const BEIJING_LAT = 39.9042;
+        const BEIJING_LNG = 116.4074;
+        const winterDate = new Date('2024-12-21T12:00:00+08:00');
+        const summerDate = new Date('2024-06-21T12:00:00+08:00');
+        const equinoxDate = new Date('2024-03-20T12:00:00+08:00');
+
+        function getSunPosition(date, lat, lng) {
+            const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+            const declination = 23.45 * Math.sin((360/365) * (dayOfYear - 81) * Math.PI / 180);
+            const latitude = lat * Math.PI / 180;
+            const hourAngle = 0;
+            const sinAlt = Math.sin(latitude) * Math.sin(declination * Math.PI/180) +
+                           Math.cos(latitude) * Math.cos(declination * Math.PI/180) * Math.cos(hourAngle);
+            const altitude = Math.asin(sinAlt);
+            const sinAz = (-Math.cos(declination * Math.PI/180) * Math.sin(hourAngle)) / Math.cos(altitude);
+            const cosAz = (Math.sin(declination * Math.PI/180) - Math.sin(latitude)*Math.sin(altitude)) / (Math.cos(latitude)*Math.cos(altitude));
+            let azimuth = Math.atan2(sinAz, cosAz);
+            return { altitude, azimuth };
+        }
+
+        function sunDirectionFromAltAz(altitude, azimuth) {
+            const dir = new THREE.Vector3(
+                Math.sin(azimuth) * Math.cos(altitude),
+                Math.sin(altitude),
+                Math.cos(azimuth) * Math.cos(altitude)
+            );
+            return dir.normalize();
+        }
+
+        function updateSunLight(date) {
+            const pos = getSunPosition(date, BEIJING_LAT, BEIJING_LNG);
+            const altitude = pos.altitude;
+            const azimuth = pos.azimuth;
+            const sunDir = sunDirectionFromAltAz(altitude, azimuth);
+            sunLight.position.copy(sunDir.clone().multiplyScalar(15));
+            const intensity = Math.max(0.2, Math.sin(altitude) * 1.8);
+            sunLight.intensity = intensity;
+            const colorTemp = new THREE.Color().setHSL(0.12, 0.8, 0.6 + altitude * 0.3);
+            sunLight.color.set(colorTemp);
+            ambientLight.intensity = 0.25 + altitude * 0.3;
+            const shadowFactor = altitude > 0.01 ? (1 / Math.tan(altitude)).toFixed(2) : '∞';
+            document.getElementById('shadow-factor').textContent = shadowFactor;
+            const courtyardTemp = document.getElementById('courtyard-temp');
+            if (altitude < 0.3) {
+                courtyardTemp.textContent = '+2.1°C';
+                courtyardTemp.style.width = '55%';
+            } else if (altitude > 0.8) {
+                courtyardTemp.textContent = '+6.8°C';
+                courtyardTemp.style.width = '92%';
+            } else {
+                courtyardTemp.textContent = '+5.2°C';
+                courtyardTemp.style.width = '78%';
+            }
+        }
+
+        document.getElementById('btn-winter').addEventListener('click', () => {
+            setActiveButton('btn-winter');
+            updateSunLight(winterDate);
+            scene.background = new THREE.Color(0x1a2230);
+            snowParticles.visible = true;
+        });
+        document.getElementById('btn-summer').addEventListener('click', () => {
+            setActiveButton('btn-summer');
+            updateSunLight(summerDate);
+            scene.background = new THREE.Color(0x2a3a4a);
+            snowParticles.visible = false;
+        });
+        document.getElementById('btn-equinox').addEventListener('click', () => {
+            setActiveButton('btn-equinox');
+            updateSunLight(equinoxDate);
+            scene.background = new THREE.Color(0x1f2a33);
+            snowParticles.visible = false;
+        });
+
+        function setActiveButton(activeId) {
+            ['btn-winter', 'btn-summer', 'btn-equinox'].forEach(id => {
+                document.getElementById(id).classList.toggle('active', id === activeId);
+            });
+        }
+
+        updateSunLight(winterDate);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (snowParticles.visible) {
+                const positions = snowParticles.geometry.attributes.position.array;
+                for (let i = 1; i < positions.length; i += 3) {
+                    positions[i] -= 0.008;
+                    if (positions[i] < 0.2) {
+                        positions[i] = 7.5;
+                        positions[i-1] = (Math.random() - 0.5) * 15;
+                        positions[i+1] = (Math.random() - 0.5) * 13;
+                    }
+                }
+                snowParticles.geometry.attributes.position.needsUpdate = true;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            labelRenderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        console.log('🏮 京派四合院日照模拟已启动');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>川派吊脚楼 · 悬停鉴古 | 先秦栈道智慧 · 金牛道·米仓道</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+      body {
+    background: #2f3a2b;
+    background-image: radial-gradient(circle at 20% 30%, #4a3f28 2%, transparent 3%),
+                      radial-gradient(circle at 80% 70%, #5e4f32 3%, transparent 4%);
+    background-size: 60px 60px, 90px 90px;
+    font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', 'SimSun', '宋体', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 24px;
+    gap: 40px;
+}
+    /* ========== 第一部分：川派吊脚楼热区卡片 ========== */
+    .card {
+      max-width: 1300px;
+      width: 100%;
+      background: #f3efe6;
+      border-radius: 40px;
+      box-shadow: 0 30px 55px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.3);
+      padding: 28px 28px 40px;
+      border: 1px solid #b8aa8c;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card h1 {
+      font-weight: 500;
+      font-size: 2.8rem;
+      letter-spacing: 10px;
+      color: #4a5a32;
+      text-align: center;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 rgba(130, 110, 70, 0.15);
+    }
+
+    .card .subtitle {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #5a6242;
+      font-style: italic;
+      border-bottom: 2px dashed #a3a775;
+      padding-bottom: 16px;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+    }
+
+    .image-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 2px rgba(100, 110, 70, 0.2), 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+      background: #3d4632;
+      line-height: 0;
+      aspect-ratio: 3 / 2;
+    }
+
+    .arch-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 24px;
+      background: #dfdac8;
+      pointer-events: none;
+    }
+
+    .hotspot-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      pointer-events: auto;
+      border-radius: 12px;
+      transition: background 0.25s, box-shadow 0.2s, border 0.2s;
+      background: transparent;
+      border: 2px solid transparent;
+    }
+
+    .hotspot:hover {
+      background: rgba(120, 140, 70, 0.25);
+      border: 2.5px solid #8f9e4c;
+      box-shadow: 0 0 0 5px rgba(130, 150, 60, 0.4), inset 0 0 0 4px rgba(220, 230, 170, 0.6);
+      backdrop-filter: blur(2px);
+    }
+
+    .card .hint-note {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 26px;
+      font-size: 1.05rem;
+      color: #5a6042;
+    }
+
+    .card .hint-note i {
+      font-style: normal;
+      background: #e2ddc8;
+      padding: 6px 24px;
+      border-radius: 40px;
+      border: 1px solid #9b9e70;
+    }
+
+    /* 弹窗样式 */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(16, 22, 12, 0.93);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .lightbox-content {
+      max-width: 900px;
+      width: 100%;
+      background: #f6f2e8;
+      border-radius: 48px 16px 48px 16px;
+      padding: 20px 22px 24px;
+      box-shadow: 0 35px 60px rgba(0, 0, 0, 0.6);
+      position: relative;
+      border-left: 12px solid #7a8b4f;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .lightbox-title {
+      font-size: 1.4rem;
+      color: #3f4a28;
+      font-weight: 550;
+      letter-spacing: 2px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 40px;
+      cursor: pointer;
+      color: #5f6b3c;
+      line-height: 1;
+      transition: 0.2s;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.2);
+      color: #8e7a2c;
+    }
+
+    .intro-section {
+      background: #faf7ef;
+      border-radius: 28px;
+     padding: 14px 18px;     /* 原来是 20px 22px */
+  margin: 8px 0 14px;  
+      border: 1px solid #c2c49e;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .intro-name {
+      font-size: 1.4rem;
+      font-weight: 650;
+      color: #42502a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .intro-tag {
+      background: #cfd3aa;
+      
+      border-radius: 30px;
+       font-size: 0.85rem;     /* 原来是 1rem */
+  padding: 2px 12px;
+      color: #38421c;
+      font-weight: 500;
+      border: 1px solid #88905a;
+    }
+
+    .intro-desc {
+      font-size: 1.rem;
+      line-height: 1.5;
+      color: #3e4424;
+      margin-top: 4px;
+    }
+
+    .carousel-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .carousel-slide {
+      overflow: hidden;
+      border-radius: 28px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      background: #cdcdb0;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .carousel-images {
+      display: flex;
+      transition: transform 0.4s ease;
+      width: 100%;
+
+    }
+
+    .carousel-images img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      flex-shrink: 0;
+      flex-grow: 0;
+      border-radius: 24px;
+      aspect-ratio: 16 / 10;
+      background: #7c7a5a;
+    }
+
+    .carousel-btn {
+      background: rgba(175, 180, 130, 0.9);
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #2d3318;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      margin: 0 10px;
+      border: 1.5px solid #6f7340;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+
+    .carousel-btn:hover {
+      background: #d4d9a8;
+    }
+
+    .carousel-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      background: #a3a775;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: #5a6828;
+      width: 32px;
+    }
+
+    .carousel-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      color: #4a5430;
+      padding: 0 10px;
+    }
+
+    /* ========== 第二部分：栈道模拟器双栏 ========== */
+    .simulator-section {
+      max-width: 1300px;
+      width: 100%;
+    }
+
+    .main-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* 左侧面板 */
+    .left-panel {
+      flex: 1 1 580px;
+      min-width: 500px;
+      background: rgba(240, 234, 214, 0.92);
+      backdrop-filter: blur(18px);
+      background: linear-gradient(145deg, #f7f3e8 0%, #e8dcc8 100%);
+      border: 2px solid #b99e6b;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(255, 245, 200, 0.6);
+      border-radius: 48px 48px 36px 36px;
+      padding: 24px 24px 20px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .left-panel::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      right: 20px;
+      height: 8px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10" width="100" height="10"><path d="M10,5 L20,3 L30,7 L40,2 L50,6 L60,1 L70,5 L80,4 L90,8" stroke="%23997b4d" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>') repeat-x;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .left-panel svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fef7e6;
+      border-radius: 32px;
+      box-shadow: inset 0 0 25px rgba(120, 80, 40, 0.35), 0 8px 18px rgba(0, 0, 0, 0.4);
+      margin-bottom: 20px;
+      border: 1px solid #c9aa6b;
+      transition: background 0.25s ease;
+    }
+
+    .structure {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .beam-dynamic {
+      stroke: #5e3e1c;
+      stroke-width: 6;
+      fill: none;
+      transition: d 0.18s ease-out, stroke 0.2s;
+    }
+
+    .pillar-dynamic {
+      stroke: #6b4e2e;
+      stroke-width: 7;
+      fill: none;
+      transition: d 0.18s ease-out, stroke 0.2s;
+    }
+
+    .slant-dynamic {
+      stroke: #7b5d3a;
+      stroke-width: 5;
+      fill: none;
+      transition: d 0.18s ease-out;
+    }
+
+    .roof-dynamic {
+      stroke: #4d3b1f;
+      stroke-width: 7;
+      fill: none;
+      transition: d 0.2s ease-out;
+    }
+
+    .joint {
+      fill: #c04a2c;
+      stroke: #3b2b14;
+      stroke-width: 2.2;
+      transition: transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1), fill 0.2s;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+      cursor: pointer;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .joint.warning-joint {
+      fill: #ff6b3d;
+      stroke: #a13010;
+      filter: drop-shadow(0 0 6px #ff8c42);
+    }
+
+    .ground-line {
+      stroke: #3f3a2b;
+      stroke-width: 3;
+      stroke-dasharray: 8 6;
+      opacity: 0.7;
+    }
+
+    .load-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #ddceb0;
+      padding: 16px 22px;
+      border-radius: 60px;
+      margin: 10px 0 18px;
+      box-shadow: inset 0 2px 8px rgba(90, 60, 20, 0.5), 0 6px 12px rgba(0, 0, 0, 0.3);
+      border: 1px solid #ab8b5a;
+      flex-wrap: wrap;
+    }
+
+    .load-control span {
+      font-weight: bold;
+      color: #2f2a1f;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 0 white;
+    }
+
+    input[type="range"] {
+      width: 200px;
+      height: 10px;
+      -web-appearance: none;
+      appearance: none;   
+      background: linear-gradient(to right, #5a3e1a, #c48b3c, #e0582a);
+      border-radius: 10px;
+      box-shadow: inset 0 1px 5px #221c0e;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      background: #d6492c;
+      border-radius: 50%;
+      border: 2px solid #ffd78b;
+      box-shadow: 0 3px 10px black;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    #load-value {
+      min-width: 60px;
+      display: inline-block;
+      background: #fbf3db;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #4b2e1a;
+      border: 1px solid #b49450;
+    }
+
+    .structure-status {
+      padding: 14px 20px;
+      border-radius: 40px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.3rem;
+      color: #2e2b1c;
+      letter-spacing: 1px;
+      margin: 16px 0 12px;
+      border-left: 8px solid #b78b4b;
+      border-right: 8px solid #b78b4b;
+      background: #f3e5c9;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      word-break: break-word;
+    }
+
+    .displacement-indicator {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #5f4a2b;
+      padding: 0 8px;
+      margin-top: 5px;
+    }
+
+    .culture-note-left {
+      background: #dac29c;
+      margin-top: 14px;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-style: italic;
+      font-weight: 500;
+      color: #2f2a14;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #aa8b5c;
+      font-size: 0.95rem;
+      box-shadow: inset 0 1px 6px #f3e3b0;
+      justify-content: center;
+    }
+
+    /* 右侧面板 */
+    .right-panel {
+      flex: 1 1 380px;
+      min-width: 300px;
+      background: #f7f3e8;
+      border: 2px solid #9b8b6b;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 0px;
+      padding: 20px 18px;
+      color: #2e2b1c;
+      font-family: 'Noto Serif SC', 'KaiTi', '楷体', serif;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      line-height: 1.5;
+      background: #faf5e6;
+    }
+
+    .right-panel h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #3b321c;
+      border-bottom: 3px solid #b49450;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      letter-spacing: 2px;
+      text-align: center;
+      font-family: '华文楷体', 'KaiTi', serif;
+    }
+
+    .right-panel h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #5b411f;
+      margin-top: 6px;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .right-panel p {
+      font-size: 0.95rem;
+      margin: 4px 0;
+      text-align: justify;
+      color: #3e3a2a;
+    }
+
+    .right-panel .highlight {
+      background: #e7d5b7;
+      padding: 2px 8px;
+      font-weight: 700;
+      color: #3b2b10;
+      border-left: 4px solid #b57c3c;
+      margin: 6px 0;
+    }
+
+    .tech-detail {
+      background: #f0e5ce;
+      padding: 12px 12px;
+      margin: 8px 0;
+      border: 1px solid #c9af7c;
+      font-size: 0.9rem;
+      color: #2f2816;
+      border-radius: 0;
+    }
+
+    .ancient-wisdom {
+      font-style: italic;
+      font-weight: 600;
+      color: #5c431f;
+      background: #f3e5c9;
+      padding: 10px 12px;
+      border: 1px dashed #aa8b5c;
+      margin-top: 6px;
+    }
+
+    .right-panel ul {
+      list-style-type: square;
+      padding-left: 22px;
+      margin: 6px 0;
+      color: #3f3320;
+    }
+
+    .right-panel li {
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .footer-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #6f5e41;
+      text-align: right;
+      border-top: 1px solid #cbae7a;
+      padding-top: 10px;
+    }
+
+    @media (max-width: 950px) {
+      .main-container {
+        flex-direction: column;
+      }
+      .left-panel,
+      .right-panel {
+        width: 100%;
+      }
+    }
+        /* ========== 顶部导航栏 ========== */
+       /* ========== 左侧竖排派系导航栏 ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110px;
+      height: 100vh;
+      background: rgba(249, 245, 238, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-right: 2px solid #a77b50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #c9b896;
+      width: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      transition: all 0.3s ease;
+      width: 100%;
+      padding: 8px 0;
+    }
+
+    .home-link {
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      gap: 2px;
+    }
+
+    .home-link i {
+      font-size: 0.9rem;
+      color: #a77b50;
+    }
+
+    .home-link:hover {
+      color: #8b5a2b;
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      padding: 10px 0;
+    }
+
+    .brand-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #533e28;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    .brand-sub {
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: #8b6f4c;
+      font-weight: 300;
+      margin-top: 4px;
+      writing-mode: vertical-rl;
+    }
+
+    .brand-link:hover {
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link:hover .brand-text {
+      color: #8b5a2b;
+    }
+
+    .nav-divider {
+      width: 60%;
+      height: 1px;
+      background: #c9b896;
+      margin: 4px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      padding: 12px 8px;
+      border-radius: 0px;
+      transition: all 0.3s ease;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      width: 100%;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .nav-item:hover {
+      background: rgba(167, 123, 80, 0.1);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+    }
+
+    .nav-item.active {
+      background: rgba(167, 123, 80, 0.15);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+    }
+
+    /* body 左侧留出导航栏空间 */
+    body {
+      padding-left: 130px !important;
+      padding-top: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 80px;
+        padding: 15px 0;
+      }
+      
+      .brand-text {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      
+      .nav-item {
+        padding: 10px 4px;
+        font-size: 0.6rem;
+      }
+      
+      .nav-icon {
+        font-size: 1rem;
+      }
+      
+      .nav-name {
+        font-size: 0.65rem;
+      }
+      
+      body {
+        padding-left: 90px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+    <!-- ==================== 顶部导航栏 ==================== -->
+  <nav class="navbar">
+    <!-- 左侧：返回首页 + 派系解构 -->
+    <div class="nav-left">
+      <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+      <a href="architecture-schools.html" class="nav-link brand-link">
+        <span class="brand-text">派系解构</span>
+        <span class="brand-sub">GENIUS LOCI</span>
+      </a>
+    </div>
+
+    <!-- 右侧：六大派系导航 -->
+    <div class="nav-right">
+      <a href="hui.html" class="nav-item">
+        <span class="nav-name">徽派</span>
+      </a>
+      <a href="jin.html" class="nav-item">
+        <span class="nav-name">京派</span>
+      </a>
+      <a href="jing.html" class="nav-item">
+        <span class="nav-name">晋派</span>
+      </a>
+      <a href="chuan.html" class="nav-item active">
+        <span class="nav-name">川派</span>
+      </a>
+      <a href="su.html" class="nav-item">
+        <span class="nav-name">苏派</span>
+      </a>
+      <a href="min.html" class="nav-item">
+        <span class="nav-name">闽派</span>
+      </a>
+    </div>
+  </nav>
+  <!-- ==================== 第一部分：川派吊脚楼热区 ==================== -->
+  <div class="card">
+    <h1>· 川  派 吊 脚 楼 ·</h1>
+    <div class="subtitle">吊脚依山 · 穿斗青瓦</div>
+
+    <div class="image-wrapper" id="imageWrapper">
+      <img class="arch-image" src="imgs/川派建筑.png" alt="川派山地吊脚楼·穿斗木构·吊脚架空·青瓦坡顶" id="mainImage">
+
+      <div class="hotspot-layer">
+        <div class="hotspot" id="hotspot-steps"
+             data-name="上山石阶 · 条石通道"
+             data-desc="画面左侧由条石砌筑的上山石梯，顺应山势层层抬升，是山地民居与外界连通的主要通道，直观体现川派吊脚楼'依山而建'的特点。"
+             data-gallery='["img3/chuans_steps1.jpg","img3/chuans_steps2.jpg","img3/chuans_steps3.jpg"]'
+             style="top: 28%; left: 0%; width: 22%; height: 70%;">
+        </div>
+
+        <div class="hotspot" id="hotspot-stilt"
+             data-name="吊脚架空层 · 穿斗木柱"
+             data-desc="川派吊脚楼的吊脚架空层，由不等长的吊脚柱与靠山岩体共同支撑，形成“半边悬空”格局。柱顶穿枋承托上部穿斗构架，柱间穿枋拉结，构成强抗侧力的纵向排架。屋面与楼面荷载经柱身传至点状岩窝或石砌墩台，避免大面积开挖，守护坡体稳定。架空层脱离地表，隔绝潮气，通风流畅，下层顺势用作储物或畜厩，变不利高差为实用空间。柱脚节点可微小滑移，能消耗地震能量，整楼不倾覆。这一结构化整为零，秉持“占天不占地”，轻悬于陡坡，尽显山地营造的轻巧与韧性。"
+             data-gallery='["img3/chuans_stilt1.jpg","img3/chuans_stilt2.jpg","img3/chuans_stilt3.jpg"]'
+             style="top: 70%; left: 25%; width: 65%; height: 28%;">
+        </div>
+
+        <div class="hotspot" id="hotspot-structure"
+             data-name="穿斗木构 · 挑廊外廊"
+             data-desc="主体采用全木榫卯穿斗结构，柱子直接承檩，木墙板轻薄透气。外侧设有连续挑廊/走马廊，扩大空间并遮阳避雨，门窗带精致木格雕花。"
+             data-gallery='["img3/chuans_structure1.jpg","img3/chuans_structure2.jpg","img3/chuans_structure3.jpg"]'
+             style="top: 38%; left: 28%; width: 70%; height: 30%;">
+        </div>
+
+        <div class="hotspot" id="hotspot-roof"
+             data-name="大坡度青瓦顶 · 错落屋顶"
+             data-desc="屋顶坡度极陡，出檐深远，青瓦层层叠压，便于快速排水、保护木构。多栋建筑屋顶高低错落、前后搭接，形成丰富的山地天际线。川派吊脚楼青瓦顶以穿斗式木构架为承重骨架，由柱、穿枋榫卯结合形成变刚度空间网格。其节点小震呈刚接，大震时摩擦滑移耗能，实现“小震不坏、大震不倒”的卓越抗震。屋顶木基层轻薄，上铺小青瓦，形成悬山或四坡流水顶，出檐深远。深檐与陡坡构成双重防雨，冷摊瓦透气利于通风除湿。整体结构轻巧灵动，将稳固与柔韧、防风与通风统一，是适应山地多雨环境的智慧结晶。"
+             data-gallery='["img3/chuans_roof2.jpg"]'
+             style="top: 3%; left: 14%; width: 75%; height: 28%;">
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-note">
+    </div>
+  </div>
+
+  <!-- 弹窗（图集+介绍） -->
+  <div class="lightbox-modal" id="lightboxModal">
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <span class="lightbox-title" id="modalTitle">吊脚楼 · 图片</span>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+
+      <div class="intro-section" id="introSection">
+        <div class="intro-name">
+          <span id="introName">川派吊脚楼</span>
+          <span class="intro-tag" id="introTag">穿斗青瓦</span>
+        </div>
+        <div class="intro-desc" id="introDesc">点击箭头浏览川派吊脚楼细节图集。</div>
+      </div>
+
+      <div class="carousel-container">
+        <button class="carousel-btn" id="prevBtn" aria-label="上一张">←</button>
+        <div class="carousel-slide">
+          <div class="carousel-images" id="carouselImages"></div>
+        </div>
+        <button class="carousel-btn" id="nextBtn" aria-label="下一张">→</button>
+      </div>
+
+      <div class="carousel-dots" id="carouselDots"></div>
+      <div class="carousel-footer">
+        <span>轮播图集</span>
+        <span><span id="currentIndexSpan">1</span> / <span id="totalCountSpan">3</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 第二部分：先秦栈道模拟器 ==================== -->
+  <div class="simulator-section">
+    <div class="main-container">
+      <!-- 左侧：交互式吊脚楼模拟器 -->
+      <div class="left-panel">
+        <svg id="stilt-house-svg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+          <g class="structure">
+            <path d="M20,330 Q100,280 160,330 T300,310 T440,340 T580,300" stroke="#8b9a6b" stroke-width="2" fill="none" opacity="0.45" />
+            <line x1="40" y1="345" x2="560" y2="345" class="ground-line" />
+            <text x="220" y="372" fill="#5c4b2b" font-size="12" font-family="KaiTi, serif">⛰️ 栈道础石 · 弹性地基</text>
+
+            <path id="pillarLeftPath" class="pillar-dynamic" d="M150,340 L150,230 L150,160" />
+            <path id="pillarRightPath" class="pillar-dynamic" d="M410,340 L410,230 L410,160" />
+            <path id="beamBottomPath" class="beam-dynamic" d="M90,230 L490,230" />
+            <path id="beamTopPath" class="beam-dynamic" d="M100,160 L480,160" />
+            <path id="slantLeftPath" class="slant-dynamic" d="M150,230 L260,160" />
+            <path id="slantRightPath" class="slant-dynamic" d="M410,230 L320,160" />
+            <path id="roofPath" class="roof-dynamic" d="M70,110 L300,45 L530,110" />
+            <path id="roofFill" d="M70,110 L300,45 L530,110 Z" fill="#c49a6c" fill-opacity="0.3" stroke="none" />
+
+            <circle class="joint" cx="150" cy="230" r="8" id="joint1" />
+            <circle class="joint" cx="260" cy="160" r="8" id="joint2" />
+            <circle class="joint" cx="320" cy="160" r="8" id="joint3" />
+            <circle class="joint" cx="410" cy="230" r="8" id="joint4" />
+            <circle class="joint" cx="150" cy="160" r="8" id="joint5" />
+            <circle class="joint" cx="410" cy="160" r="8" id="joint6" />
+            <circle class="joint" cx="150" cy="340" r="8" id="joint7" />
+            <circle class="joint" cx="410" cy="340" r="8" id="joint8" />
+            <circle class="joint" cx="300" cy="45" r="8" id="joint9" />
+            <circle class="joint" cx="180" cy="110" r="7" id="joint10" />
+            <circle class="joint" cx="420" cy="110" r="7" id="joint11" />
+
+            <path d="M90,230 L70,260 L150,230" fill="#b6965c" opacity="0.5" stroke="#5a401f" stroke-width="2"/>
+            <text x="115" y="292" fill="#3a2c18" font-size="11" font-family="KaiTi">吊脚撑拱</text>
+          </g>
+        </svg>
+
+        <div class="load-control">
+          <span>模拟荷载：</span>
+          <input type="range" id="load-slider" min="0" max="100" value="30" step="1">
+          <span id="load-value">30%</span>
+        </div>
+
+        <div class="structure-status" id="status-display">轻微荷载 · 结构安逸（弹性变形）</div>
+        <div class="displacement-indicator">
+          <span>◀ 微小位移</span>
+          <span id="max-displacement-mm">当前最大位移 ≈ 8.4 px</span>
+          <span>明显摆动 ▶</span>
+        </div>
+        <div class="culture-note-left">
+          请拖动滑块 —— 观察榫卯节点弹性位移
+        </div>
+      </div>
+
+      <!-- 右侧：先秦栈道技术介绍 -->
+      <div class="right-panel">
+        <h2>金牛道 · 米仓道</h2>
+        <p style="font-weight:600; text-align:center; margin-top:-4px;">先秦栈道技术与吊脚楼智慧</p>
+
+        <div class="highlight">
+          "栈道千里，通于蜀汉" ——《战国策·秦策》
+        </div>
+
+        <h3>建筑科学原理</h3>
+        <div class="tech-detail">
+          <p><strong>榫卯弹性节点：</strong>吊脚楼与栈道均采用"柔性连接"。木材本身的弹性加上榫卯间隙，使结构能在荷载下产生微小位移，消耗能量，避免刚性断裂。</p>
+          <p><strong>悬挑力学：</strong>利用杠杆原理与斜撑支撑，将垂直重力转化为沿木纹的压力，充分发挥木材抗压强度。</p>
+        </div>
+
+        <h3>金牛道</h3>
+        <p>又名石牛道，开通于战国。秦惠文王伐蜀所经。"地崩山摧壮士死，然后天梯石栈相钩连"（李白《蜀道难》）。其栈道孔、横梁、立柱体系，是现代吊脚楼的直接先祖。</p>
+
+        <h3>米仓道</h3>
+        <p>穿越米仓山，连接汉中与巴中。栈道依山傍水，采用"吊脚悬空"方式，在绝壁上凿孔架木。其结构逻辑与土家族吊脚楼完全一致：<strong>借山势、减沉降、抗侧移。</strong></p>
+
+        <div class="ancient-wisdom">
+          <strong>古人智慧：</strong>"以柔克刚"的工程哲学。栈道与吊脚楼均允许可控形变，如同现代抗震设计的"延性结构"。木材、榫卯、斜撑三位一体，造就了千年不塌的奇迹。
+        </div>
+
+        <ul>
+          <li><strong>弹性冗余：</strong>节点可位移5%-12%而不失效</li>
+          <li><strong>材料适配：</strong>就地取材，松木/柏木兼具强度与韧性</li>
+          <li><strong>模数化构件：</strong>便于修复与替换，类似现代装配式建筑</li>
+        </ul>
+
+
+        <div class="footer-note">
+          📖 参考：《中国栈道史》《营造法式》· 木构体系
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ========== 热区弹窗逻辑 ==========
+      const modal = document.getElementById('lightboxModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const introName = document.getElementById('introName');
+      const introTag = document.getElementById('introTag');
+      const introDesc = document.getElementById('introDesc');
+      const carouselImagesDiv = document.getElementById('carouselImages');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsContainer = document.getElementById('carouselDots');
+      const currentIdxSpan = document.getElementById('currentIndexSpan');
+      const totalSpan = document.getElementById('totalCountSpan');
+      const closeBtn = document.getElementById('closeModalBtn');
+      const hotspots = document.querySelectorAll('.hotspot');
+
+      let currentImages = [];
+      let currentIndex = 0;
+
+      function getTagForName(name) {
+        if (!name) return '川派吊脚';
+        if (name.includes('石阶') || name.includes('条石')) return '依山石阶';
+        if (name.includes('架空') || name.includes('吊脚') || name.includes('木柱')) return '穿斗架空';
+        if (name.includes('木构') || name.includes('挑廊') || name.includes('外廊')) return '穿斗·挑廊';
+        if (name.includes('屋顶') || name.includes('青瓦') || name.includes('坡顶')) return '青瓦飞檐';
+        return '川派精粹';
+      }
+
+      function getModalTitle(name) {
+        if (!name) return '吊脚楼图集';
+        if (name.includes('石阶')) return '上山石阶 · 条石';
+        if (name.includes('架空') || name.includes('吊脚')) return '吊脚架空 · 木柱';
+        if (name.includes('木构') || name.includes('挑廊')) return '穿斗木构 · 挑廊';
+        if (name.includes('屋顶') || name.includes('青瓦')) return '青瓦坡顶 · 错落';
+        return '川派吊脚楼';
+      }
+
+      function openModalWithHotspot(hotspot) {
+        const name = hotspot.dataset.name || '川派吊脚楼';
+        const desc = hotspot.dataset.desc || '川派山地吊脚楼特色细节。';
+        let images = [];
+        try {
+          images = JSON.parse(hotspot.dataset.gallery);
+        } catch (e) {
+          images = ['img/chuan_fallback1.jpg', 'img/chuan_fallback2.jpg'];
+        }
+        if (!images.length) images = ['img/placeholder.jpg'];
+
+        currentImages = images;
+        currentIndex = 0;
+
+        introName.textContent = name;
+        introTag.textContent = getTagForName(name);
+        introDesc.textContent = desc;
+        modalTitle.textContent = getModalTitle(name) + ' · 图集';
+
+        carouselImagesDiv.innerHTML = '';
+        images.forEach((src) => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = name;
+          img.onerror = function() {
+            this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' viewBox=\'0 0 600 400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%238b9870\'/%3E%3Ctext x=\'40\' y=\'220\' font-family=\'serif\' font-size=\'28\' fill=\'%23f2f0d5\'%3E🏯 川派图集%3C/text%3E%3Ctext x=\'50\' y=\'265\' font-size=\'20\' fill=\'%23ddd\'%3E图片待添加%3C/text%3E%3C/svg%3E';
+          };
+          carouselImagesDiv.appendChild(img);
+        });
+
+        totalSpan.textContent = images.length;
+        updateCarousel();
+        renderDots();
+        modal.style.display = 'flex';
+      }
+
+      function updateCarousel() {
+        if (!carouselImagesDiv.firstChild) return;
+        carouselImagesDiv.style.transform = `translateX(-${currentIndex * 100}%)`;
+        currentIdxSpan.textContent = currentIndex + 1;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === currentImages.length - 1;
+        updateDots();
+      }
+
+      function renderDots() {
+        dotsContainer.innerHTML = '';
+        currentImages.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.className = 'dot' + (idx === currentIndex ? ' active' : '');
+          dot.addEventListener('click', () => {
+            currentIndex = idx;
+            updateCarousel();
+          });
+          dotsContainer.appendChild(dot);
+        });
+      }
+
+      function updateDots() {
+        const dots = dotsContainer.querySelectorAll('.dot');
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+          currentIndex--;
+          updateCarousel();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (currentIndex < currentImages.length - 1) {
+          currentIndex++;
+          updateCarousel();
+        }
+      });
+
+      function closeModal() {
+        modal.style.display = 'none';
+      }
+
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      hotspots.forEach(h => {
+        h.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openModalWithHotspot(h);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') {
+          closeModal();
+        }
+      });
+
+      // ========== 栈道模拟器逻辑 ==========
+      class StiltHouseSimulator {
+        constructor(svgId) {
+          this.svg = document.getElementById(svgId);
+          this.joints = document.querySelectorAll('.joint');
+          this.basePositions = [];
+          this.joints.forEach((joint, index) => {
+            const cx = joint.cx?.baseVal?.value || 0;
+            const cy = joint.cy?.baseVal?.value || 0;
+            this.basePositions.push({ cx, cy, element: joint, id: joint.id || `joint${index}` });
+          });
+          this.pillarLeft = document.getElementById('pillarLeftPath');
+          this.pillarRight = document.getElementById('pillarRightPath');
+          this.beamBottom = document.getElementById('beamBottomPath');
+          this.beamTop = document.getElementById('beamTopPath');
+          this.slantLeft = document.getElementById('slantLeftPath');
+          this.slantRight = document.getElementById('slantRightPath');
+          this.roof = document.getElementById('roofPath');
+          this.currentPositions = this.basePositions.map(p => ({ x: p.cx, y: p.cy }));
+        }
+
+        applyLoad(loadFactor) {
+          const maxDisplacement = 28;
+          const newPositions = this.basePositions.map((base, index) => {
+            const { cx, cy, id } = base;
+            let dx = 0, dy = 0;
+            if (cx < 250) {
+              dx = loadFactor * maxDisplacement * (0.9 + (cy % 60) * 0.008);
+              dy = loadFactor * maxDisplacement * 0.35;
+              if (cy > 300) { dx *= 0.15; dy *= 0.08; }
+            } else if (cx >= 250 && cx < 400) {
+              dx = loadFactor * maxDisplacement * 0.55;
+              dy = -loadFactor * maxDisplacement * 0.25;
+              if (cy < 70) { dx *= 0.9; dy = -loadFactor * maxDisplacement * 0.4; }
+            } else {
+              dx = loadFactor * maxDisplacement * 0.3;
+              dy = loadFactor * maxDisplacement * 0.2;
+              if (cy > 300) { dx *= 0.1; dy *= 0.05; }
+            }
+            if (id === 'joint2' || id === 'joint3') { dy -= loadFactor * 8; dx += loadFactor * 3 * (id === 'joint2' ? 1 : -1); }
+            if (id === 'joint9') { dx = loadFactor * maxDisplacement * 0.3; dy = -loadFactor * maxDisplacement * 0.75; }
+            return { x: cx + dx, y: cy + dy };
+          });
+
+          this.joints.forEach((joint, i) => {
+            const base = this.basePositions[i];
+            const newPos = newPositions[i];
+            joint.setAttribute('transform', `translate(${(newPos.x - base.cx).toFixed(2)}, ${(newPos.y - base.cy).toFixed(2)})`);
+            if (loadFactor > 0.7) joint.classList.add('warning-joint');
+            else joint.classList.remove('warning-joint');
+          });
+
+          this.currentPositions = newPositions.map(p => ({ x: p.x, y: p.y }));
+          this.updateStructuralPaths();
+          this.updateStatusDisplay(loadFactor);
+        }
+
+        updateStructuralPaths() {
+          const pos = this.currentPositions;
+          const j1 = pos[0], j2 = pos[1], j3 = pos[2], j4 = pos[3], j5 = pos[4], j6 = pos[5];
+          const j7 = pos[6], j8 = pos[7], j9 = pos[8], j10 = pos[9], j11 = pos[10];
+          if (this.pillarLeft) this.pillarLeft.setAttribute('d', `M${j7.x},${j7.y} L${j1.x},${j1.y} L${j5.x},${j5.y}`);
+          if (this.pillarRight) this.pillarRight.setAttribute('d', `M${j8.x},${j8.y} L${j4.x},${j4.y} L${j6.x},${j6.y}`);
+          if (this.beamBottom) this.beamBottom.setAttribute('d', `M${j1.x-60},${j1.y} L${j4.x+80},${j4.y}`);
+          if (this.beamTop) this.beamTop.setAttribute('d', `M${j5.x-50},${j5.y} L${j6.x+70},${j6.y}`);
+          if (this.slantLeft) this.slantLeft.setAttribute('d', `M${j1.x},${j1.y} L${j2.x},${j2.y}`);
+          if (this.slantRight) this.slantRight.setAttribute('d', `M${j4.x},${j4.y} L${j3.x},${j3.y}`);
+          if (this.roof) this.roof.setAttribute('d', `M${j10.x-30},${j10.y} L${j9.x},${j9.y} L${j11.x+30},${j11.y}`);
+        }
+
+        updateStatusDisplay(loadFactor) {
+          const statusDiv = document.getElementById('status-display');
+          const dispSpan = document.getElementById('max-displacement-mm');
+          if (dispSpan) dispSpan.textContent = `当前最大位移 ≈ ${(loadFactor * 28).toFixed(1)} px`;
+          if (!statusDiv) return;
+          let text = '';
+          let bg = '#f3e5c9';
+          let color = '#2e2b1c';
+          if (loadFactor < 0.35) {
+            text = '🌿 轻微荷载 · 结构安逸（弹性变形）';
+            bg = '#e3f0cc';
+            color = '#2d4b1e';
+          } else if (loadFactor < 0.66) {
+            text = '🔶 中等荷载 · 榫卯开始工作（明显弹性位移）';
+            bg = '#f9eec1';
+            color = '#8b5a2b';
+          } else if (loadFactor < 0.85) {
+            text = '⚠️ 超载预警 · 榫卯节点大幅错动（但结构未散架）';
+            bg = '#fbe0c2';
+            color = '#9b3c1c';
+          } else {
+            text = '🔥 极限荷载 · 韧性犹存！榫卯展现卓越抗震';
+            bg = '#f8d7b3';
+            color = '#b13b1a';
+          }
+          statusDiv.innerHTML = text;
+          statusDiv.style.background = bg;
+          statusDiv.style.color = color;
+        }
+      }
+
+      const simulator = new StiltHouseSimulator('stilt-house-svg');
+      const slider = document.getElementById('load-slider');
+      const loadValueSpan = document.getElementById('load-value');
+
+      function updateFromSlider() {
+        const val = parseInt(slider.value, 10);
+        loadValueSpan.textContent = val + '%';
+        simulator.applyLoad(val / 100);
+      }
+
+      slider.addEventListener('input', updateFromSlider);
+      updateFromSlider();
+    })();
+  </script>
+</body>
+</html>

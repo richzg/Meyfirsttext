@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+  <title>地域 · 习水纳土 | 一宇千年</title>
+  <!-- 字体与图标库 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f9f5ee;
+      color: #2e241b;
+      font-family: 'Noto Serif SC', serif;
+      overflow-x: hidden;
+      position: relative;
+       background-image: url('img/bj7.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* 固定背景，滚动时不移动 */
+  background-repeat: no-repeat;
+    }
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #e8dfd3; }
+    ::-webkit-scrollbar-thumb { background: #a58364; border-radius: 10px; }
+
+    /* ---------- 粒子背景 (Canvas) ---------- */
+    #particleCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* ---------- 阅读进度条 ---------- */
+    #progressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #a77b50, #c8aa8e);
+      z-index: 1001;
+      width: 0%;
+      transition: width 0.1s ease;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(249, 245, 238, 0.85);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      z-index: 999;
+      border-bottom: 1px solid rgba(167, 123, 80, 0.25);
+      transition: background 0.3s;
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 8px;
+      color: #533e28;
+    }
+    .logo span {
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      margin-left: 12px;
+      font-weight: 300;
+      color: #8b6f4c;
+    }
+    .nav-links a {
+      margin-left: 42px;
+      text-decoration: none;
+      color: #4f3a26;
+      font-weight: 400;
+      font-size: 1.05rem;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 6px;
+      transition: 0.2s;
+    }
+    .nav-links a:hover {
+      border-bottom-color: #a77b50;
+    }
+    .nav-links a.active {
+      border-bottom-color: #a77b50;
+      color: #a77b50;
+    }
+
+    /* ---------- 英雄大屏 ---------- */
+    .hero {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1712;
+      z-index: 1;
+    }
+    .hero-bg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: url('img3/hero.png');
+      background-size: cover;
+      background-position: center 40%;
+      opacity: 0.4;
+      filter: brightness(0.7) sepia(0.3);
+      z-index: 1;
+      will-change: transform;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #f3ede5;
+      padding: 0 30px;
+      animation: titleFade 1.2s ease-out;
+    }
+    .hero h1 {
+      font-size: 5.5rem;
+      font-weight: 600;
+      letter-spacing: 18px;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .hero .subtitle {
+      font-size: 1.2rem;
+      letter-spacing: 8px;
+      margin: 20px 0 30px;
+      color: #e5d6c6;
+    }
+    .hero-quote {
+      font-size: 2rem;
+      border-top: 1px solid #c8aa8e;
+      border-bottom: 1px solid #c8aa8e;
+      padding: 30px 20px;
+      font-style: italic;
+      max-width: 900px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ---------- 主容器 ---------- */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 80px 40px;
+      position: relative;
+      z-index: 2;
+    }
+    .section-title {
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 8px;
+      color: #35291e;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 3px;
+      background: #a77b50;
+      margin: 20px auto 40px;
+    }
+
+    /* 渐显动画基础 */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.2,0.9,0.3,1), transform 0.8s cubic-bezier(0.2,0.9,0.3,1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 开篇引用 */
+    .poetic-intro {
+      text-align: center;
+      padding: 50px 20px 70px;
+      font-size: 1.6rem;
+      font-style: italic;
+      color: #5c3e2e;
+      border-top: 1px solid #c8aa8e;
+      border-bottom: 1px solid #c8aa8e;
+      margin-bottom: 70px;
+      line-height: 2;
+      background: rgba(250, 246, 240, 0.5);
+    }
+
+    /* 全宽大图 (紧贴屏幕边缘) */
+    .full-bleed-image {
+      width: 100vw;
+      height: 70vh;
+      background-size: cover;
+      background-position: center;
+      margin: 60px 0;
+      position: relative;
+      left: 50%;
+      right: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      filter: sepia(0.15) brightness(0.9);
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: filter 0.3s;
+    }
+    .full-bleed-image:hover {
+      filter: sepia(0.05) brightness(1);
+    }
+
+    /* 图文混排块 */
+    .content-block {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-bottom: 0;
+      align-items: stretch;
+      background: #faf6f0;
+    }
+    .content-text {
+      flex: 1 1 45%;
+      min-width: 300px;
+      font-size: 1.15rem;
+      line-height: 2.1;
+      color: #4d3722;
+      text-align: justify;
+      padding: 70px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #fcf9f4;
+    }
+    .content-img {
+      flex: 1 1 50%;
+      min-height: 500px;
+      background-size: cover;
+      background-position: center;
+      filter: sepia(0.2) contrast(1.05);
+      border-left: 1px solid #e2d2c0;
+      cursor: pointer;
+      transition: filter 0.3s, transform 0.3s;
+    }
+    .content-img:hover {
+      filter: sepia(0) contrast(1.1);
+      transform: scale(1.02);
+    }
+    .content-block.reverse .content-img {
+      order: -1;
+      border-left: none;
+      border-right: 1px solid #e2d2c0;
+    }
+
+    /* 垂直比照 */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 70px 0;
+      background: #f3ede5;
+    }
+    .compare-item {
+      padding: 50px 50px;
+      border: 1px solid #dacbbc;
+    }
+    .compare-item h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #3a2c1c;
+    }
+    .compare-label {
+      font-weight: 600;
+      color: #a77b50;
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* 民居卡片 (3D悬停) */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+    .info-card {
+      background: #faf6f0;
+      padding: 30px;
+      border: 1px solid #e2d2c0;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      perspective: 800px;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .info-card:hover {
+      box-shadow: 0 25px 45px rgba(0,0,0,0.15);
+      transform: translateY(-8px);
+    }
+    .info-card h3 {
+      font-size: 1.5rem;
+      color: #3a2c1c;
+      margin-bottom: 12px;
+      pointer-events: none;
+    }
+    .info-card p {
+      color: #6b4e34;
+      line-height: 1.8;
+      pointer-events: none;
+    }
+
+    /* 窑洞剖面卡片 */
+    .profile-card {
+      background: #f5efe5;
+      padding: 40px;
+      margin: 40px 0;
+      border-left: 6px solid #a77b50;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      align-items: center;
+    }
+    .profile-diagram {
+      flex: 1;
+      height: 220px;
+      background: #e3d6c4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5f4a32;
+      font-size: 1rem;
+      border: 1px dashed #a77b50;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* 图片查看器灯箱 */
+    .lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(20,15,10,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s, visibility 0.4s;
+    }
+    .lightbox.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .lightbox img {
+      max-width: 85%;
+      max-height: 85%;
+      border: 4px solid #c8aa8e;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 30px;
+      right: 50px;
+      font-size: 3rem;
+      color: #f3ede5;
+      cursor: pointer;
+    }
+
+    /* 回到顶部 */
+    #backToTop {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      background: #a77b50;
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.3s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+    #backToTop.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* 小游戏区域 */
+    .game-section {
+      background: #f3ede5;
+      padding: 60px 40px;
+      margin: 80px 0;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #dacbbc;
+    }
+    .game-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+    .game-card {
+      width: 140px;
+      height: 140px;
+      background: #d9cbb8;
+      border: 2px solid #a77b50;
+       font-size: 1rem; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: 0.2s;
+      border-radius: 10px;
+    }
+    .game-card.matched {
+      background: #a77b50;
+      color: white;
+      pointer-events: none;
+    }
+    #gameMessage {
+      font-size: 1.3rem;
+      margin: 20px 0;
+      color: #3a2c1c;
+    }
+
+    @keyframes titleFade {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 900px) {
+      .navbar { padding: 15px 25px; }
+      .nav-links a { margin-left: 20px; font-size: 0.9rem; }
+      .hero h1 { font-size: 3rem; }
+      .content-block { flex-direction: column; }
+      .content-img { height: 300px; order: -1; }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+  <div id="progressBar"></div>
+
+  <!-- 导航 -->
+  <nav class="navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer;">宅以载道<span>GENIUS LOCI</span></div>
+</div>
+    <div class="nav-links">
+      <a href="changjuan.html">长卷</a>
+      <a href="philosophy.html">哲学</a>
+      <a href="rites.html">礼制</a>
+      <a href="region.html" class="active">地域</a>
+      <a href="ethnic.html">民族</a>
+    </div>
+  </nav>
+
+  <!-- 英雄区 -->
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-content">
+      <h1>习水纳土</h1>
+      <div class="subtitle">REGIONAL ADAPTATION · 在地生长</div>
+      <div class="hero-quote">“有一种建筑哲理，叫做‘就地取材、因地制宜’。<br>这是中国先民对土地最朴素的理解，也是对自然最谦卑的对话。”</div>
+    </div>
+  </section>
+
+  <div class="container" id="region-section">
+    <!-- 开篇诗化 -->
+    <div class="poetic-intro fade-up">
+      “大地从不言语，却教会人们如何建造。<br>从黄土沟壑到江南水网，从云贵陡坡到闽粤海岸——<br>民居，是土地里长出来的诗。”
+    </div>
+
+    <!-- 黄土高原窑洞 -->
+    <div class="content-block fade-up">
+      <div class="content-text">
+        <h2>黄土高原 · 窑洞</h2>
+        <p>在沟壑纵横的黄土高原，先民利用黄土的直立性，创造出靠崖窑、地坑院与箍窑。建筑不向上索取空间，而是向大地内部扎根。厚土层成为天然保温层，冬暖夏凉。</p>
+        
+      </div>
+      <div class="content-img" data-full="img3/陕北靠崖窑洞群.jpg" style="background-image: url('img3/陕北靠崖窑洞群.jpg');" title="黄土高原靠崖窑群"></div>
+    </div>
+    <div class="full-bleed-image fade-up" data-full="img3/黄土高原沟壑地貌全景.jpg" style="background-image: url('img3/黄土高原沟壑地貌全景.jpg');" title="黄土高原沟壑地貌"></div>
+
+    <!-- 江南水乡 -->
+    <div class="content-block reverse fade-up">
+      <div class="content-text">
+        <h2>🌊 江南水乡 · 水阁冷巷</h2>
+        <p>水网密集的江南，建筑依河而建，前街后河。高墙窄院形成冷巷，连通河道构成天然通风廊道，夏季巷内温度可比巷外低3-5℃。</p>
+        
+      </div>
+      <div class="content-img" data-full="img3/江南水乡临河建筑群.jpg" style="background-image: url('img3/江南水乡临河建筑群.jpg');" title="江南水乡"></div>
+    </div>
+
+    <!-- 垂直比照 -->
+    <div class="compare-grid fade-up">
+      <div class="compare-item"><span class="compare-label">北方 · 双层窗保温</span><h3>抵御严寒</h3><p>东北及华北双层窗形成空气间层，减少室内热量流失。</p></div>
+      <div class="compare-item"><span class="compare-label">南方 · 蚝壳墙遮阳</span><h3>应对酷暑</h3><p>闽粤蚝壳弧度形成阴影，反射阳光，骑楼连续遮阳。</p></div>
+    </div>
+    <div class="full-bleed-image fade-up" data-full="img3/闽粤骑楼街廊全景.jpg" style="background-image: url('img3/闽粤骑楼街廊全景.jpg');" title="闽粤骑楼"></div>
+
+    <!-- 云贵山地 -->
+    <div class="content-block fade-up">
+      <div class="content-text">
+        <h2> 云贵山地 · 吊脚楼</h2>
+        <p>喀斯特地貌上，苗族吊脚楼半悬于陡坡，底层架空畜养，二层住人，顶层贮藏。穿斗木构灵活适应不规则地基。</p>
+      </div>
+      <div class="content-img" data-full="img3/苗岭吊脚楼群.jpg" style="background-image: url('img3/苗岭吊脚楼群.jpg');" title="苗岭吊脚楼"></div>
+    </div>
+
+    <!-- 闽粤沿海 -->
+    <div class="content-block reverse fade-up">
+      <div class="content-text">
+        <h2>闽粤沿海 · 石厝骑楼</h2>
+        <p>面对台风，厚石墙、小窗、蚝壳墙沉稳抗风。骑楼连续廊道为行人遮阳避雨，商住合一。</p>
+      </div>
+      <div class="content-img" data-full="img3/闽南沿海石厝建筑.jpg" style="background-image: url('img3/闽南沿海石厝建筑.jpg');" title="闽南石厝"></div>
+    </div>
+
+    <!-- 适生智慧卡片 -->
+    <h2 class="section-title fade-up">· 适生智慧 ·</h2>
+    <div class="card-grid fade-up" id="cardContainer">
+      <div class="info-card" data-region="yaodong"><h3>黄土直立性</h3><p>窑洞利用黄土垂直节理，开挖后不易坍塌。</p></div>
+      <div class="info-card" data-region="water"><h3>水网调温</h3><p>水道串联街巷，蒸发冷却结合冷巷风压。</p></div>
+      <div class="info-card" data-region="stone"><h3>石材抗风</h3><p>沿海石厝墙体厚达40-60厘米，抵御台风。</p></div>
+      <div class="info-card" data-region="stilt"><h3> 架空通风</h3><p>干栏式底层架空，避免潮气并引导气流。</p></div>
+      <div class="info-card" data-region="shell"><h3>蚝壳隔热</h3><p>蚝壳凹凸表面形成微小阴影，阻隔热辐射。</p></div>
+      <div class="info-card" data-region="mountain"><h3>依山就势</h3><p>吊脚楼不破坏原始地貌，减少土方量。</p></div>
+    </div>
+
+    <!-- 交互小游戏：地域材料配对 -->
+    <div class="game-section fade-up">
+      <h2 style="font-size:2rem; color:#3a2c1c;">适生材料配对游戏</h2>
+      <p style="margin:10px 0;">点击卡片翻开，匹配地域与它的代表性材料。</p>
+      <div id="gameMessage">已匹配 0 / 4 对</div>
+      <div class="game-area" id="gameBoard"></div>
+      <button id="resetGame" style="margin-top:20px; padding:10px 30px; background:#a77b50; color:white; border:none; border-radius:4px; cursor:pointer;">重新开始</button>
+    </div>
+
+    <div class="quote-block fade-up" style="margin-top:70px;">
+      “这些‘适生建筑’用最本土的材料，<br>实现了现代建筑耗费能源才能达到的舒适度，<br>是千年来最朴素的‘绿色建筑’。”
+    </div>
+  </div>
+
+  <!-- 图片查看器 -->
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightboxImg" src="" alt="放大图片">
+  </div>
+  <button id="backToTop"><i class="fas fa-arrow-up"></i></button>
+
+  <script>
+    (function() {
+      // ---------- 粒子背景 ----------
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2.5 + 0.8;
+          this.speedY = Math.random() * 0.3 + 0.1;
+          this.opacity = Math.random() * 0.4 + 0.15;
+        }
+        update() {
+          this.y -= this.speedY;
+          if (this.y < -10) {
+            this.y = canvas.height + 10;
+            this.x = Math.random() * canvas.width;
+          }
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(167, 123, 80, ${this.opacity})`;
+          ctx.fill();
+        }
+      }
+      for (let i=0; i<70; i++) particles.push(new Particle());
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateParticles);
+      }
+      animateParticles();
+
+      // ---------- 视差滚动 ----------
+      const heroBg = document.getElementById('heroBg');
+      window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        if (heroBg) heroBg.style.transform = `translateY(${scrolled * 0.4}px)`;
+        
+        // 进度条
+        const winHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = (scrolled / winHeight) * 100;
+        document.getElementById('progressBar').style.width = `${Math.min(progress, 100)}%`;
+
+        // 回到顶部按钮
+        const backBtn = document.getElementById('backToTop');
+        if (scrolled > 600) backBtn.classList.add('show');
+        else backBtn.classList.remove('show');
+      });
+
+      // ---------- 渐显动画 (Intersection Observer) ----------
+      const fadeElements = document.querySelectorAll('.fade-up');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      fadeElements.forEach(el => observer.observe(el));
+
+      // ---------- 图片查看器 ----------
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      document.querySelectorAll('.content-img, .full-bleed-image').forEach(img => {
+        img.addEventListener('click', function(e) {
+          const fullSrc = this.getAttribute('data-full') || this.style.backgroundImage.slice(4, -1).replace(/"/g, "");
+          if (fullSrc) {
+            lightboxImg.src = fullSrc;
+            lightbox.classList.add('active');
+          }
+        });
+      });
+      document.querySelector('.lightbox-close').addEventListener('click', () => lightbox.classList.remove('active'));
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('active'); });
+
+      // ---------- 民居卡片3D悬停 ----------
+      const cards = document.querySelectorAll('.info-card');
+      cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width/2;
+          const centerY = rect.height/2;
+          const rotateX = (y - centerY) / 8;
+          const rotateY = (centerX - x) / 8;
+          card.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(700px) rotateX(0) rotateY(0) translateY(0)';
+        });
+        // 点击卡片平滑滚动到对应区域（模拟跳转）
+        card.addEventListener('click', () => {
+          const region = card.getAttribute('data-region');
+          if (region) {
+            window.scrollTo({ top: window.pageYOffset + 200, behavior: 'smooth' });
+          }
+        });
+      });
+
+      // ---------- 回到顶部 ----------
+      document.getElementById('backToTop').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ---------- 交互小游戏：地域材料配对 ----------
+      const gameBoard = document.getElementById('gameBoard');
+      const gameMessage = document.getElementById('gameMessage');
+      const pairs = [
+        { name: '黄土高原', icon: '🏜️', match: '生土' },
+        { name: '江南水乡', icon: '🌊', match: '青砖' },
+        { name: '闽粤沿海', icon: '🐚', match: '蚝壳' },
+        { name: '云贵山地', icon: '⛰️', match: '杉木' }
+      ];
+      let cardsData = [];
+      let flippedCards = [];
+      let matchedCount = 0;
+      let lockBoard = false;
+
+      function initGame() {
+        cardsData = [];
+        pairs.forEach(p => {
+          cardsData.push({ type: 'region', name: p.name, icon: p.icon, match: p.match });
+          cardsData.push({ type: 'material', name: p.match, icon: '🧱', match: p.match });
+        });
+        cardsData = shuffleArray(cardsData);
+        flippedCards = [];
+        matchedCount = 0;
+        lockBoard = false;
+        gameMessage.textContent = `已匹配 0 / ${pairs.length} 对`;
+        renderBoard();
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length-1; i>0; i--) {
+          const j = Math.floor(Math.random()*(i+1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function renderBoard() {
+        gameBoard.innerHTML = '';
+        cardsData.forEach((card, index) => {
+          const div = document.createElement('div');
+          div.className = 'game-card';
+          div.setAttribute('data-index', index);
+          div.textContent = '?';
+          div.addEventListener('click', () => flipCard(index, div));
+          gameBoard.appendChild(div);
+        });
+      }
+
+      function flipCard(index, element) {
+        if (lockBoard || flippedCards.length === 2 || element.classList.contains('matched')) return;
+        const card = cardsData[index];
+        element.textContent =  card.name;
+        element.style.background = '#f5efe5';
+        flippedCards.push({ index, element, card });
+
+        if (flippedCards.length === 2) {
+          lockBoard = true;
+          const [first, second] = flippedCards;
+          if (first.card.match === second.card.match && first.card.type !== second.card.type) {
+            // 匹配成功
+            first.element.classList.add('matched');
+            second.element.classList.add('matched');
+            matchedCount++;
+            gameMessage.textContent = `已匹配 ${matchedCount} / ${pairs.length} 对`;
+            flippedCards = [];
+            lockBoard = false;
+            if (matchedCount === pairs.length) {
+              gameMessage.textContent = '🎉 恭喜！你已掌握所有适生材料！';
+            }
+          } else {
+            // 匹配失败，短暂显示后翻回
+            setTimeout(() => {
+              first.element.textContent = '?';
+              first.element.style.background = '#d9cbb8';
+              second.element.textContent = '?';
+              second.element.style.background = '#d9cbb8';
+              flippedCards = [];
+              lockBoard = false;
+            }, 800);
+          }
+        }
+      }
+
+      document.getElementById('resetGame').addEventListener('click', initGame);
+      initGame();
+
+      // 导航平滑处理
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.addEventListener('click', function(e) {
+          if (this.getAttribute('href').includes('.html')) return;
+          e.preventDefault();
+        });
+      });
+    })();
+  </script>
+  <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+<script>
+  new CozeWebSDK.WebChatClient({
+    config: {
+      bot_id: '7630147707260305442',
+      islframe: false
+    },
+    componentProps: {
+      title: 'Coze',
+      layout: 'pc',              // 'pc' | 'mobile' | 'auto'，移动端模式更小
+      width: '360px',            // 自定义宽度
+      height: '500px',           // 自定义高度
+    },
+    auth: {
+      type: 'token',
+      token: 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX',
+      onRefreshToken: function () {
+        return 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX'
+      }
+    }
+  });
+</script>
+</body>
+</html>

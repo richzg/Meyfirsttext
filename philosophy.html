@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+  <title>哲学 · 天人合一的朴素智慧 | 筑·脉</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f9f5ee;
+      color: #2e241b;
+      font-family: 'Noto Serif SC', serif;
+      overflow-x: hidden;
+       background-image: url('img/bj6.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* 固定背景，滚动时不移动 */
+  background-repeat: no-repeat;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e8dfd3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #a58364;
+      border-radius: 10px;
+    }
+
+    /* 导航栏 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(249, 245, 238, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-bottom: 1px solid rgba(167, 123, 80, 0.2);
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 8px;
+      color: #533e28;
+    }
+    .logo span {
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      margin-left: 12px;
+      font-weight: 300;
+      color: #8b6f4c;
+    }
+    .nav-links a {
+      margin-left: 42px;
+      text-decoration: none;
+      color: #4f3a26;
+      font-weight: 400;
+      font-size: 1.05rem;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 6px;
+      transition: 0.2s;
+    }
+    .nav-links a:hover {
+      border-bottom-color: #a77b50;
+    }
+    .nav-links a.active {
+      border-bottom-color: #a77b50;
+      color: #a77b50;
+    }
+
+    /* 首屏 */
+    .hero {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f1a14;
+    }
+    .hero-bg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: url('img3/hero4.png');
+      background-size: cover;
+      background-position: center 30%;
+      opacity: 0.4;
+      filter: brightness(0.7) sepia(0.3);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #f3ede5;
+      padding: 0 30px;
+      animation: titleFade 1.2s ease-out;
+    }
+    .hero h1 {
+      font-size: 5.5rem;
+      font-weight: 600;
+      letter-spacing: 16px;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      letter-spacing: 8px;
+      margin: 18px 0 28px;
+    }
+    .hero-quote {
+      font-size: 1.9rem;
+      border-top: 1px solid #c8aa8e;
+      border-bottom: 1px solid #c8aa8e;
+      padding: 28px 20px;
+      font-style: italic;
+      max-width: 850px;
+      line-height: 1.6;
+      margin: 0 auto;
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: #e5d6c6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bounce 2s infinite;
+    }
+
+    .wide-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+    .section-intro {
+      text-align: center;
+      margin: 80px 0 70px;
+      font-size: 1.2rem;
+      line-height: 2.2;
+      color: #5a4030;
+      letter-spacing: 1.5px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .dropcap {
+      font-size: 3.4rem;
+      float: left;
+      line-height: 0.8;
+      margin-right: 14px;
+      color: #a58364;
+      font-weight: 600;
+    }
+
+    .concept-section {
+      margin-bottom: 100px;
+      border-bottom: 1px dashed #dacbbc;
+      padding-bottom: 70px;
+    }
+    .concept-section:last-of-type {
+      border-bottom: none;
+    }
+    .concept-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 35px;
+      padding: 0 5px;
+    }
+    .concept-icon {
+      font-size: 2.8rem;
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5efe5;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .concept-title {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #35291e;
+    }
+    .concept-subtitle {
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      color: #8b6f4c;
+      margin-top: 5px;
+    }
+
+    .wide-image-row {
+      display: flex;
+      gap: 12px;
+      margin: 35px 0 25px;
+      width: 100%;
+    }
+    .wide-image-block {
+      flex: 1;
+      min-height: 420px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 6px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .img-placeholder-full {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(232, 223, 211, 0.9);
+      color: #6b4f38;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-align: center;
+      backdrop-filter: blur(2px);
+    }
+    .img-placeholder-full i {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+
+    .concept-text {
+      padding: 0 5px;
+      margin: 25px 0 15px;
+    }
+    .concept-text p {
+      font-size: 1.08rem;
+      line-height: 2.2;
+      color: #4d3722;
+      margin-bottom: 18px;
+    }
+    .highlight {
+      background: linear-gradient(180deg, transparent 60%, #e8d5b8 60%);
+      padding: 0 4px;
+    }
+    .concept-quote {
+      font-style: italic;
+      color: #a58364;
+      font-size: 1.1rem;
+      padding: 18px 24px;
+      border-left: 4px solid #c8aa8e;
+      background: #faf6f0;
+      margin: 25px 5px;
+      letter-spacing: 1px;
+    }
+    .concept-quote cite {
+      display: block;
+      font-style: normal;
+      font-size: 0.8rem;
+      color: #8b6f4c;
+      margin-top: 10px;
+      letter-spacing: 2px;
+    }
+
+    .case-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+      margin: 30px 5px;
+    }
+    .case-card {
+      background: #fefcf7;
+      border: 1px solid #e5d9cc;
+      border-radius: 6px;
+      padding: 22px;
+      transition: all 0.3s;
+    }
+    .case-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+
+    /* 阴阳对比 */
+    .compare-section {
+      margin: 40px 5px;
+    }
+    .compare-tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+    .compare-tab {
+      padding: 12px 40px;
+      cursor: pointer;
+      background: #f5efe5;
+      border: 1px solid #dacbbc;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      color: #6b4f38;
+      transition: 0.3s;
+    }
+    .compare-tab.active-tab {
+      background: #a58364;
+      color: white;
+      border-color: #a58364;
+    }
+    .compare-panel {
+      display: none;
+      gap: 30px;
+      align-items: center;
+    }
+    .compare-panel.active-panel {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .compare-img-large {
+      flex: 1.2;
+      min-width: 300px;
+      height: 350px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 6px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+    }
+    .compare-text {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    /* 增强版气流动画样式 */
+    .flow-diagram {
+      width: 100%;
+      margin: 40px auto;
+      background: #fefcf7;
+      border: 1px solid #e2d2c0;
+      border-radius: 12px;
+      padding: 35px 25px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+    .flow-diagram h4 {
+      font-size: 1.3rem;
+      letter-spacing: 4px;
+      color: #3e2c1c;
+      margin-bottom: 25px;
+    }
+    .flow-svg-container {
+      width: 100%;
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .flow-path {
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 14 10;
+      animation: dashMove 2.8s linear infinite;
+    }
+    .flow-path-medium {
+      animation-duration: 3.4s;
+      stroke-dasharray: 16 12;
+    }
+    .flow-path-slow {
+      animation-duration: 4s;
+      stroke-dasharray: 18 14;
+    }
+    .flow-path-fast {
+      animation-duration: 2s;
+      stroke-dasharray: 10 8;
+    }
+    @keyframes dashMove {
+      0% {
+        stroke-dashoffset: 48;
+      }
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+    .pulse-dot {
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+    .pulse-dot:nth-child(2) {
+      animation-delay: 0.6s;
+    }
+    .pulse-dot:nth-child(3) {
+      animation-delay: 1.2s;
+    }
+    .pulse-dot:nth-child(4) {
+      animation-delay: 1.8s;
+    }
+    @keyframes pulseGlow {
+      0%,
+      100% {
+        r: 5;
+        opacity: 0.3;
+      }
+      50% {
+        r: 9;
+        opacity: 1;
+      }
+    }
+    .floating-label {
+      animation: floatLabel 3s ease-in-out infinite;
+    }
+    @keyframes floatLabel {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+    .annotation {
+      font-size: 0.9rem;
+      color: #8b6f4c;
+      letter-spacing: 1.5px;
+      margin-top: 20px;
+      line-height: 1.8;
+    }
+
+    .closing {
+      text-align: center;
+      margin: 60px 0;
+      padding: 50px 20px;
+      border-top: 1px solid #dacbbc;
+      font-size: 1.2rem;
+      line-height: 2.2;
+      color: #5a4030;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px;
+      font-size: 0.8rem;
+      color: #a58364;
+      border-top: 1px solid #e5d9cc;
+    }
+
+    @keyframes titleFade {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes bounce {
+      0%,
+      20%,
+      50%,
+      80%,
+      100% {
+        transform: translateX(-50%) translateY(0);
+      }
+      40% {
+        transform: translateX(-50%) translateY(-12px);
+      }
+      60% {
+        transform: translateX(-50%) translateY(-6px);
+      }
+    }
+    .fade-in-up {
+      animation: fadeInUp 0.8s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .navbar {
+        padding: 15px 25px;
+      }
+      .nav-links a {
+        margin-left: 20px;
+        font-size: 0.9rem;
+      }
+      .hero h1 {
+        font-size: 3rem;
+      }
+      .wide-image-block {
+        min-height: 280px;
+      }
+      .compare-panel.active-panel {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer;">宅以载道<span>GENIUS LOCI</span></div>
+</div>
+    <div class="nav-links">
+  <a href="changjuan.html">长卷</a>
+  <a href="philosophy.html" class="active">哲学</a>
+  <a href="rites.html">礼制</a>
+  <a href="region.html">地域</a>
+  <a href="ethnic.html">民族</a>
+</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>天人合一</h1>
+      <div class="subtitle">PHILOSOPHY OF DWELLING · 居住的哲学</div>
+      <div class="hero-quote">"宅者，人之本。人以宅为家，<br>居若安，则家代昌吉。"</div>
+    </div>
+    <div class="scroll-hint"><span>探索居住哲学</span><i class="fas fa-chevron-down"></i></div>
+  </section>
+
+  <div class="wide-container">
+    <div class="section-intro fade-in-up">
+      <p><span class="dropcap">中</span>国古代建筑从不孤立看待住宅，而是将其视为沟通天地、承载生命的有机体。《周易》有言："仰则观象于天，俯则观法于地。"从选址到营建，从整体布局到细部装饰，民居始终贯穿着"天人合一""阴阳平衡""中庸和谐"等哲学思想。这些并非写在竹简上的玄理，而是刻在梁柱间、写在院落里的生存智慧——是中华民族对天地万物最深沉的理解与致敬。</p>
+    </div>
+
+    <!-- 一、天人合一 -->
+    <div class="concept-section fade-in-up">
+      <div class="concept-header">
+        
+        <div>
+          <div class="concept-title">天人合一</div>
+          <div class="concept-subtitle">人与宇宙的同构共生</div>
+        </div>
+      </div>
+      <div class="wide-image-row">
+        <div class="wide-image-block" style="background-image: url('img3/徽村.jpg');">
+        </div>
+        <div class="wide-image-block" style="background-image: url('img3/蒙古包包.jpg');">
+        </div>
+      </div>
+      <div class="concept-text">
+        <p><span class="highlight">"天人合一"是中国传统民居最根本的哲学基石。</span>它不只是一句抽象的口号，而是渗透在民居营造的每一个环节——从选址时的"仰观天文、俯察地理"，到营建中"就地取材、顺应地势"，再到居住时"与四时节律同步呼吸"。</p>
+        <p>先民将住宅视为<strong>微缩的宇宙模型</strong>：屋顶为天，基座为地，人居其中，构成了天、地、人"三才贯通"的完整体系。蒙古包的穹顶圆壁象征天圆地方，四合院的方形院落暗合"地方"之意，这种空间象征不是简单的形式模仿，而是将宇宙秩序内化为日常栖居的深层结构。</p>
+        <div class="concept-quote">"仰则观象于天，俯则观法于地，观鸟兽之文与地之宜，近取诸身，远取诸物。"<cite>—— 《周易·系辞下》</cite></div>
+        <p>在具体实践中，"天人合一"表现为<strong>建筑与自然的深度对话</strong>：不削山、不填水，而是顺应地形起伏，让房屋从大地中自然"生长"出来。陕北窑洞掘土为居而不破坏塬面，云南竹楼悬空架立而不损伤坡地，徽州村落依山面水而不阻断溪流——这些都是"天人合一"最鲜活的注脚。</p>
+      </div>
+      <div class="case-cards">
+        <div class="case-card">
+          <h5> 蒙古包</h5>
+          <p>穹顶为苍穹，圆壁为大地，火塘居中是太阳的象征。游牧民族将宇宙穿戴在身，走到哪里，天地秩序就延伸到哪里。</p>
+        </div>
+        <div class="case-card">
+          <h5>北京四合院</h5>
+          <p>方形院落对应"地方"，正房坐北朝南对应"天子南面"。院中植树养鱼，四季轮回在院中上演，人居天地间，天地入庭中。</p>
+        </div>
+        <div class="case-card">
+          <h5>徽州古村</h5>
+          <p>整个村落背山面水，引溪入巷，家家天井纳天光雨露。建筑与山水不可分割，村即是山，山即是村。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 二、阴阳调和 -->
+    <div class="concept-section fade-in-up">
+      <div class="concept-header">
+        
+        <div>
+          <div class="concept-title">阴阳调和</div>
+          <div class="concept-subtitle">对立统一的建筑辩证法</div>
+        </div>
+      </div>
+      <div class="wide-image-row">
+        <div class="wide-image-block" style="background-image: url('img3/山西窄院阴影.jpg');">
+        </div>
+        <div class="wide-image-block" style="background-image: url('img3/徽州天井.jpg');">
+        </div>
+      </div>
+      <div class="concept-text">
+        <p><span class="highlight">阴阳学说在民居中的体现，远不止"坐北朝南为阳"这么简单。</span>它是一整套关于空间属性、方位选择、材质运用、虚实关系的辩证法则。南面为阳、北面为阴，这是方位；敞厅为阳、内室为阴，这是空间；石材为阴、木材为阳，这是材质；实墙为阴、门窗为阳，这是虚实。</p>
+        <p>更精妙的是，不同地域的民居<strong>根据当地气候条件主动调节阴阳配比</strong>。山西地处黄土高原，气候干燥炎热（阳盛），其窄院刻意压缩院落宽度，让两侧高大厢房投下浓重阴影，<strong>以阴调阳</strong>。而徽州地处江南阴湿多雨之地（阴盛），天井却刻意开敞，尽可能纳入天光，<strong>以阳调阴</strong>。一南一北，一收一放，表面相反，实则同出阴阳平衡之理。</p>
+        <div class="concept-quote">"一阴一阳之谓道，继之者善也，成之者性也。"<cite>—— 《周易·系辞上》</cite></div>
+        <p>屋面的举折之法亦暗含阴阳：屋脊高耸为阳（近天），檐口低垂为阴（近地），中间以柔美曲线过渡，阴阳交融于一线。门窗的开合是阴阳的呼吸——昼开户牖纳阳气，夜闭门窗蓄阴精，民居本身就是一部阴阳运转的生命体。</p>
+      </div>
+      <div class="compare-section">
+        <div class="compare-tabs">
+          <div class="compare-tab active-tab" data-tab="shanxi">山西窄院 · 阳盛需阴</div>
+          <div class="compare-tab" data-tab="huizhou">徽州天井 · 阴盛需阳</div>
+        </div>
+        <div class="compare-panel active-panel" id="panel-shanxi">
+          <div class="compare-img-large" style="background-image: url('img3/山西窄院内景.jpg');">
+          </div>
+          <div class="compare-text">
+            <h4>山西窄院 —— 以阴调阳</h4>
+            <p>黄土高原日照强烈、气候干燥，属"阳盛"之地。山西窄院将院落压缩为仅数米宽的狭长天井，两侧厢房高墙紧逼，投下浓重阴影。窄院形成凉爽风道，夏季引风降温，冬季阻挡风沙——<strong>以建筑的阴影来调和过盛的阳气</strong>，用最小的空间代价换取最大的舒适度。</p>
+          </div>
+        </div>
+        <div class="compare-panel" id="panel-huizhou">
+          <div class="compare-img-large" style="background-image: url('img3/徽州天井.jpg');">
+          </div>
+          <div class="compare-text">
+            <h4>徽州天井 —— 以阳调阴</h4>
+            <p>江南多雨湿润、日照偏少，属"阴盛"之地。徽州天井刻意开敞，四面屋顶向心倾斜，将天光与雨水一同引入院中——"四水归堂"。天井底部明沟排水，寓意"财水归堂"。<strong>以敞开的天井吸纳宝贵的阳光</strong>，驱散潮湿阴寒，与山西窄院形成南北阴阳互补的绝妙对照。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 三、藏风聚气：完整文字+宽图+极度丰富的气流动画 -->
+    <div class="concept-section fade-in-up">
+      <div class="concept-header">
+        <div>
+          <div class="concept-title">藏风聚气</div>
+          <div class="concept-subtitle">气韵生动的空间营造</div>
+        </div>
+      </div>
+      <div class="wide-image-row">
+        <div class="wide-image-block" style="background-image: url('img3/四合院鸟瞰.jpg');">
+        </div>
+        <div class="wide-image-block" style="background-image: url('img3/影壁与垂花门.jpg');">
+        </div>
+      </div>
+      <div class="concept-text">
+        <p><span class="highlight">"气"是中国民居哲学中最核心的空间概念。</span>它既是流动的空气，也是生命的能量，更是心理的感知。好的住宅不仅要"避风"（避开强风直吹），更要"藏风"（形成安定的微气流环境），最终达到"聚气"——让正面的生机之气汇聚于宅院之中，滋养居住者的身心。</p>
+        <p>以北方四合院为例，其空间序列本身就是一套精密的<strong>"引气—导气—聚气—藏气"系统</strong>：大门引入气，影壁回旋气（避免直冲），前院缓冲气，垂花门导引气，内院汇聚气（全家气场中心），堂屋收纳气（家族核心空间），后罩房贮藏气。整个院落的气流有开有合、有动有静，如同人的呼吸一样自然舒展。</p>
+        <div class="concept-quote">"气乘风则散，界水则止。古人聚之使不散，行之使有止，故谓之风水。"<cite>—— 郭璞《葬书》（风水经典，亦适用于阳宅）</cite></div>
+        <p><strong>围合式院落是"藏风聚气"最典型的空间形态。</strong>四周房屋围合，形成向心的内院，既阻挡了冬季的凛冽北风，又为家庭营造了一个安全、安宁的心理港湾。在这个围合的空间里，天地之气与人间烟火交融，四季更迭与日常生活同步。</p>
+      </div>
+
+      <!-- ★★★★★ 极度丰富的四合院气流路径图 ★★★★★ -->
+      <div class="flow-diagram">
+        <h4>四合院“气”流路径完整演示 · 引气→导气→聚气→藏气 </h4>
+        <div class="flow-svg-container">
+          <svg viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- 气流渐变 -->
+              <linearGradient id="gradFlow1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c8aa8e" stop-opacity="0.3"/>
+                <stop offset="50%" stop-color="#a58364" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#7b6b50" stop-opacity="0.4"/>
+              </linearGradient>
+              <linearGradient id="gradFlow2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7b6b50" stop-opacity="0.4"/>
+                <stop offset="50%" stop-color="#5a4030" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#3e2c1c" stop-opacity="0.3"/>
+              </linearGradient>
+              <!-- 发光滤镜 -->
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="softGlow">
+                <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- 整体院落外框 -->
+            <rect x="40" y="40" width="880" height="460" fill="#faf7f2" stroke="#5a4030" stroke-width="2.8" rx="8"/>
+
+            <!-- 前院区域 -->
+            <rect x="40" y="40" width="300" height="460" fill="#f5efe5" stroke="#dacbbc" stroke-width="1.8"/>
+            <text x="190" y="280" text-anchor="middle" fill="#8b6f4c" font-size="16" letter-spacing="3" font-weight="400">前 院</text>
+
+            <!-- 内院区域 -->
+            <rect x="340" y="60" width="360" height="420" fill="#fefcf7" stroke="#a58364" stroke-width="2.5"/>
+            <text x="520" y="280" text-anchor="middle" fill="#3e2c1c" font-size="20" font-weight="500" letter-spacing="4">内 院</text>
+
+            <!-- 后罩房区域 -->
+            <rect x="700" y="80" width="200" height="160" fill="#ede4d6" stroke="#c8aa8e" stroke-width="2"/>
+            <text x="800" y="165" text-anchor="middle" fill="#6b4f38" font-size="14" letter-spacing="2">后罩房</text>
+
+            <!-- 倒座房区域 -->
+            <rect x="60" y="380" width="260" height="100" fill="#ece3d4" stroke="#c8aa8e" stroke-width="1.5"/>
+            <text x="190" y="435" text-anchor="middle" fill="#8b6f4c" font-size="12">倒座房</text>
+
+            <!-- 东厢房 -->
+            <rect x="355" y="280" width="80" height="180" fill="#f5efe5" stroke="#c8aa8e" stroke-width="1.5"/>
+            <text x="395" y="375" text-anchor="middle" fill="#8b6f4c" font-size="11">东厢</text>
+
+            <!-- 西厢房 -->
+            <rect x="605" y="280" width="80" height="180" fill="#f5efe5" stroke="#c8aa8e" stroke-width="1.5"/>
+            <text x="645" y="375" text-anchor="middle" fill="#8b6f4c" font-size="11">西厢</text>
+
+            <!-- 空间节点 -->
+            <!-- 大门 -->
+            <rect x="60" y="340" width="50" height="45" fill="#8b7355" rx="6"/>
+            <text x="85" y="367" text-anchor="middle" fill="white" font-size="13" font-weight="500">大 门</text>
+
+            <!-- 影壁 -->
+            <rect x="240" y="220" width="24" height="90" fill="#7b6b50" rx="4"/>
+            <text x="252" y="270" text-anchor="middle" fill="white" font-size="11">影壁</text>
+
+            <!-- 垂花门 -->
+            <rect x="330" y="260" width="35" height="55" fill="#a58364" rx="4"/>
+            <text x="347" y="292" text-anchor="middle" fill="white" font-size="11">垂花门</text>
+
+            <!-- 堂屋 -->
+            <rect x="470" y="160" width="90" height="70" fill="#6b4f38" rx="6"/>
+            <text x="515" y="200" text-anchor="middle" fill="white" font-size="15" font-weight="500">堂 屋</text>
+
+            <!-- 后罩房入口 -->
+            <rect x="710" y="200" width="30" height="40" fill="#8b7355" rx="3"/>
+            <text x="725" y="225" text-anchor="middle" fill="white" font-size="9">入口</text>
+
+            <!-- ========== 动态气流路径 ========== -->
+            <!-- 路径1：大门→影壁（引气） -->
+            <path d="M110,362 Q160,320 240,265" fill="none" stroke="url(#gradFlow1)" stroke-width="3.5" class="flow-path flow-path-fast" filter="url(#glow)"/>
+
+            <!-- 路径2：影壁回旋→前院缓冲（导气） -->
+            <path d="M252,265 Q280,290 320,290" fill="none" stroke="#a58364" stroke-width="3.8" class="flow-path flow-path-medium" filter="url(#glow)"/>
+
+            <!-- 路径3：垂花门→内院（导气入内院） -->
+            <path d="M348,290 Q400,260 470,220" fill="none" stroke="#7b6b50" stroke-width="4.2" class="flow-path flow-path-slow" filter="url(#glow)"/>
+
+            <!-- 路径4：内院→堂屋（聚气） -->
+            <path d="M515,220 Q540,200 560,190" fill="none" stroke="#5a4030" stroke-width="4" class="flow-path flow-path-medium" filter="url(#glow)"/>
+
+            <!-- 路径5：堂屋→后罩房（藏气） -->
+            <path d="M560,190 Q630,175 710,220" fill="none" stroke="#6b4f38" stroke-width="3.2" class="flow-path flow-path-slow" filter="url(#glow)"/>
+
+            <!-- 路径6：内院分支→东厢 -->
+            <path d="M440,250 Q420,300 395,320" fill="none" stroke="#c8aa8e" stroke-width="2.2" class="flow-path flow-path-fast" filter="url(#softGlow)" opacity="0.7"/>
+
+            <!-- 路径7：内院分支→西厢 -->
+            <path d="M560,250 Q580,300 605,320" fill="none" stroke="#c8aa8e" stroke-width="2.2" class="flow-path flow-path-fast" filter="url(#softGlow)" opacity="0.7"/>
+
+            <!-- 路径8：前院微循环 -->
+            <path d="M190,380 Q160,340 180,290" fill="none" stroke="#b8a48b" stroke-width="1.8" class="flow-path flow-path-medium" filter="url(#softGlow)" opacity="0.5"/>
+
+            <!-- ========== 脉冲光点 ========== -->
+            <circle cx="150" cy="330" r="7" fill="#c8aa8e" class="pulse-dot" filter="url(#glow)"/>
+            <circle cx="260" cy="275" r="8" fill="#b8997a" class="pulse-dot" filter="url(#glow)"/>
+            <circle cx="400" cy="250" r="9" fill="#a58364" class="pulse-dot" filter="url(#glow)"/>
+            <circle cx="530" cy="200" r="8" fill="#8b6f4c" class="pulse-dot" filter="url(#glow)"/>
+            <circle cx="650" cy="185" r="7" fill="#7b6b50" class="pulse-dot" filter="url(#glow)"/>
+            <circle cx="420" cy="310" r="6" fill="#d4bfa5" class="pulse-dot" filter="url(#softGlow)"/>
+            <circle cx="590" cy="310" r="6" fill="#d4bfa5" class="pulse-dot" filter="url(#softGlow)"/>
+
+            <!-- ========== 阶段文字标签（浮动动画） ========== -->
+            <text x="140" y="315" fill="#a58364" font-size="12" letter-spacing="3" font-weight="500" class="floating-label">引 气</text>
+            <text x="295" y="260" fill="#7b6b50" font-size="12" letter-spacing="3" font-weight="500" class="floating-label">导 气</text>
+            <text x="450" y="240" fill="#6b4f38" font-size="12" letter-spacing="3" font-weight="500" class="floating-label">聚 气</text>
+            <text x="620" y="170" fill="#5a4030" font-size="12" letter-spacing="3" font-weight="500" class="floating-label">藏 气</text>
+
+            <!-- 功能说明小字 -->
+            <text x="160" y="355" fill="#8b6f4c" font-size="9" opacity="0.7">纳生气</text>
+            <text x="300" y="285" fill="#8b6f4c" font-size="9" opacity="0.7">避直冲</text>
+            <text x="460" y="265" fill="#8b6f4c" font-size="9" opacity="0.7">全家气场</text>
+            <text x="640" y="195" fill="#8b6f4c" font-size="9" opacity="0.7">沉淀蓄积</text>
+
+            <!-- 方向指示小箭头（静态） -->
+            <polygon points="200,310 210,305 210,315" fill="#a58364" opacity="0.6"/>
+            <polygon points="310,280 320,275 320,285" fill="#7b6b50" opacity="0.6"/>
+            <polygon points="490,225 500,220 500,230" fill="#6b4f38" opacity="0.6"/>
+            <polygon points="680,190 690,185 690,195" fill="#5a4030" opacity="0.6"/>
+          </svg>
+        </div>
+        <p class="annotation">
+          ▲ 气流自<strong>大门</strong>引入（引气）→ 遇<strong>影壁</strong>回旋缓冲（导气）→ 经<strong>垂花门</strong>导入内院（导气）→ 在<strong>内院</strong>汇聚盘旋（聚气）→ 终入<strong>堂屋</strong>与<strong>后罩房</strong>沉积（藏气）<br>
+          东西厢房亦有支流滋养，前院微气流循环不息 —— "聚而不散、动而不滞" ▲
+        </p>
+      </div>
+    </div>
+
+    <!-- 四、道法自然 -->
+    <div class="concept-section fade-in-up">
+      <div class="concept-header">
+       
+        <div>
+          <div class="concept-title">道法自然</div>
+          <div class="concept-subtitle">就地取材与顺势而为</div>
+        </div>
+      </div>
+      <div class="wide-image-row">
+        <div class="wide-image-block" style="background-image: url('img3/陕北靠崖窑洞群.jpg');">
+        </div>
+        <div class="wide-image-block" style="background-image: url('img3/傣族竹楼.jpg');">
+        </div>
+      </div>
+      <div class="concept-text">
+        <p><span class="highlight">老子曰："人法地，地法天，天法道，道法自然。"</span>中国传统民居的营造，将这一哲学贯彻到了极致。它从不刻意征服自然、改造地形，而是以最谦卑的姿态融入环境——有什么样的土地，就长出什么样的房子。</p>
+        <p><strong>就地取材是"道法自然"最直接的体现。</strong>黄土高原的先民发现黄土的直立性极佳，便掘土为窑，创造了冬暖夏凉的窑洞民居；云南傣族生活在茂密竹林中，便伐竹为楼，创造了轻盈通透的干栏竹楼；闽南沿海石材丰富，便采石砌厝，以厚重石墙抵御台风侵袭。材料取自脚下，建筑便天然地属于这片土地。</p>
+        <div class="concept-quote">"人法地，地法天，天法道，道法自然。"<cite>—— 《道德经》第二十五章</cite></div>
+        <p><strong>顺应地势是"道法自然"更高层次的表达。</strong>云贵山地的吊脚楼半悬于陡坡之上，不全然削平山体，而是让房屋从山坡上"长"出来；江南水乡的民居临河而建，前街后河，水阁挑出水面，建筑与水网相互依存。最好的民居，是那些你分不清它是人造的还是天生的。</p>
+      </div>
+      <div class="case-cards">
+        <div class="case-card">
+          <h5>黄土窑洞</h5>
+          <p>陕北先民发现黄土直立不塌的特性，掘土为窑，不用一砖一瓦，冬暖夏凉。窑洞从黄土中"掏"出来，大地本身就是建筑。</p>
+        </div>
+        <div class="case-card">
+          <h5>傣族竹楼</h5>
+          <p>西双版纳竹海茫茫，傣家人伐竹建楼，底层架空以避湿热虫兽。竹子三年成材，取自雨林，最终回归雨林。</p>
+        </div>
+        <div class="case-card">
+          <h5>闽南石厝</h5>
+          <p>泉州沿海多花岗岩，先民采石砌墙，厚重的石墙可御台风。石厝是真正的"生于斯、长于斯"——脚下就是建筑材料。</p>
+        </div>
+        <div class="case-card">
+          <h5>云贵吊脚楼</h5>
+          <p>喀斯特地貌少平地，苗侗先民以立柱将房屋半悬于坡上，不全然削山填谷。建筑仿佛从山坡上自然"生长"而出。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 五、中庸和谐 -->
+    <div class="concept-section fade-in-up">
+      <div class="concept-header">
+        
+        <div>
+          <div class="concept-title">中庸和谐</div>
+          <div class="concept-subtitle">不偏不倚的建筑美学</div>
+        </div>
+      </div>
+      <div class="wide-image-row">
+        <div class="wide-image-block" style="background-image: url('img3/北京四合院正房立面.jpg');">
+        </div>
+        <div class="wide-image-block" style="background-image: url('img3/江南粉墙黛瓦.jpg');">
+        </div>
+      </div>
+      <div class="concept-text">
+        <p><span class="highlight">儒家"中庸"思想深刻塑造了中国民居的审美品格。</span>"中庸"并非平庸，而是"执其两端而用其中"——不过度、不极端，在各种对立因素中找到最恰当的平衡点。这一思想体现在民居上，便是尺度适中、繁简有度、浓淡相宜。</p>
+        <p><strong>在建筑尺度上，</strong>民居从不过于高大——不似欧洲城堡般凌驾于众生之上，也不过于低矮——不卑微地匍匐于地面。北京四合院的屋脊高度被严格控制，不得超过皇宫，但也不低于人的尊严线，整体呈现一种平和、内敛、敦厚的亲切感。这就是儒家"乐而不淫，哀而不伤"的美学理想在建筑上的投射。</p>
+        <div class="concept-quote">"中也者，天下之大本也；和也者，天下之达道也。致中和，天地位焉，万物育焉。"<cite>—— 《中庸》</cite></div>
+        <p><strong>在装饰与色彩上，</strong>民居同样恪守中庸之道。江南民居粉墙黛瓦，黑白之间是永恒的水墨之美；北方四合院青砖灰瓦，朱红只在垂花门与窗棂上点缀；晋商大院虽有精美雕刻，但整体色调沉稳内敛，绝不炫耀财富。繁简之间、浓淡之间，始终维持着一种"增一分则太长，减一分则太短"的精妙平衡。</p>
+      </div>
+      <div class="case-cards">
+        <div class="case-card">
+          <h5>尺度克制</h5>
+          <p>民居屋脊高度以"不凌人"为准绳。正房最高但不超规制，厢房次之，倒座最低，社会伦理与建筑尺度完美对应。</p>
+        </div>
+        <div class="case-card">
+          <h5>色彩内敛</h5>
+          <p>粉墙黛瓦、青砖灰瓦是民居主调。鲜艳朱红仅限王府和寺庙，普通民居仅在垂花门、窗棂上点缀一二。</p>
+        </div>
+        <div class="case-card">
+          <h5>装饰适度</h5>
+          <p>木雕、砖雕、石雕精美但不堆砌。徽州门楼砖雕繁复，但仅在一面墙上展开，其余墙面素朴，疏密有致。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 六、生生不息 -->
+    <div class="concept-section fade-in-up">
+      <div class="concept-header">
+        
+        <div>
+          <div class="concept-title">生生不息</div>
+          <div class="concept-subtitle">木构建筑的循环生命哲学</div>
+        </div>
+      </div>
+      <div class="wide-image-row">
+        <div class="wide-image-block" style="background-image: url('img3/榫卯结构.jpg');">
+        </div>
+        <div class="wide-image-block" style="background-image: url('img3/旧砖瓦.jpg');">
+        </div>
+      </div>
+      <div class="concept-text">
+        <p><span class="highlight">中国传统民居以木材为主要建筑材料，这一选择本身便蕴含着深刻的"生生不息"哲学。</span>与西方石构建筑追求"永恒不朽"不同，中国木构建筑承认万物的生命节律——建筑如同树木，有生长、有衰老、也有再生。</p>
+        <p><strong>榫卯结构是"生生不息"哲学的技术载体。</strong>它以木构件的穿插咬合取代不可逆的钉死连接，允许每一个构件被单独拆解、替换、修缮。一扇腐朽的窗扇可以换新而不动墙体，一根老化的梁柱可以抽换而不伤整体——房子如同一个活着的机体，新陈代谢而生命不止。</p>
+        <div class="concept-quote">"易，穷则变，变则通，通则久。"<cite>—— 《周易·系辞下》</cite></div>
+        <p><strong>建筑材料的循环再生同样体现了这一思想。</strong>拆除老宅的木材可被重新用于新宅，旧砖瓦可再次砌筑，甚至夯土墙回归大地后依然是肥沃的土壤。整个营建过程没有"废弃物"的概念，只有不同形态的生命流转。这种循环再生的营建模式，如今被重新发现为最环保的"可持续建筑"智慧。</p>
+      </div>
+      <div class="case-cards">
+        <div class="case-card">
+          <h5>榫卯智慧</h5>
+          <p>不用一颗铁钉，纯靠木构件凹凸咬合。每一处榫卯都可拆可换，损伤只限于局部，更换而不伤整体。</p>
+        </div>
+        <div class="case-card">
+          <h5>木材再生</h5>
+          <p>老宅木料拆下后可重新用于新宅梁柱。木材来自山林，百年后回归土地，完成生命循环。</p>
+        </div>
+        <div class="case-card">
+          <h5>砖瓦轮回</h5>
+          <p>旧砖瓦从不被视为废料。徽州人拆老宅必小心翼翼保留砖瓦，新宅起墙时旧砖旧瓦依然使用，质感愈发温润。</p>
+        </div>
+        <div class="case-card">
+          <h5>可增可减</h5>
+          <p>木构体系允许房屋向两侧扩建、向上加层、甚至整体搬迁。建筑不是僵死的纪念碑，而是随家族兴衰呼吸的有机体。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-intro fade-in-up" style="border-top:1px solid #c8aa8e; border-bottom:1px solid #c8aa8e; padding:50px 20px; font-style:italic; font-size:1.5rem;">
+      "天地与我并生，而万物与我为一。"<br><span style="font-size:0.9rem; font-style:normal; color:#8b6f4c; letter-spacing:2px;">—— 《庄子·齐物论》</span>
+    </div>
+
+    <div class="closing fade-in-up">
+      <p>中国民居的哲学，不是写在竹简上的玄理，<br>而是刻在梁柱间、写在院落里的生存智慧。<br>天人合一的宇宙观、阴阳调和的辩证法、藏风聚气的空间观、<br>道法自然的营造法、中庸和谐的美学观、生生不息的生命观——<br>六者交融，铸就了中华民族独一无二的栖居之道。</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>筑·脉 · 中国古代建筑成就 · 哲学篇 &copy; 2026 数智创作大赛</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.addEventListener('click', function(e) {
+        if (this.getAttribute('href').includes('.html')) return;
+        e.preventDefault();
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.style.animationPlayState = 'running';
+      });
+    }, {
+      threshold: 0.12
+    });
+    document.querySelectorAll('.fade-in-up').forEach(el => {
+      el.style.animationPlayState = 'paused';
+      observer.observe(el);
+    });
+
+    const tabs = document.querySelectorAll('.compare-tab');
+    const panels = document.querySelectorAll('.compare-panel');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        const target = this.dataset.tab;
+        tabs.forEach(t => t.classList.remove('active-tab'));
+        this.classList.add('active-tab');
+        panels.forEach(p => p.classList.remove('active-panel'));
+        document.getElementById('panel-' + target).classList.add('active-panel');
+      });
+    });
+  </script>
+  <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+<script>
+  new CozeWebSDK.WebChatClient({
+    config: {
+      bot_id: '7630147707260305442',
+      islframe: false
+    },
+    componentProps: {
+      title: 'Coze',
+      layout: 'pc',              // 'pc' | 'mobile' | 'auto'，移动端模式更小
+      width: '360px',            // 自定义宽度
+      height: '500px',           // 自定义高度
+    },
+    auth: {
+      type: 'token',
+      token: 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX',
+      onRefreshToken: function () {
+        return 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX'
+      }
+    }
+  });
+</script>
+</body>
+</html>

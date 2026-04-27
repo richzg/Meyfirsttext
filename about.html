@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>筑·脉 · 中国古代建筑成就</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f9f5ee;
+      color: #2e241b;
+      font-family: 'Noto Serif SC', 'Microsoft YaHei', '苹方', 'PingFang SC', serif;
+      overflow-x: hidden;
+       background-image: url('img/bj7.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* 固定背景，滚动时不移动 */
+  background-repeat: no-repeat;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e8dfd3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #a58364;
+      border-radius: 0px;
+    }
+
+    /* 导航栏 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(249, 245, 238, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-bottom: 1px solid rgba(167, 123, 80, 0.2);
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 8px;
+      color: #533e28;
+    }
+
+    .logo span {
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      margin-left: 12px;
+      font-weight: 300;
+      color: #8b6f4c;
+    }
+
+    /* 首屏大图 */
+    .hero {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f1a14;
+    }
+
+    .hero-bg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: url('img3/hero3.png');
+      background-size: cover;
+      background-position: center 30%;
+      opacity: 0.42;
+      filter: brightness(0.75) sepia(0.25);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #f3ede5;
+      padding: 0 30px;
+      animation: titleFade 1.2s ease-out;
+    }
+
+    .hero h1 {
+      font-size: 5.5rem;
+      font-weight: 600;
+      letter-spacing: 18px;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero .subtitle {
+      font-size: 1.2rem;
+      letter-spacing: 8px;
+      margin: 20px 0 30px;
+    }
+
+    .hero-quote {
+      font-size: 2rem;
+      border-top: 1px solid #c8aa8e;
+      border-bottom: 1px solid #c8aa8e;
+      padding: 30px 20px;
+      font-style: italic;
+      max-width: 900px;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: #e5d6c6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bounce 2s infinite;
+      cursor: pointer;
+    }
+
+    /* 内容区域容器 */
+    .container {
+      max-width: none;
+      width: calc(100% - 100px);
+      margin: 0 auto;
+      padding: 80px 0;
+    }
+
+    .section-title {
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 8px;
+      color: #35291e;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 3px;
+      background: #a77b50;
+      margin: 20px auto 40px;
+    }
+
+    /* 轮播容器 */
+    .carousel-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      width: 100%;
+      margin: 0 auto 60px;
+    }
+
+    .person-card {
+      background-color: #1a1a1a;
+      border-radius: 0px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1), box-shadow 0.3s ease;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+    }
+
+    .card-image {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      display: block;
+      background-color: #2e3b2c;
+      transition: filter 0.3s ease, transform 0.4s ease;
+    }
+
+    .person-card:nth-child(1) .card-image {
+        background: url('imgs/鲁班.jpg') center/cover no-repeat;    }
+    .person-card:nth-child(2) .card-image {
+      background: url('imgs/喻皓.jpg') center/cover no-repeat;
+    }
+    .person-card:nth-child(3) .card-image {
+      background: url('imgs/蒯祥.jpg') center/cover no-repeat;
+    }
+    .person-card:nth-child(4) .card-image {
+      background: url('imgs/计成.jpg') center/cover no-repeat;
+    }
+
+    .card-info {
+      padding: 1.5rem 1.4rem;
+      background-color: #1a1a1a;
+      position: relative;
+      z-index: 2;
+      transition: background-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    .card-info::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(105deg, #e8d49a 0%, #c9a96e 70%, #b8944a 100%);
+      transform: translateX(-101%);
+      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .person-card:hover .card-info::before,
+    .book-card:hover .card-info::before {
+      transform: translateX(0);
+    }
+
+    .card-name,
+    .card-title {
+      position: relative;
+      z-index: 3;
+      transition: color 0.3s ease;
+    }
+
+    .card-name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 0.4rem;
+      color: #f0f0e0;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #b9b9a5;
+      letter-spacing: 1px;
+    }
+
+    .person-card:hover .card-name,
+    .book-card:hover .card-name {
+      color: #2e241b;
+      text-shadow: none;
+    }
+
+    .person-card:hover .card-title,
+    .book-card:hover .card-title {
+      color: #4a3722;
+      font-weight: 500;
+    }
+
+    .person-card:hover,
+    .book-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 20px 35px rgba(167, 123, 80, 0.35);
+    }
+
+    /* 著作卡片样式 */
+    .book-card {
+      background-color: #1a1a1a;
+      border-radius: 0px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1), box-shadow 0.3s ease;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+    }
+
+    .book-card .card-image {
+      height: 420px;
+    }
+
+    .book-card:nth-child(1) .card-image {
+      background: url('imgs/《营造法式》.jpg') center/cover no-repeat;
+    }
+    .book-card:nth-child(2) .card-image {
+      background: url('imgs/《鲁班经》.jpg') center/cover no-repeat;
+    }
+    .book-card:nth-child(3) .card-image {
+      background: url('imgs/《园冶》.jpg') center/cover no-repeat;
+    }
+    .book-card:nth-child(4) .card-image {
+     background: url('imgs/《工程做法》.jpg') center/cover no-repeat;
+    }
+
+    /* 图表容器样式 - 无圆角 */
+    .chart-wrapper {
+      width: 100%;
+      margin: 30px 0 50px;
+      background: #fffdf7;
+      border: 1px solid #e4d5b6;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.06);
+      padding: 1.5rem 1.2rem;
+      border-radius: 0px;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s cubic-bezier(0.15, 0.85, 0.35, 1), transform 0.9s cubic-bezier(0.15, 0.85, 0.35, 1);
+    }
+
+    .chart-wrapper.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chart-inner {
+      width: 100%;
+      height: 480px;
+    }
+
+    /* 初始隐藏卡片动画 */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity 0.9s cubic-bezier(0.15, 0.85, 0.35, 1), transform 0.9s cubic-bezier(0.15, 0.85, 0.35, 1);
+    }
+
+    .reveal-item.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 为网格容器中的卡片添加延迟 */
+    .carousel-container .person-card:nth-child(1) { transition-delay: 0.05s; }
+    .carousel-container .person-card:nth-child(2) { transition-delay: 0.15s; }
+    .carousel-container .person-card:nth-child(3) { transition-delay: 0.25s; }
+    .carousel-container .person-card:nth-child(4) { transition-delay: 0.35s; }
+
+    .carousel-container .book-card:nth-child(1) { transition-delay: 0.05s; }
+    .carousel-container .book-card:nth-child(2) { transition-delay: 0.15s; }
+    .carousel-container .book-card:nth-child(3) { transition-delay: 0.25s; }
+    .carousel-container .book-card:nth-child(4) { transition-delay: 0.35s; }
+
+    @media (max-width: 900px) {
+      .chart-inner {
+        height: 380px;
+      }
+    }
+
+    /* 人物弹窗样式 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      position: absolute;
+      top: 100px;
+      left: 100px;
+      right: 100px;
+      bottom: 100px;
+      background: #f9f5ee;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      border-radius: 0px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .book-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1001;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .book-modal-overlay.active {
+      display: flex;
+    }
+
+    .book-modal-content {
+      position: absolute;
+      top: 40px;
+      left: 100px;
+      right: 100px;
+      bottom: 40px;
+      background: #f9f5ee;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      border-radius: 0px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 2rem;
+      color: #533e28;
+      cursor: pointer;
+      z-index: 10;
+      transition: color 0.2s;
+      background: none;
+      border: none;
+      font-family: serif;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: #a77b50;
+    }
+
+    .modal-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .modal-left {
+      flex: 0 0 40%;
+      background-size: cover;
+      background-position: center;
+      min-height: 100%;
+    }
+
+    .modal-right {
+      flex: 1;
+      padding: 40px 40px 20px 40px;
+      overflow-y: auto;
+    }
+
+    .modal-name {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #35291e;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title-tag {
+      font-size: 1rem;
+      color: #8b6f4c;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .modal-section {
+      margin-top: 24px;
+    }
+
+    .modal-section h3 {
+      font-size: 1.2rem;
+      color: #533e28;
+      letter-spacing: 3px;
+      border-left: 3px solid #a77b50;
+      padding-left: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-section p {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: #4d3722;
+      text-align: justify;
+      margin-bottom: 12px;
+    }
+
+    .modal-quote {
+      background: #f0e8db;
+      padding: 16px 20px;
+      border-left: 3px solid #a77b50;
+      margin: 12px 0;
+      font-style: italic;
+      color: #5c3e2e;
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    .book-modal-body {
+      display: flex;
+      flex-direction: column;
+      padding: 40px 50px;
+      overflow-y: auto;
+    }
+
+    .book-header {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 24px;
+      align-items: flex-start;
+    }
+
+    .book-title-large {
+      flex: 0 0 auto;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #35291e;
+      letter-spacing: 6px;
+    }
+
+    .book-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .book-meta-item {
+      font-size: 1.1rem;
+      color: #4d3722;
+      letter-spacing: 2px;
+    }
+
+    .book-meta-item strong {
+      color: #533e28;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+  .book-divider-image {
+  width: 100%;
+  height: 12px;
+  margin: 30px 0;
+  border-radius: 0px;
+  position: relative;
+  overflow: hidden;
+}
+
+    @keyframes titleFade {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%,20%,50%,80%,100%{transform:translateX(-50%) translateY(0);}
+      40%{transform:translateX(-50%) translateY(-12px);}
+      60%{transform:translateX(-50%) translateY(-6px);}
+    }
+
+    @media (max-width: 1100px) {
+      .container {
+        width: calc(100% - 60px);
+      }
+      .carousel-container {
+        gap: 1.2rem;
+      }
+      .card-image {
+        height: 380px;
+      }
+      .book-card .card-image {
+        height: 340px;
+      }
+      .modal-content {
+        top: 50px;
+        left: 50px;
+        right: 50px;
+        bottom: 50px;
+      }
+      .book-modal-content {
+        top: 30px;
+        left: 50px;
+        right: 50px;
+        bottom: 30px;
+      }
+      .modal-left {
+        flex: 0 0 35%;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .navbar {
+        padding: 15px 25px;
+      }
+      .hero h1 {
+        font-size: 3rem;
+        letter-spacing: 10px;
+      }
+      .hero-quote {
+        font-size: 1.3rem;
+        padding: 20px 15px;
+      }
+      .container {
+        width: calc(100% - 40px);
+      }
+      .carousel-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.2rem;
+      }
+      .card-image {
+        height: 360px;
+      }
+      .book-card .card-image {
+        height: 320px;
+      }
+      .section-title {
+        font-size: 2.2rem;
+        letter-spacing: 4px;
+      }
+      .modal-body {
+        flex-direction: column;
+      }
+      .modal-left {
+        flex: 0 0 250px;
+        min-height: 250px;
+      }
+      .modal-right {
+        padding: 25px 20px;
+      }
+      .modal-content {
+        top: 40px;
+        left: 40px;
+        right: 40px;
+        bottom: 40px;
+      }
+      .book-modal-content {
+        top: 20px;
+        left: 30px;
+        right: 30px;
+        bottom: 20px;
+      }
+      .book-title-large {
+        font-size: 2.2rem;
+      }
+      .book-modal-body {
+        padding: 25px 20px;
+      }
+      .book-header {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .book-divider-image {
+        height: 10px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        width: calc(100% - 30px);
+      }
+      .carousel-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .card-image {
+        height: 400px;
+      }
+      .book-card .card-image {
+        height: 340px;
+      }
+      .section-title {
+        font-size: 1.8rem;
+      }
+      .card-name {
+        font-size: 1.5rem;
+      }
+      .modal-content {
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+      }
+      .book-modal-content {
+        top: 15px;
+        left: 20px;
+        right: 20px;
+        bottom: 15px;
+      }
+      .modal-left {
+        flex: 0 0 200px;
+        min-height: 200px;
+      }
+      .modal-right {
+        padding: 20px 15px;
+      }
+      .modal-name {
+        font-size: 1.6rem;
+      }
+      .book-title-large {
+        font-size: 1.8rem;
+        letter-spacing: 3px;
+      }
+      .book-modal-body {
+        padding: 20px 15px;
+      }
+      .book-divider-image {
+        height: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer;">筑典先贤<span>ARCHITECTURAL HERITAGE</span></div>
+</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>匠心营造</h1>
+      <div class="subtitle">ANCIENT ARCHITECTURE · 中国古代建筑成就</div>
+      <div class="hero-quote">"民居、官府、皇宫、桥梁——<br>一砖一瓦，皆为先民智慧与匠心的永恒见证。"</div>
+    </div>
+    <div class="scroll-hint">
+      <span>探索建筑之美</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <div class="container" id="content-section">
+    <h2 class="section-title reveal-item">· 营国巧匠 ·</h2>
+
+    <!-- 人物卡片区域 -->
+    <div class="carousel-container" id="personCardsContainer">
+      <div class="person-card reveal-item" data-person="luban">
+        <div class="card-image" role="img" aria-label="鲁班画像"></div>
+        <div class="card-info">
+          <div class="card-name">鲁班</div>
+          <div class="card-title">土木工匠祖师</div>
+        </div>
+      </div>
+      <div class="person-card reveal-item" data-person="yuhao">
+        <div class="card-image" role="img" aria-label="喻皓画像"></div>
+        <div class="card-info">
+          <div class="card-name">喻皓</div>
+          <div class="card-title">北宋著名建筑家</div>
+        </div>
+      </div>
+      <div class="person-card reveal-item" data-person="kuaisiang">
+        <div class="card-image" role="img" aria-label="蒯祥画像"></div>
+        <div class="card-info">
+          <div class="card-name">蒯祥</div>
+          <div class="card-title">香山帮匠人鼻祖</div>
+        </div>
+      </div>
+      <div class="person-card reveal-item" data-person="jicheng">
+        <div class="card-image" role="img" aria-label="计成画像"></div>
+        <div class="card-info">
+          <div class="card-name">计成</div>
+          <div class="card-title">古代杰出造园家</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 桑基图 (匠人·地域·建筑 三元交互) -->
+    <div class="chart-wrapper reveal-item" id="sankeyWrapper">
+      <div class="chart-inner" id="sankeyChart"></div>
+    </div>
+
+    <!-- 凹凸图 (四代匠师历史地位) -->
+    <div class="chart-wrapper reveal-item" id="aotutuWrapper">
+      <div class="chart-inner" id="aotutuChart"></div>
+    </div>
+
+    <!-- 著作区域 -->
+    <h2 class="section-title reveal-item" style="margin-top:20px;">· 匠门经典 ·</h2>
+    <div class="carousel-container" id="bookCardsContainer">
+      <div class="book-card reveal-item" data-book="yingzao">
+        <div class="card-image" role="img" aria-label="营造法式"></div>
+        <div class="card-info">
+          <div class="card-name">《营造法式》</div>
+          <div class="card-title">李诫 · 北宋</div>
+        </div>
+      </div>
+      <div class="book-card reveal-item" data-book="lubanjing">
+        <div class="card-image" role="img" aria-label="鲁班经"></div>
+        <div class="card-info">
+          <div class="card-name">《鲁班经》</div>
+          <div class="card-title">午荣 · 明代</div>
+        </div>
+      </div>
+      <div class="book-card reveal-item" data-book="yuanye">
+        <div class="card-image" role="img" aria-label="园冶"></div>
+        <div class="card-info">
+          <div class="card-name">《园冶》</div>
+          <div class="card-title">计成 · 明代</div>
+        </div>
+      </div>
+      <div class="book-card reveal-item" data-book="gongcheng">
+        <div class="card-image" role="img" aria-label="工程做法"></div>
+        <div class="card-info">
+          <div class="card-name">《工程做法》</div>
+          <div class="card-title">清工部 · 清代</div>
+        </div>
+      </div>
+    </div>
+  </div>
+         <!-- 典籍维度叠进图 (堆积面积图) -->
+    <div class="chart-wrapper reveal-item" id="duijiWrapper">
+      <div class="chart-inner" id="duijiChart"></div>
+    </div>
+
+    <!-- 典籍知识体系版图 (矩形树图) -->
+    <div class="chart-wrapper reveal-item" id="treemapWrapper">
+      <div class="chart-inner" id="treemapChart"></div>
+    </div>
+
+  </div>
+
+  <!-- 人物弹窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <div class="modal-body">
+        <div class="modal-left" id="modalImage"></div>
+        <div class="modal-right" id="modalText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 著作弹窗 -->
+  <div class="book-modal-overlay" id="bookModalOverlay">
+    <div class="book-modal-content">
+      <button class="modal-close" id="bookModalClose">&times;</button>
+      <div class="book-modal-body" id="bookModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 人物数据 ----------
+      const personData = {
+        luban: {
+          name: '鲁班', title: '土木工匠祖师',
+          intro: '鲁班（公元前507—前444年），姬姓，公输氏，名班（般），鲁国（今山东滕州）人，春秋末期到战国初期的杰出工匠与发明家，被后世尊为土木工匠的祖师，又称"工圣"。',
+          life: '鲁班出身于世代工匠的家庭，从小跟随家人参与土木建筑工程劳动，逐渐掌握了生产劳动的技能，积累了丰富的实践经验。大约在公元前450年以后，他从鲁国来到楚国，帮助楚国制造兵器，曾创制云梯等攻城器械。相传鲁班精于造桥、建亭台楼阁，技艺巧夺天工，发明了墨斗、曲尺、刨子、钻子等木工工具，其建筑和木构工艺对后世影响深远。到了宋代，鲁班"刻木兰为舟""刻木为鹤""刻石为禹九州图"等传说广为流传，其技艺形象已从建筑、机械延伸至造船、雕塑、制图等多个领域。',         
+        thought: '鲁班的建筑思想深刻体现了古代匠人对自然规律的尊重与运用能力，其精神本质在于对完美技艺的极致追求和对创新永不停歇的探索。他设计的工具及建造法则被沿用至今，是以鲁班被后世奉为工匠祖师。',
+          quotes: [
+             '鲁班未有可靠文献记载的确切语录流传。其思想和技艺主要通过历代匠师的口耳相传及《鲁班经》等后世著述得以传承。民间流传诸多以鲁班名义传颂的营造口诀，如《鲁班经》中所载"木匠若能明此理，家中福禄自荣昌"等，反映了匠人将营造技艺与生活福祉相结合的传统观念。',
+            ],
+         image: 'url(imgs/鲁班.jpg) center/cover no-repeat'
+        },
+        yuhao: {
+          name: '喻皓', title: '北宋著名建筑家',
+          intro: '喻皓（又作预浩、俞皓、喻浩），浙江杭州一带人，五代末至北宋初著名建筑工匠。曾任都料匠（掌管设计、施工的木工），是中国历史上第一部木结构建筑手册《木经》的作者。宋欧阳修《归田录》称赞其为"国朝以来木工一人而已"。',
+          life: '喻皓出身卑微，生卒年代因记载缺乏不详。在长期建筑实践中，他勤于思索并善于向别人学习，在木结构建造技术方面积累了丰富的经验，尤其擅长建筑多层的宝塔和楼阁。喻皓继承并发扬了前人的建塔技术，在建造木结构高塔方面更有创造性发展。有一则著名轶事：吴越国建造杭州梵天寺木塔时，塔身出现晃动问题，喻皓授以"逐层铺板钉实"之法，即将每一层木板钉实，使塔身上下连接成为一个整体，塔身遂稳。这一事例充分体现了他对木结构力学原理的深刻理解。',
+          thought: '喻皓的建筑思想体现在他认识到当时建筑技术主要靠师徒口耳相传，许多技术得不到交流和推广，甚至失传。为此，他决心将历代工匠和本人的实践经验、营造技艺系统整理、总结成册，著成《木经》一书。他以"材"为核心确立"材分制"模数体系，规范木结构建筑的设计与施工标准，打破技术垄断；同时融入自己对动态力学、生态建材的实践心得，记录"木石相嵌免铁钉"等工艺，既让珍贵的建筑技艺得以留存、传播，也推动了古代木结构建筑技术的规范化、系统化发展，为后世建筑技术的传承与创新奠定了坚实基础。',
+          quotes: [
+  '"国朝以来木工一人而已。"——欧阳修《归田录》评喻皓',
+  '"逐层铺板钉实，则不动矣。"——喻皓授梵天寺木塔稳固之法',
+  '"木石相嵌，可免铁钉。"——喻皓《木经》所载工艺要诀'
+],
+          image: 'url(imgs/喻皓.jpg) center/cover no-repeat'
+        },
+        kuaisiang: {
+          name: '蒯祥', title: '香山帮匠人鼻祖',
+          intro: '蒯祥（1398—1481），字廷瑞，吴县（今江苏苏州）香山人，明代杰出建筑工匠，香山帮匠人的鼻祖，有"蒯鲁班"之誉。官至工部左侍郎，是中国古代工匠中获官阶最高者之一。',
+          life: '蒯祥出身木匠世家，其祖父蒯思明、父亲蒯福均以木工技艺精湛闻名。父亲蒯福曾主持南京皇宫的木作工程。蒯祥自幼受家庭熏陶，十四五岁便掌握了娴熟的木工技法。明成祖永乐十五年（1417），朱棣迁都北京，征召天下工匠大规模营建北京皇宫，蒯祥应征入京。永乐十八年（1420）因技艺出众，被擢升为工部营缮所丞。此后历仕永乐、洪熙、宣德、正统、景泰、天顺、成化七朝，从事皇家建筑活动达半个多世纪，参与了北京宫殿、坛庙、陵寝等诸多重大工程。蒯祥最为卓著的功绩，是主持设计了皇城正门——承天门（今天安门）。此外，他还负责了乾清宫、坤宁宫等内廷主要宫殿的营建与修缮。蒯祥的建筑技艺以精准著称。《吴县志》载其"略用尺准度，造成以置原所，不差毫厘"。他精通宫殿装銮，将苏式彩绘和陆墓御窑金砖等江南工艺引入皇宫建设；能双手握笔同时画龙，合而为一，丝毫不差；善创新，发明了"金刚腿"（活门槛），以解决门扇开合不便的问题。虽身居高位，他始终保持俭朴本色，外出不乘轿，年老时仍手持测量工具亲赴工地指导。',
+          thought: '蒯祥的建筑思想体现了精益求精的工匠精神与南北技艺融会贯通的视野。他追求毫厘不差的精准，注重装饰与结构的统一，将江南的精致工艺与北方官式营造法度相结合，在标准化营建中保留匠心创造的空间。史称其"为人恭敬谨慎，办事周到实在"。',
+          quotes: [
+  '蒯祥未有确切语录传世。明宪宗评价其"为人恭敬谨慎，办事周到实在"。',
+  '"略用尺准度……不差毫厘"——《吴县志》载其技艺之精准',
+  '"双手画龙，合之为一"——技艺佳话，可视作其建筑实践精神的最好表达'
+],
+          image: 'url(imgs/蒯祥.jpg) center/cover no-repeat'
+        },
+        jicheng: {
+          name: '计成', title: '古代杰出造园家',
+          intro: '计成（1582—？），字无否，号否道人，松陵（今江苏苏州吴江区）人，明末著名造园家、画家，著有中国古代第一部造园理论专著《园冶》，被尊为世界造园学的重要先驱。',
+          life: '计成并非工匠出身，而是一位具有深厚文化修养的文人。少年时家境尚可，受到良好教育，优游于经史子集之间，于诗词绘画颇有造诣，宗法五代荆浩、关仝笔意，以擅画山水知名。青年时游历南北，足迹遍及北京、河北、湖北、湖南、江西等地，开阔了眼界与胸襟。中年后回到吴地，定居镇江。计成从事造园事业，颇有偶然性。镇江当地有人叠造假山，做得不佳，经人推介，计成上前指点并亲自尝试。他少时即以绘画闻名，此时艺术功底发挥奇效——所叠假山被众人赞叹为"俨然佳山也"。从此声名鹊起，开始专业从事造园。他往来于常州、仪征、南京、扬州一带考察各地园林，研究自然山水之趣，不断提高艺术素养，形成别具一格的造园手法。计成先后主持营造了常州吴玄东第园、仪征汪士衡寤园、南京石巢园、扬州影园等名园。在丰富的实践经验基础上，于崇祯四年（1631）完成《园冶》书稿，系统总结了一生的造园心得。',
+          thought: '计成的造园思想以"虽由人作，宛自天开"为核心理念，强调园林营造的最高境界是人工与自然的完美融合——虽由人工规划设计，却应宛如天然生成，不着人为痕迹。他提出"巧于因借，精在体宜"的设计原则，"因"指因地制宜，顺应地形地势；"借"即借景，借取园外之景为我所用。他在《园冶》中专辟"借景"一篇，将其分为远借、邻借、仰借、俯借、应时而借五种，认为"借景"是"林园之最要者"。其思想将中国文人的山水理想转化为可操作的造园法则，主张造园者须兼具诗画修养，以文人情怀统摄技艺。',
+          quotes: [
+  '"虽由人作，宛自天开。"——《园冶·兴造论》',
+  '"巧于因借，精在体宜。"——《园冶·兴造论》',
+  '"夫借景，林园之最要者也。"——《园冶·借景》',
+  '"不佞少以绘名，性好搜奇，最喜关仝、荆浩笔意，每宗之。"——《园冶·自序》',
+  '"少有林下风趣，逃名丘壑中。久资林园，似与世故觉远。"——《园冶·自序》'
+],
+          image: 'url(imgs/计成.jpg) center/cover no-repeat'
+        }
+      };
+
+      const bookData = {
+        yingzao: {
+          title: '《营造法式》', author: '李诫', dynasty: '北宋',
+          intro: '《营造法式》是中国古代由官方颁布最早、体系最为完善的建筑营造专著，被誉为中国古代最杰出的建筑学经典著作。',
+          mainContent: '全书共34卷，分为总释总例、各作制度、功限、料例、图样五部分。前两卷为建筑术语总释及计算通则，第三至十五卷详述十三类工种的营造规范，其中以大木作制度为核心，首次提出"材分八等"的模数体系；后六卷收录图样，包含建筑构造详图与装饰纹样。',
+          detail: '全书共计357篇、3555条。各作制度涵盖壕寨、石作、大木作、小木作、雕作、旋作、锯作、竹作、瓦作、泥作、彩画作、砖作、窑作等十三类工种。其中大木作是全书精华，建立了以"材"为基本模数的标准化体系，使建筑构件的尺寸比例有据可依。功限部分规定了各工种的用工定额，料例部分详列用料标准，图样部分以图解方式呈现建筑构造与装饰做法。',
+          significance: '《营造法式》系统总结北宋以前建筑技术，反映宋代建筑模数化、标准化特征，标志着中国古代建筑发展到了较高阶段。该书将中和思想视为理论核心、将定分思想视为规制要求、将权变思想视为实践方法，建构起较为完备的建筑理论体系框架。梁思成将其与清《工程做法》并称为研究中国古建筑的两部"文法课本"。该书在金代等后世朝代亦有实际应用，对于研究中国传统建筑营造技艺、观念与诉求等多方面具有重要意义。',
+         image1: 'repeating-linear-gradient(45deg, #8b5a2b 0px, #8b5a2b 4px, #d4a373 4px, #d4a373 8px, #f5ede1 8px, #f5ede1 10px)',
+image2: 'repeating-linear-gradient(-45deg, #6b8c5c 0px, #6b8c5c 4px, #a8c5a0 4px, #a8c5a0 8px, #f5ede1 8px, #f5ede1 10px)'
+        },
+        lubanjing: {
+          title: '《鲁班经》', author: '午荣', dynasty: '明代',
+          intro: '《鲁班经》是中国仅存的一部民间木工的营造专著，是研究明代民间建筑及明式木器家具的重要参考。该书全称《新镌京版工师雕斫正式鲁班经匠家镜》，与《鲁班营造正式》为不同典籍。',
+          mainContent: '全书共三卷及附录。卷一为民间营造的施工步骤与建筑样式，卷二为木制建筑与家具的制作工艺，卷三为指示家宅风水的图画和口诀，附录则收录择日、择吉方法。书中系统记载春秋至宋元时期建筑营造法式与家具设计规范，涵盖正三架式、正五架式等框架结构及宫殿、祠堂等建筑形制，收录桌椅、箱柜等三十余种家具样式。',
+          detail: '全书集房屋营建、木工操作、家具制造、日用器物摆放之技术性知识和木匠施工的吉时凶日、风水咒符、阴阳五行等内容为一体，涵盖广博。主体内容包含建筑择吉法、水平尺法、构件规格及施工禁忌，涉及入山伐木择日、立柱上梁仪式等营造流程，详细阐释鲁班真尺的应用规则，另载风水歌诀、魇镇禳解符咒及古代建筑名词索引。书中还介绍行帮的规矩、制度以至仪式，建造房屋的工序和常用构架的形制等。',
+          significance: '作为中国唯一流传至今的民间木工营造专著，《鲁班经》系统整合了历代工匠的技艺经验与信仰仪式，为我们了解古代民间建筑技术、木作工艺和行业文化提供了珍贵的第一手资料，是研究明代民间建筑及明式家具不可或缺的文献。',
+      image1: 'repeating-linear-gradient(45deg, #d4a373 0px, #d4a373 4px, #8b5a2b 4px, #8b5a2b 8px, #f5ede1 8px, #f5ede1 10px)',
+image2: 'repeating-linear-gradient(-45deg, #b9936c 0px, #b9936c 4px, #7d6b5d 4px, #7d6b5d 8px, #f5ede1 8px, #f5ede1 10px)'
+        },
+        yuanye: {
+          title: '《园冶》', author: '计成', dynasty: '明代',
+          intro: '《园冶》是中国古代第一本园林艺术理论专著，也是世界造园学最早的著作之一。该书以"虽由人作，宛自天开"为核心理念，将中国文人的山水理想转化为可流传的文字典籍。',
+          mainContent: '全书共3卷，附图235幅，分为兴造论和园说两大部分。园说下分相地、立基、屋宇、装折、门窗、墙垣、铺地、掇山、选石、借景十篇。兴造论为全书之纲，阐述造园之意义，强调造园重在表现意境，以达到"虽由人作，宛自天开"的最高境界。',
+          detail: '相地篇论述园林选址，分山林地、城市地、村庄地、郊野地、傍宅地、江湖地六类；立基篇讲园林总体布局；屋宇篇述建筑类型与做法；装折篇讲室内装修；门窗篇论门窗式样；墙垣篇述围墙砌法；铺地篇讲地面铺装图案；掇山篇论假山堆叠之法；选石篇述各地石材特性；借景篇为全书精髓，提出"远借、邻借、仰借、俯借、应时而借"的借景理论。',
+         significance: '《园冶》是计成将园林创作实践总结提高到理论的专著，反映了中国古代造园的成就，总结了造园经验，为后世的园林建造提供了理论框架以及可供模仿的范本。该书以骈体文写成，在文学上也有较高成就。该书传入日本后曾名《夺天工》，堪称中国园林艺术理论的翘楚、世界建筑史学界的瑰宝。',
+         image1: 'repeating-linear-gradient(45deg, #6b8c5c 0px, #6b8c5c 4px, #a8c5a0 4px, #a8c5a0 8px, #f5ede1 8px, #f5ede1 10px)',
+image2: 'repeating-linear-gradient(-45deg, #ae5a41 0px, #ae5a41 4px, #d4a373 4px, #d4a373 8px, #f5ede1 8px, #f5ede1 10px)'
+        },
+        gongcheng: {
+          title: '《工程做法》', author: '清工部', dynasty: '清代',
+          intro: '《工程做法则例》是清代官方颁布的官式建筑通行的标准设计规范，与宋《营造法式》并称为两部"文法课本"。',
+          mainContent: '全书共74卷，内容分为各作制度和工料估算两大部分。前二十七卷为二十七种不同建筑物的结构做法，按构件之实在尺寸叙述，包括大殿、厅堂、箭楼、角楼、仓库、凉亭等多种建筑类型；卷二十八至卷四十为斗栱做法；卷四十一至四十七为门窗槅扇、石作、瓦作、土作等做法。其余部分为各作用的工料估算定额。',
+          detail: '该书的性质为官方制定的标准设计规范与工程管理法典，旨在统一营造标准、控制工料造价，被《清会典》著录，列入史部政书类。各作制度涵盖大木作、斗科（斗栱）、装修、石作、瓦作、土作、搭材作、油作、画作、裱作等十多个工种，对每种建筑类型从台基到屋顶的各部件尺寸、用料、做法都做了详细规定。',
+          significance: '作为继宋《营造法式》之后官方颁布的又一部系统全面的建筑工程专书，它记录了清代官式建筑的标准化体系，为研究清代建筑技术提供了最权威的文献依据。20世纪30年代，以梁思成、刘敦桢为代表的中国营造学社成员，运用近代建筑学方法对该书进行系统研究，并在此基础上完成了《清式营造则例》，为中国古代建筑研究奠定了坚实的基础。',
+        image1: 'repeating-linear-gradient(45deg, #ae5a41 0px, #ae5a41 4px, #8b5a2b 4px, #8b5a2b 8px, #f5ede1 8px, #f5ede1 10px)',
+image2: 'repeating-linear-gradient(-45deg, #7d6b5d 0px, #7d6b5d 4px, #b9936c 4px, #b9936c 8px, #f5ede1 8px, #f5ede1 10px)'
+        }
+      };
+
+      // ---------- 滚动浮现逻辑 ----------
+      function setupRevealAnimations() {
+    const revealElements = document.querySelectorAll('.reveal-item');
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          // ✅ 关键修改：元素浮现后立即取消观察，实现永久效果
+          observer.unobserve(entry.target);
+          
+          // 如果是图表容器，初始化或刷新图表
+          if (entry.target.id === 'sankeyWrapper' && !window.sankeyInitialized) {
+            initSankeyChart();
+            window.sankeyInitialized = true;
+          }
+          if (entry.target.id === 'aotutuWrapper' && !window.aotutuInitialized) {
+            initAotutuChart();
+            window.aotutuInitialized = true;
+          }
+          if (entry.target.id === 'duijiWrapper' && !window.duijiInitialized) {
+            initDuijiChart();
+            window.duijiInitialized = true;
+          }
+          if (entry.target.id === 'treemapWrapper' && !window.treemapInitialized) {
+            initTreemapChart();
+            window.treemapInitialized = true;
+          }
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -30px 0px'
+    });
+
+    revealElements.forEach(el => observer.observe(el));
+}
+
+      // 确保图表在容器可见时正确初始化
+        window.sankeyInitialized = false;
+      window.aotutuInitialized = false;
+      window.duijiInitialized = false;
+      window.treemapInitialized = false;
+
+      // ---------- 桑基图 ----------
+      function initSankeyChart() {
+        const sankeyDom = document.getElementById('sankeyChart');
+        if (!sankeyDom) return;
+        const sankeyChart = echarts.init(sankeyDom);
+        const nodes = [
+          { name: '鲁班', depth: 0, category: 0 },
+          { name: '蒯祥', depth: 0, category: 0 },
+          { name: '喻皓', depth: 0, category: 0 },
+          { name: '计成', depth: 0, category: 0 },
+          { name: '吴越·江南', depth: 1, category: 1 },
+          { name: '燕赵·华北', depth: 1, category: 1 },
+          { name: '巴蜀', depth: 1, category: 1 },
+          { name: '岭南', depth: 1, category: 1 },
+          { name: '厅堂', depth: 2, category: 2 },
+          { name: '水榭', depth: 2, category: 2 },
+          { name: '高层塔', depth: 2, category: 2 },
+          { name: '庑殿顶宫殿', depth: 2, category: 2 }
+        ];
+        const links = [
+          { source: '鲁班', target: '吴越·江南', value: 35 },
+          { source: '鲁班', target: '燕赵·华北', value: 30 },
+          { source: '鲁班', target: '巴蜀', value: 20 },
+          { source: '鲁班', target: '岭南', value: 15 },
+          { source: '蒯祥', target: '吴越·江南', value: 50 },
+          { source: '蒯祥', target: '燕赵·华北', value: 25 },
+          { source: '喻皓', target: '燕赵·华北', value: 45 },
+          { source: '喻皓', target: '吴越·江南', value: 20 },
+          { source: '计成', target: '吴越·江南', value: 55 },
+          { source: '计成', target: '岭南', value: 15 },
+          { source: '吴越·江南', target: '水榭', value: 45 },
+          { source: '吴越·江南', target: '厅堂', value: 25 },
+          { source: '燕赵·华北', target: '庑殿顶宫殿', value: 40 },
+          { source: '燕赵·华北', target: '高层塔', value: 30 },
+          { source: '巴蜀', target: '厅堂', value: 20 },
+          { source: '巴蜀', target: '高层塔', value: 15 },
+          { source: '岭南', target: '水榭', value: 20 },
+          { source: '岭南', target: '厅堂', value: 15 }
+        ];
+        const categoryColors = { 0: '#8b5a2b', 1: '#6b8c5c', 2: '#ae5a41' };
+        
+        const option = {
+          tooltip: { trigger: 'item', backgroundColor: '#fdf8f0', borderColor: '#c9ad7a', textStyle: { color: '#3e2e1c' } },
+          series: [{
+            type: 'sankey', layout: 'none', emphasis: { focus: 'adjacency' },
+            nodeAlign: 'left', layoutIterations: 0,
+            data: nodes.map(n => ({
+              name: n.name, depth: n.depth,
+              itemStyle: { color: categoryColors[n.category], borderColor: '#fffef7', borderWidth: 2 }
+            })),
+            links: links.map(l => ({ source: l.source, target: l.target, value: l.value })),
+            lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.45 },
+            label: { fontFamily: 'Noto Serif SC, "楷体", serif', fontSize: 12, fontWeight: 'bold', color: '#2e2416' },
+            nodeWidth: 22, nodeGap: 12,
+            levels: [
+              { depth: 0, itemStyle: { color: categoryColors[0] } },
+              { depth: 1, itemStyle: { color: categoryColors[1] } },
+              { depth: 2, itemStyle: { color: categoryColors[2] } }
+            ]
+          }]
+        };
+        
+        sankeyChart.setOption(option);
+        // ✅ 增强动画效果：容器可见后延迟重新设置option触发动画
+        setTimeout(() => {
+          sankeyChart.resize();
+          sankeyChart.setOption(option);
+        }, 200);
+        
+        window.addEventListener('resize', () => sankeyChart.resize());
+      }
+
+      // ---------- 凹凸图 ----------
+      function initAotutuChart() {
+        const aotuDom = document.getElementById('aotutuChart');
+        if (!aotuDom) return;
+        const aotuChart = echarts.init(aotuDom);
+        const masters = ['鲁班 (春秋·奠基)', '喻皓 (宋·木塔)', '蒯祥 (明·宫殿)', '计成 (明末·园林)'];
+        const dimensions = ['跨时代影响力', '技术创新突破', '传世著作厚度', '官方认可度'];
+        const rankingMap = new Map([
+          [masters[0], [1, 1, 3, 2]],
+          [masters[1], [3, 2, 2, 3]],
+          [masters[2], [2, 3, 4, 1]],
+          [masters[3], [4, 4, 1, 4]]
+        ]);
+        const palette = ['#8b5a2b', '#b9936c', '#ae5a41', '#6b8c5c'];
+        const series = [];
+        let idx = 0;
+        rankingMap.forEach((data, name) => {
+          series.push({
+            name: name, type: 'line', symbolSize: 18, symbol: 'circle', smooth: 0.2,
+            data: data,
+            animationDuration: 1200,
+            animationEasing: 'cubicInOut',
+            endLabel: { show: true, formatter: params => params.seriesName.split(' ')[0], distance: 16, fontSize: 12, fontWeight: 'bold', color: '#4e3b28' },
+            lineStyle: { width: 3, color: palette[idx], shadowBlur: 4 },
+            itemStyle: { color: palette[idx], borderColor: '#fffef9', borderWidth: 1.5 },
+            label: { show: true, position: 'inside', fontSize: 10, fontWeight: 'bold', color: '#fffef7', formatter: params => params.value }
+          });
+          idx++;
+        });
+        
+        const option = {
+          tooltip: { trigger: 'item', backgroundColor: '#fdf8f0', borderColor: '#c9ad7a', textStyle: { color: '#3e2e1c' } },
+          legend: { data: masters, orient: 'horizontal', left: 'center', top: 0, icon: 'roundRect', textStyle: { color: '#4e3b2a' } },
+          grid: { left: 40, right: 110, bottom: 35, top: 65 },
+          xAxis: { type: 'category', data: dimensions, axisLine: { lineStyle: { color: '#bfa980' } }, axisLabel: { fontSize: 13, color: '#4e3b28' } },
+          yAxis: { type: 'value', inverse: true, interval: 1, min: 1, max: 4, axisLabel: { formatter: '第{value}位' } },
+          series: series
+        };
+        
+        aotuChart.setOption(option);
+        // ✅ 增强动画效果：容器可见后延迟重新设置option触发动画
+        setTimeout(() => {
+          aotuChart.resize();
+          aotuChart.setOption(option);
+        }, 200);
+        
+        window.addEventListener('resize', () => aotuChart.resize());
+      }
+
+            // ---------- 典籍维度叠进图 (堆积面积图) ----------
+      function initDuijiChart() {
+        const duijiDom = document.getElementById('duijiChart');
+        if (!duijiDom) return;
+        const duijiChart = echarts.init(duijiDom);
+
+        const classics = [
+          "《营造法式》",
+          "《工程做法》",
+          "《园冶》",
+          "《鲁班经》"
+        ];
+
+        const dimensions = [
+          "图学制图规范",
+          "结构力学与构件",
+          "礼制与等级",
+          "文化与美学意境",
+          "民间营建风俗"
+        ];
+
+        const colorPalette = [
+          '#7d6b5d',
+          '#b9936c',
+          '#ae5a41',
+          '#6b8c5c',
+          '#d4a373'
+        ];
+
+        const dataMatrix = [
+          [22, 38, 32, 15, 10],
+          [42, 30, 20, 12, 8],
+          [10, 12, 8, 58, 18],
+          [14, 20, 10, 16, 55]
+        ];
+
+        function buildAreaSeries() {
+          const series = [];
+          for (let i = 0; i < dimensions.length; i++) {
+            series.push({
+              name: dimensions[i],
+              type: 'line',
+              stack: 'total',
+              areaStyle: {
+                opacity: 0.85,
+                color: colorPalette[i]
+              },
+              lineStyle: {
+                color: colorPalette[i],
+                width: 1.2
+              },
+              itemStyle: {
+                color: colorPalette[i]
+              },
+              emphasis: {
+                focus: 'series'
+              },
+              smooth: 0.3,
+              data: dataMatrix.map(book => book[i]),
+              label: {
+                show: i === dimensions.length - 1,
+                position: 'top',
+                color: '#4e3b28',
+                fontSize: 12,
+                fontWeight: 500,
+                formatter: function(params) {
+                  return params.value;
+                }
+              }
+            });
+          }
+          return series;
+        }
+
+        const option = {
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              type: 'cross',
+              label: {
+                backgroundColor: '#6a7985'
+              }
+            },
+            backgroundColor: '#fdf8f0',
+            borderColor: '#c9ad7a',
+            textStyle: {
+              color: '#3e2e1c',
+              fontSize: 13
+            },
+            formatter: function(params) {
+              let tooltipStr = `<strong>${params[0].axisValue}</strong><br/>`;
+              let total = 0;
+              for (let i = 0; i < params.length; i++) {
+                const item = params[i];
+                if (item.value > 0) {
+                  tooltipStr += `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${item.color};margin-right:6px;"></span>`;
+                  tooltipStr += `${item.seriesName} : ${item.value}<br/>`;
+                  total += item.value;
+                }
+              }
+              tooltipStr += `<span style="font-weight:bold;border-top:1px solid #dac29c;display:block;margin-top:4px;padding-top:4px;">📐 累积强度 : ${total}</span>`;
+              return tooltipStr;
+            }
+          },
+          legend: {
+            data: dimensions,
+            orient: 'horizontal',
+            left: 'center',
+            top: 5,
+            icon: 'roundRect',
+            itemWidth: 12,
+            itemHeight: 12,
+            textStyle: {
+              color: '#4e3b2a',
+              fontSize: 11,
+              fontFamily: 'Noto Serif SC, "楷体", serif'
+            },
+            backgroundColor: 'rgba(250, 245, 235, 0.7)',
+            borderRadius: 20,
+            padding: [5, 15]
+          },
+          grid: {
+            left: '8%',
+            right: '6%',
+            bottom: '8%',
+            top: '18%',
+            containLabel: true
+          },
+          xAxis: [
+            {
+              type: 'category',
+              boundaryGap: false,
+              data: classics,
+              axisLine: {
+                lineStyle: {
+                  color: '#bfa980',
+                  width: 1.2
+                }
+              },
+              axisLabel: {
+                fontSize: 14,
+                fontWeight: '500',
+                color: '#4e3b28',
+                fontFamily: 'Noto Serif SC, "楷体", serif',
+                margin: 12
+              }
+            }
+          ],
+          yAxis: [
+            {
+              type: 'value',
+              name: '维度累积数值',
+              nameTextStyle: {
+                color: '#7b6b55',
+                fontSize: 12,
+                fontFamily: 'Noto Serif SC, "楷体", serif'
+              },
+              axisLabel: {
+                fontSize: 11,
+                color: '#5f5340'
+              },
+              splitLine: {
+                show: true,
+                lineStyle: {
+                  color: '#e7dcc8',
+                  type: 'dashed'
+                }
+              },
+              max: 130,
+              interval: 20
+            }
+          ],
+          series: buildAreaSeries()
+        };
+
+               // ✅ 先清空再设置，确保滚动到此时动画重新播放
+        duijiChart.clear();
+        duijiChart.setOption({
+          ...option,
+          animationDuration: 2000,
+          animationDurationUpdate: 1000,
+          animationEasing: 'cubicInOut',
+          animationEasingUpdate: 'cubicInOut'
+        });
+
+        window.addEventListener('resize', () => duijiChart.resize());
+      }
+
+      // ---------- 典籍知识体系版图 (矩形树图) ----------
+      function initTreemapChart() {
+        const treemapDom = document.getElementById('treemapChart');
+        if (!treemapDom) return;
+        const treemapChart = echarts.init(treemapDom);
+
+        const treemapData = [
+          {
+            name: '《营造法式》',
+            value: 100,
+            itemStyle: {
+              color: '#8b5a2b'
+            },
+            children: [
+              {
+                name: '大木作制度',
+                value: 35,
+                children: [
+                  { name: '材份制', value: 12 },
+                  { name: '梁柱枋栱体系', value: 13 },
+                  { name: '举折之法', value: 10 }
+                ]
+              },
+              {
+                name: '壕寨与石作',
+                value: 15,
+                children: [
+                  { name: '筑基城壁', value: 6 },
+                  { name: '柱础勾栏', value: 5 },
+                  { name: '石作雕镌', value: 4 }
+                ]
+              },
+              {
+                name: '小木作制度',
+                value: 15,
+                children: [
+                  { name: '门窗', value: 6 },
+                  { name: '藻井', value: 4 },
+                  { name: '佛道帐', value: 5 }
+                ]
+              },
+              {
+                name: '彩画作与瓦作',
+                value: 15,
+                children: [
+                  { name: '五彩遍装', value: 5 },
+                  { name: '碾玉装', value: 5 },
+                  { name: '瓦型规制', value: 5 }
+                ]
+              },
+              {
+                name: '功限与料例',
+                value: 20,
+                children: [
+                  { name: '用工定额', value: 10 },
+                  { name: '材料核算', value: 10 }
+                ]
+              }
+            ]
+          },
+          {
+            name: '《鲁班经》',
+            value: 100,
+            itemStyle: {
+              color: '#d4a373'
+            },
+            children: [
+              {
+                name: '建筑形制与择吉',
+                value: 30,
+                children: [
+                  { name: '造屋吉凶', value: 10 },
+                  { name: '宅形禁忌', value: 10 },
+                  { name: '鲁班尺用法', value: 10 }
+                ]
+              },
+              {
+                name: '大木构架与装修',
+                value: 35,
+                children: [
+                  { name: '厅堂槅扇', value: 12 },
+                  { name: '五架梁', value: 11 },
+                  { name: '屏风天花', value: 12 }
+                ]
+              },
+              {
+                name: '家具器用',
+                value: 25,
+                children: [
+                  { name: '桌案', value: 9 },
+                  { name: '椅凳', value: 8 },
+                  { name: '箱柜', value: 8 }
+                ]
+              },
+              {
+                name: '生活杂项与厌胜',
+                value: 10,
+                children: [
+                  { name: '畜栏仓廪', value: 5 },
+                  { name: '禳解符咒', value: 5 }
+                ]
+              }
+            ]
+          },
+          {
+            name: '《园冶》',
+            value: 100,
+            itemStyle: {
+              color: '#6b8c5c'
+            },
+            children: [
+              {
+                name: '兴造论与园说',
+                value: 20,
+                children: [
+                  { name: '虽由人作', value: 10 },
+                  { name: '宛自天开', value: 10 }
+                ]
+              },
+              {
+                name: '相地与立基',
+                value: 20,
+                children: [
+                  { name: '山林地', value: 7 },
+                  { name: '江湖地', value: 7 },
+                  { name: '厅堂基', value: 6 }
+                ]
+              },
+              {
+                name: '屋宇与装折',
+                value: 20,
+                children: [
+                  { name: '门楼堂斋', value: 8 },
+                  { name: '槅扇', value: 6 },
+                  { name: '栏杆样式', value: 6 }
+                ]
+              },
+              {
+                name: '掇山与选石',
+                value: 30,
+                children: [
+                  { name: '园山厅山', value: 10 },
+                  { name: '峭壁山', value: 8 },
+                  { name: '太湖石品评', value: 12 }
+                ]
+              },
+              {
+                name: '借景与意境营造',
+                value: 10,
+                children: [
+                  { name: '远借', value: 4 },
+                  { name: '邻借', value: 3 },
+                  { name: '应时而借', value: 3 }
+                ]
+              }
+            ]
+          },
+          {
+            name: '《工程做法》',
+            value: 100,
+            itemStyle: {
+              color: '#ae5a41'
+            },
+            children: [
+              {
+                name: '大木做法',
+                value: 30,
+                children: [
+                  { name: '斗口制', value: 12 },
+                  { name: '二十七种大式', value: 10 },
+                  { name: '大木尺寸', value: 8 }
+                ]
+              },
+              {
+                name: '斗栱与翼角',
+                value: 20,
+                children: [
+                  { name: '斗科分件', value: 10 },
+                  { name: '庑殿出檐', value: 5 },
+                  { name: '歇山出檐', value: 5 }
+                ]
+              },
+              {
+                name: '石作瓦作土作',
+                value: 20,
+                children: [
+                  { name: '台基踏跺', value: 7 },
+                  { name: '琉璃瓦墙', value: 7 },
+                  { name: '夯土规矩', value: 6 }
+                ]
+              },
+              {
+                name: '彩画与裱糊',
+                value: 15,
+                children: [
+                  { name: '旋子彩画', value: 8 },
+                  { name: '和玺彩画', value: 7 }
+                ]
+              },
+              {
+                name: '工料核算',
+                value: 15,
+                children: [
+                  { name: '用工细算', value: 7 },
+                  { name: '用料银两', value: 8 }
+                ]
+              }
+            ]
+          }
+        ];
+
+        const option = {
+          tooltip: {
+            backgroundColor: '#fdf8f0',
+            borderColor: '#c9ad7a',
+            textStyle: {
+              color: '#3e2e1c',
+              fontSize: 13,
+              fontFamily: 'Noto Serif SC, "楷体", serif'
+            },
+            formatter: function(params) {
+              const path = params.treePathInfo || [];
+              let pathStr = path.map(p => p.name).join(' › ');
+              return `<strong>${pathStr}</strong><br/>篇幅占比：${params.value}%`;
+            }
+          },
+          series: [
+            {
+              type: 'treemap',
+              width: '100%',
+              height: '100%',
+              roam: false,
+              nodeClick: 'link',
+              breadcrumb: {
+                show: true,
+                height: 30,
+                bottom: 0,
+                itemStyle: {
+                  color: '#f5ede1',
+                  borderColor: '#c9ad7a',
+                  textStyle: {
+                    color: '#4e3b2a',
+                    fontFamily: 'Noto Serif SC, "楷体", serif'
+                  }
+                }
+              },
+              label: {
+                show: true,
+                formatter: function(params) {
+                  if (params.data.value > 12) {
+                    return params.name + '\n' + params.value + '%';
+                  }
+                  return params.name;
+                },
+                fontSize: 12,
+                fontWeight: 'bold',
+                color: '#2e2416',
+                fontFamily: 'Noto Serif SC, "楷体", serif',
+                position: 'insideTopLeft',
+                distance: 5
+              },
+              upperLabel: {
+                show: true,
+                height: 28,
+                fontSize: 14,
+                fontWeight: 'bold',
+                color: '#fffef7',
+                fontFamily: 'Noto Serif SC, "楷体", serif',
+                backgroundColor: 'rgba(0,0,0,0.25)'
+              },
+              itemStyle: {
+                borderColor: '#fffef7',
+                borderWidth: 2,
+                gapWidth: 2
+              },
+              emphasis: {
+                itemStyle: {
+                  shadowBlur: 15,
+                  shadowColor: 'rgba(0,0,0,0.3)',
+                  borderWidth: 1,
+                  borderColor: '#f5ede1'
+                }
+              },
+              levels: [
+                {
+                  colorMappingBy: 'index',
+                  itemStyle: {
+                    borderWidth: 3,
+                    borderColor: '#e4d5b6'
+                  },
+                  upperLabel: {
+                    show: true,
+                    height: 32,
+                    fontSize: 15
+                  }
+                },
+                {
+                  colorMappingBy: 'index',
+                  itemStyle: {
+                    borderWidth: 2,
+                    borderColor: '#faf3e6'
+                  },
+                  label: {
+                    fontSize: 13,
+                    fontWeight: 'bold'
+                  }
+                },
+                {
+                  colorSaturation: [0.3, 0.5],
+                  itemStyle: {
+                    borderWidth: 1,
+                    borderColor: '#fffef9',
+                    gapWidth: 1
+                  },
+                  label: {
+                    fontSize: 10
+                  }
+                }
+              ],
+              data: treemapData
+            }
+          ]
+        };
+
+               // ✅ 先清空再设置，确保滚动到此时动画重新播放
+        treemapChart.clear();
+        treemapChart.setOption({
+          ...option,
+          animationDuration: 1500,
+          animationDurationUpdate: 800,
+          animationEasing: 'cubicInOut'
+        });
+
+        window.addEventListener('resize', () => treemapChart.resize());
+      }
+
+      // 如果图表容器初始可见（无滚动），则立即初始化
+      function checkInitialVisibility() {
+        const sankeyWrapper = document.getElementById('sankeyWrapper');
+        const aotutuWrapper = document.getElementById('aotutuWrapper');
+        
+        if (sankeyWrapper) {
+          const rect = sankeyWrapper.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            sankeyWrapper.classList.add('revealed');
+            if (!window.sankeyInitialized) {
+              initSankeyChart();
+              window.sankeyInitialized = true;
+            }
+          }
+        }
+        
+                if (aotutuWrapper) {
+          const rect = aotutuWrapper.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            aotutuWrapper.classList.add('revealed');
+            if (!window.aotutuInitialized) {
+              initAotutuChart();
+              window.aotutuInitialized = true;
+            }
+          }
+        }
+        
+        const duijiWrapper = document.getElementById('duijiWrapper');
+        if (duijiWrapper) {
+          const rect = duijiWrapper.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            duijiWrapper.classList.add('revealed');
+            if (!window.duijiInitialized) {
+              initDuijiChart();
+              window.duijiInitialized = true;
+            }
+          }
+        }
+        
+        const treemapWrapper = document.getElementById('treemapWrapper');
+        if (treemapWrapper) {
+          const rect = treemapWrapper.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            treemapWrapper.classList.add('revealed');
+            if (!window.treemapInitialized) {
+              initTreemapChart();
+              window.treemapInitialized = true;
+            }
+          }
+        }
+      }
+
+      // ---------- 弹窗逻辑 ----------
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalImage = document.getElementById('modalImage');
+      const modalText = document.getElementById('modalText');
+      const modalClose = document.getElementById('modalClose');
+
+      function openModal(personKey) {
+        const data = personData[personKey];
+        if (!data) return;
+        modalImage.style.background = data.image;
+        modalImage.style.backgroundSize = 'cover';
+        modalImage.style.backgroundPosition = 'center';
+        let quotesHTML = data.quotes.map(q => `<div class="modal-quote">${q}</div>`).join('');
+        modalText.innerHTML = `
+          <div class="modal-name">${data.name}</div>
+          <div class="modal-title-tag">${data.title}</div>
+          <div class="modal-section"><h3>人物简介</h3><p>${data.intro}</p></div>
+          <div class="modal-section"><h3>生平事迹</h3><p>${data.life}</p></div>
+          <div class="modal-section"><h3>建筑思想</h3><p>${data.thought}</p></div>
+          <div class="modal-section"><h3>人物名言</h3>${quotesHTML}</div>
+        `;
+        modalOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modalOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      const bookModalOverlay = document.getElementById('bookModalOverlay');
+      const bookModalBody = document.getElementById('bookModalBody');
+      const bookModalClose = document.getElementById('bookModalClose');
+
+      function openBookModal(bookKey) {
+        const data = bookData[bookKey];
+        if (!data) return;
+        bookModalBody.innerHTML = `
+          <div class="book-header">
+            <div class="book-title-large">${data.title}</div>
+            <div class="book-meta">
+              <div class="book-meta-item"><strong>作者：</strong>${data.author}</div>
+              <div class="book-meta-item"><strong>年代：</strong>${data.dynasty}</div>
+            </div>
+          </div>
+          <div class="modal-section"><h3>引言介绍</h3><p>${data.intro}</p></div>
+         <div class="book-divider-image" style="background:${data.image1};"></div>
+          <div class="modal-section"><h3>主要内容</h3><p>${data.mainContent}</p></div>
+          <div class="modal-section"><h3>内容详解</h3><p>${data.detail}</p></div>
+          <div class="book-divider-image" style="background:${data.image2};"></div>
+          <div class="modal-section"><h3>主要意义与贡献</h3><p>${data.significance}</p></div>
+        `;
+        bookModalOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeBookModal() {
+        bookModalOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      // 事件绑定
+      document.querySelectorAll('.person-card').forEach(card => {
+        card.addEventListener('click', function() {
+          openModal(this.getAttribute('data-person'));
+        });
+      });
+
+      document.querySelectorAll('.book-card').forEach(card => {
+        card.addEventListener('click', function() {
+          openBookModal(this.getAttribute('data-book'));
+        });
+      });
+
+      modalClose.addEventListener('click', closeModal);
+      bookModalClose.addEventListener('click', closeBookModal);
+      modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) closeModal(); });
+      bookModalOverlay.addEventListener('click', function(e) { if (e.target === bookModalOverlay) closeBookModal(); });
+      
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          if (bookModalOverlay.classList.contains('active')) closeBookModal();
+          else if (modalOverlay.classList.contains('active')) closeModal();
+        }
+      });
+
+      document.querySelector('.scroll-hint').addEventListener('click', function() {
+        document.getElementById('content-section').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // 启动滚动动画观察器
+      setupRevealAnimations();
+      
+      // 初始检查（页面加载时可能部分元素已在视口内）
+      setTimeout(checkInitialVisibility, 200);
+      
+      // 窗口大小改变时重新检查图表
+      window.addEventListener('resize', () => {
+        if (window.sankeyInitialized) {
+          const sankeyDom = document.getElementById('sankeyChart');
+          if (sankeyDom) {
+            const instance = echarts.getInstanceByDom(sankeyDom);
+            if (instance) instance.resize();
+          }
+        }
+        if (window.aotutuInitialized) {
+          const aotuDom = document.getElementById('aotutuChart');
+          if (aotuDom) {
+            const instance = echarts.getInstanceByDom(aotuDom);
+            if (instance) instance.resize();
+          }
+        }
+        if (window.duijiInitialized) {
+          const duijiDom = document.getElementById('duijiChart');
+          if (duijiDom) {
+            const instance = echarts.getInstanceByDom(duijiDom);
+            if (instance) instance.resize();
+          }
+        }
+        if (window.treemapInitialized) {
+          const treemapDom = document.getElementById('treemapChart');
+          if (treemapDom) {
+            const instance = echarts.getInstanceByDom(treemapDom);
+            if (instance) instance.resize();
+          }
+        }
+      });
+
+    })();
+  </script>
+  <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+<script>
+  new CozeWebSDK.WebChatClient({
+    config: {
+      bot_id: '7630147707260305442',
+      islframe: false
+    },
+    componentProps: {
+      title: 'Coze',
+      layout: 'pc',              // 'pc' | 'mobile' | 'auto'，移动端模式更小
+      width: '360px',            // 自定义宽度
+      height: '500px',           // 自定义高度
+    },
+    auth: {
+      type: 'token',
+      token: 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX',
+      onRefreshToken: function () {
+        return 'pat_E35salBooy52FVy4wpgeiN4wAefLL0ZnOtL9PNyEE3GwngVy11OtB1Lf31O3XclX'
+      }
+    }
+  });
+</script>
+</body>
+</html>

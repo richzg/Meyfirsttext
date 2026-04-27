@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+    <title>民族 · 一宇千年 | 多元一体的家园记忆</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500;600;700;900&family=Inter:wght@300;400;500;600&family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f9f5ee;
+            --text: #2e241b;
+            --accent: #a77b50;
+            --accent-dark: #8b5e3c;
+            --accent-light: #c8a87c;
+            --card-bg: #faf6f0;
+            --border: #e2d2c0;
+            --gold: #c8a87c;
+            --dark: #1a1410;
+            --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+            --transition-fast: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+  background: #f9f5ee;
+  color: #2e241b;
+  font-family: 'Noto Serif SC', serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  /* 添加背景图片 */
+  background-image: url('img/bj3.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* 固定背景，滚动时不移动 */
+  background-repeat: no-repeat;
+}
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e8dfd3;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dark);
+        }
+
+        /* 阅读进度条 */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2.5px;
+            background: linear-gradient(90deg, #c8a87c, #d4a574, #e8cfa0, #d4a574);
+            z-index: 10001;
+            width: 0%;
+            transition: width 0.08s linear;
+            box-shadow: 0 0 16px rgba(200, 168, 124, 0.5);
+        }
+
+        /* 粒子背景 */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(200, 168, 124, 0.2);
+            animation: particleFloat linear infinite;
+            opacity: 0;
+        }
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            5% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-10vh) translateX(40px) scale(1.8);
+                opacity: 0;
+            }
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 16px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(249, 245, 238, 0.75);
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            z-index: 9999;
+            border-bottom: 1px solid rgba(167, 123, 80, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .navbar.scrolled {
+            padding: 10px 60px;
+            background: rgba(249, 245, 238, 0.92);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+        }
+        .logo {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 9px;
+            color: #533e28;
+            transition: all 0.3s;
+            cursor: pointer;
+            user-select: none;
+        }
+        .logo:hover {
+            color: var(--accent);
+        }
+        .logo span {
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            margin-left: 10px;
+            font-weight: 300;
+            color: #8b6f4c;
+            font-family: 'Cinzel', 'Inter', serif;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links a {
+            margin-left: 34px;
+            text-decoration: none;
+            color: #4f3a26;
+            font-weight: 400;
+            font-size: 1rem;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 6px;
+            transition: all 0.3s;
+            position: relative;
+            letter-spacing: 1px;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent);
+        }
+
+        /* 英雄区 */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1f1a14;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('img3/hero.png');
+            background-size: cover;
+            background-position: center 30%;
+            opacity: 0.45;
+            filter: brightness(0.7) sepia(0.3);
+            z-index: 1;
+            will-change: transform;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20, 15, 8, 0.4) 0%, rgba(20, 15, 8, 0.6) 100%);
+            z-index: 2;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: #f3ede5;
+            padding: 0 30px;
+            animation: heroFadeIn 1.4s ease-out;
+        }
+        @keyframes heroFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .hero h1 {
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: 16px;
+            text-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            margin-bottom: 6px;
+        }
+        .hero .subtitle {
+            font-size: 1.1rem;
+            letter-spacing: 8px;
+            margin: 16px 0 28px;
+            color: #ede3d3;
+            font-weight: 300;
+        }
+        .hero-quote {
+            font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+            border-top: 1px solid rgba(200, 170, 142, 0.5);
+            border-bottom: 1px solid rgba(200, 170, 142, 0.5);
+            padding: 28px 20px;
+            font-style: italic;
+            max-width: 820px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            color: #e5d6c6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            animation: bounce 2.2s infinite;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+        }
+        .scroll-hint:hover {
+            color: #fff;
+        }
+        .scroll-hint i {
+            font-size: 1.2rem;
+            margin-top: 4px;
+        }
+        @keyframes bounce {
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-14px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-7px);
+            }
+        }
+
+        /* 主容器 */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 80px 50px;
+        }
+
+        /* 开篇导语 */
+        .intro-section {
+            text-align: center;
+            margin-bottom: 90px;
+            animation: fadeInUp 1s ease-out both;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .intro-quote {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-style: italic;
+            color: #5c3e2e;
+            max-width: 750px;
+            margin: 0 auto 30px;
+            padding: 30px 20px;
+            border-top: 1px solid #d9c7b2;
+            border-bottom: 1px solid #d9c7b2;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+        .intro-text {
+            max-width: 750px;
+            margin: 0 auto;
+            color: #6b4e34;
+            font-size: 1.05rem;
+            line-height: 2;
+            text-align: justify;
+        }
+
+        /* 民居详情区块 */
+        .dwelling-section {
+            margin-bottom: 100px;
+            scroll-margin-top: 120px;
+        }
+        .dwelling-block {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            margin-bottom: 80px;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .dwelling-block.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .dwelling-block.reverse {
+            flex-direction: row-reverse;
+        }
+        .dwelling-text {
+            flex: 1;
+            min-width: 320px;
+        }
+        .dwelling-text .region-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            letter-spacing: 4px;
+            color: #8b6f4c;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            border: 1px solid #c8aa8e;
+            padding: 4px 14px;
+            font-weight: 400;
+        }
+        .dwelling-text h3 {
+            font-size: 2.3rem;
+            font-weight: 600;
+            color: #3a2c1c;
+            margin: 12px 0 6px;
+            letter-spacing: 2px;
+        }
+        .dwelling-text .ethnic-name {
+            font-size: 1rem;
+            color: var(--accent);
+            margin-bottom: 18px;
+            font-style: italic;
+        }
+        .dwelling-text p {
+            font-size: 1.08rem;
+            line-height: 2;
+            color: #4d3722;
+            text-align: justify;
+            margin-bottom: 12px;
+        }
+        .dwelling-text .highlight {
+            color: var(--accent-dark);
+            font-weight: 500;
+        }
+        .dwelling-img-wrapper {
+            flex: 1;
+            min-width: 320px;
+            position: relative;
+            cursor: pointer;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-smooth);
+            will-change: transform;
+        }
+        .dwelling-img-wrapper:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+        .dwelling-img {
+            width: 100%;
+            height: 400px;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dwelling-img-wrapper:hover .dwelling-img {
+            transform: scale(1.04);
+        }
+        .dwelling-img-wrapper .img-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.35s;
+            pointer-events: none;
+        }
+        .dwelling-img-wrapper:hover .img-overlay {
+            opacity: 1;
+        }
+        .img-overlay i {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        .img-caption {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #8b6f4c;
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+
+        /* 引用块 */
+        .quote-block {
+            text-align: center;
+            padding: 50px 20px;
+            font-size: 1.6rem;
+            font-style: italic;
+            color: #5c3e2e;
+            border-top: 1px solid #c8aa8e;
+            border-bottom: 1px solid #c8aa8e;
+            margin: 70px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .quote-block.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .quote-block .author {
+            font-size: 0.95rem;
+            font-style: normal;
+            color: #8b6f4c;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* 卡片网格 */
+        .section-title {
+            font-size: 2.6rem;
+            text-align: center;
+            margin-bottom: 16px;
+            letter-spacing: 8px;
+            color: #35291e;
+            font-weight: 500;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 2.5px;
+            background: var(--accent);
+            margin: 18px auto 40px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+        .info-card {
+            background: var(--card-bg);
+            padding: 30px 28px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            will-change: transform;
+        }
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .info-card:hover::before {
+            transform: scaleX(1);
+        }
+        .info-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.13);
+            border-color: var(--accent-light);
+        }
+        .info-card .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 14px;
+            display: block;
+            transition: transform 0.3s;
+        }
+        .info-card:hover .card-icon {
+            transform: scale(1.15);
+        }
+        .info-card h4 {
+            font-size: 1.4rem;
+            color: #3a2c1c;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .info-card p {
+            color: #6b4e34;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+        .info-card .card-link {
+            display: inline-block;
+            margin-top: 14px;
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .info-card:hover .card-link {
+            border-bottom-color: var(--accent);
+        }
+
+        /* 图片查看器 */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease-out;
+            cursor: zoom-out;
+        }
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 2px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lightbox.active img {
+            transform: scale(1);
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 28px;
+            right: 40px;
+            color: #fff;
+            font-size: 2.2rem;
+            cursor: pointer;
+            z-index: 100001;
+            transition: transform 0.3s;
+            opacity: 0.8;
+        }
+        .lightbox-close:hover {
+            transform: rotate(90deg);
+            opacity: 1;
+        }
+
+        /* 回到顶部 */
+        .back-to-top {
+            position: fixed;
+            bottom: 35px;
+            right: 35px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 25px rgba(167, 123, 80, 0.4);
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+        .back-to-top:hover {
+            background: var(--accent-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(167, 123, 80, 0.55);
+        }
+
+        /* 结尾升华 */
+        .closing-section {
+            text-align: center;
+            margin-top: 80px;
+            padding: 50px 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .closing-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .closing-section .closing-text {
+            font-size: 1.3rem;
+            line-height: 2.2;
+            color: #3a2c1c;
+            max-width: 750px;
+            margin: 0 auto;
+            font-style: italic;
+        }
+        .closing-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--accent);
+            margin: 30px auto;
+        }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .navbar {
+                padding: 12px 22px;
+            }
+            .navbar.scrolled {
+                padding: 8px 22px;
+            }
+            .nav-links a {
+                margin-left: 14px;
+                font-size: 0.85rem;
+            }
+            .logo {
+                font-size: 1.4rem;
+                letter-spacing: 5px;
+            }
+            .hero h1 {
+                letter-spacing: 8px;
+            }
+            .hero-quote {
+                font-size: 1.1rem;
+                padding: 18px 12px;
+            }
+            .dwelling-block,
+            .dwelling-block.reverse {
+                flex-direction: column;
+                gap: 25px;
+            }
+            .dwelling-img {
+                height: 270px;
+            }
+            .dwelling-text h3 {
+                font-size: 1.7rem;
+            }
+            .main-container {
+                padding: 40px 22px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 阅读进度条 -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- 粒子背景 -->
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar" id="navbar">
+        <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer;">宅以载道<span>GENIUS LOCI</span></div>
+</div>
+        
+        <div class="nav-links">
+            <a href="changjuan.html">长卷</a>
+            <a href="philosophy.html">哲学</a>
+            <a href="rites.html">礼制</a>
+            <a href="region.html">地域</a>
+            <a href="#ethnic-section" class="active">民族</a>
+        </div>
+    </nav>
+
+    <!-- 英雄区 -->
+    <section class="hero" id="hero">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>多元共筑</h1>
+            <div class="subtitle">ETHNIC DIVERSITY · 族群的诗篇</div>
+            <div class="hero-quote">"民居是立体的文化，承载中华哲学、礼制、<br>宗族、地域、民族的文化基因。"</div>
+        </div>
+        <div class="scroll-hint" onclick="document.getElementById('ethnic-section').scrollIntoView({behavior:'smooth'})">
+            <span>探索民族</span>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- 主内容区域 -->
+    <div class="main-container" id="ethnic-section">
+
+        <!-- 开篇导语 -->
+        <div class="intro-section">
+            <div class="intro-quote">
+                "广厦万千，卧眠不过七尺，<br>却装得下一个民族千年的记忆。"
+            </div>
+            <p class="intro-text">
+                中国56个民族在广袤土地上，以非凡的智慧创造出千姿百态的民居形态。从草原毡帐到海岛石屋，从密林干栏到雪域碉楼——每一座民居，都是该民族宇宙观、社会结构与生活方式的物质凝结，是刻在大地上的文化基因密码。
+            </p>
+        </div>
+
+       <!-- 1. 北方草原毡帐 -->
+<div class="dwelling-block" id="mongol-yurt">
+    <div class="dwelling-text">
+        <span class="region-tag">北方草原</span>
+        <h3>穹庐为室 · 蒙古包</h3>
+        <p class="ethnic-name">蒙古族 · 游牧智慧的极致表达</p>
+        <p>蒙古包以<span class="highlight">圆顶象征苍天，圆形平面代表大地</span>，木架撑起毡帷，可在一小时内完成拆卸或搭建，完美适应逐水草而居的游牧生活。内部<span class="highlight">火塘居于正中央</span>，既是煮食取暖之源，更是家族凝聚的神圣核心——火神崇拜使火塘周围形成了严格的座位次序：长辈坐北，男子居西，女子居东。穹顶的<span class="highlight">天窗（陶脑）</span>不仅用于采光排烟，更是人与天对话的精神通道。</p>
+    </div>
+    <div class="dwelling-img-wrapper" onclick="openLightbox('img3/蒙古包.jpg')">
+        <div class="dwelling-img" style="background-image: url('img3/蒙古包.jpg');" title="蒙古包外景 - 点击放大"></div>
+        <div class="img-overlay"><i class="fas fa-search-plus"></i></div>
+    </div>
+</div>
+
+        <!-- 2. 西南山地干栏 -->
+        <div class="dwelling-block reverse" id="dai-wooden">
+            <div class="dwelling-text">
+                <span class="region-tag">西南山地</span>
+                <h3>依山就势 · 干栏木楼</h3>
+                <p class="ethnic-name">傣族 · 侗族 · 苗族 · 与湿热共生的智慧</p>
+                <p>傣族竹楼与侗族木楼<span class="highlight">底层架空</span>，疏风防潮、避虫兽侵袭；陡峭的<span class="highlight">歇山屋顶</span>利于暴雨急速排泻。整座建筑以竹木绑扎或穿斗结构完成，<span class="highlight">不用一钉一铆</span>。火塘设于二层核心，围绕火塘展开炊饮、待客与家族叙事。苗族的<span class="highlight">吊脚楼</span>则半悬于陡坡之上，下层畜养、上层居人，以最小的人工干预巧妙借用山地地势，展现出与自然共生的谦逊姿态。</p>
+            </div>
+            <div class="dwelling-img-wrapper" onclick="openLightbox('img3/傣族.jpg')">  
+                  <div class="dwelling-img" style="background-image: url('img3/傣族.jpg');" title="傣族竹楼 - 点击放大"></div>
+                <div class="img-overlay"><i class="fas fa-search-plus"></i></div>
+            </div>
+        </div>
+
+        <!-- 3. 青藏高原碉房 -->
+        <div class="dwelling-block" id="tibetan-stone">
+            <div class="dwelling-text">
+                <span class="region-tag">青藏高原</span>
+                <h3>石筑堡垒 · 藏族碉楼</h3>
+                <p class="ethnic-name">藏族 · 高寒之地的坚固家园</p>
+                <p>于空气稀薄的高原，片石垒砌成<span class="highlight">厚墙小窗</span>的碉房，冬阻寒风、夏隔酷热，亦能在历史纷争中御敌自保。<span class="highlight">平屋顶</span>兼具晾晒青稞与日常劳作功能，是对稀缺平整地面的极致利用。白色石英石镶嵌于墙头门楣，源自古老的<span class="highlight">白石崇拜</span>，象征吉祥与神灵庇护。碉楼如沉默的卫士，矗立于雪山之下，守护着藏家千年烟火。</p>
+            </div>
+            <div class="dwelling-img-wrapper" onclick="openLightbox('img3/藏族.jpg')">
+                <div class="dwelling-img" style="background-image: url('img3/藏族.jpg');" title="藏族碉楼 - 点击放大"></div>
+                <div class="img-overlay"><i class="fas fa-search-plus"></i></div>
+            </div>
+        </div>
+
+        <!-- 4. 西北绿洲生土 -->
+        <div class="dwelling-block reverse" id="uyghur-aywang">
+            <div class="dwelling-text">
+                <span class="region-tag">西北绿洲</span>
+                <h3>土色人家 · 阿以旺</h3>
+                <p class="ethnic-name">维吾尔族 · 回族 · 干旱之地的润泽营造</p>
+                <p>维吾尔族<span class="highlight">阿以旺</span>以厚重生土墙蓄热隔热，<span class="highlight">内天井（阿以旺厅）</span>引入天光与微风，形成凉爽的微气候绿洲。室内<span class="highlight">土炕连通炉灶</span>，冬日温暖如春；炕围彩绘描绘花卉与几何纹样，寄托着对绿洲生活的热爱。回族<span class="highlight">高房子</span>同样以土坯砌筑，庭院经济与居住合一，在干涸的大地上营造出一方润泽的家园，彰显了生土建筑的生态智慧。</p>
+            </div>
+            <div class="dwelling-img-wrapper" onclick="openLightbox('img3/阿以旺.jpg')">
+                <div class="dwelling-img" style="background-image: url('img3/阿以旺.jpg');" title="阿以旺民居 - 点击放大"></div>
+                <div class="img-overlay"><i class="fas fa-search-plus"></i></div>
+            </div>
+        </div>
+
+        <!-- 5. 东北林海木屋 -->
+        <div class="dwelling-block" id="northeast-wooden">
+            <div class="dwelling-text">
+                <span class="region-tag">东北林海</span>
+                <h3>林海雪屋 · 木刻楞与矮炕</h3>
+                <p class="ethnic-name">朝鲜族 · 鄂伦春族 · 极寒之地的温暖哲学</p>
+                <p>东北<span class="highlight">木刻楞</span>以原木叠摞，缝隙填塞苔藓，抵御零下四十度的严寒；室内暖意融融，原木散发松香。朝鲜族<span class="highlight">矮屋满铺地炕</span>，以"满炕"格局让整个地面成为热源——席地而坐、卧眠起居皆与温热地面相伴，低矮的屋檐减少热量散失。无论是林海雪原中的木屋，还是白雪覆盖的矮房，都在极寒之地书写着<span class="highlight">温暖的生活哲学</span>。</p>
+            </div>
+            <div class="dwelling-img-wrapper" onclick="openLightbox('img3/朝鲜.jpg')">
+                <div class="dwelling-img" style="background-image: url('img3/朝鲜.jpg');" title="朝鲜族矮屋 - 点击放大"></div>
+                <div class="img-overlay"><i class="fas fa-search-plus"></i></div>
+            </div>
+        </div>
+
+        <!-- 6. 东南沿海土楼 -->
+        <div class="dwelling-block reverse" id="hakka-tulou">
+            <div class="dwelling-text">
+                <span class="region-tag">东南沿海</span>
+                <h3>聚族而居 · 客家土楼</h3>
+                <p class="ethnic-name">客家 · 宗族凝聚的圆形史诗</p>
+                <p>圆形或方形<span class="highlight">土楼</span>以夯土墙围合，集防御、居住、祭祀于一体。<span class="highlight">祖堂居于圆心</span>，家族各户均匀环绕，体现强烈的宗族凝聚力。厚达数米的土墙内设粮仓水井，可数月不出，是迁徙族群对安全与归属的极致回答。土楼不仅是建筑，更是<span class="highlight">天地人伦的圆形象征</span>——外圆内方，天覆地载，一族之人同在一檐之下，共享晨昏。</p>
+            </div>
+            <div class="dwelling-img-wrapper" onclick="openLightbox('img3/土楼.jpg')">
+                <div class="dwelling-img" style="background-image: url('img3/土楼.jpg');" title="客家土楼 - 点击放大"></div>
+                <div class="img-overlay"><i class="fas fa-search-plus"></i></div>
+            </div>
+        </div>
+
+        <!-- 费孝通名句 -->
+        <div class="quote-block" id="fei-quote">
+            "各美其美，美人之美，美美与共，天下大同。"
+            <div class="author">—— 费孝通</div>
+        </div>
+
+        <!-- 民族建筑基因卡片 -->
+        <h2 class="section-title">· 民族建筑基因 ·</h2>
+        <div class="card-grid" id="cardGrid">
+            <div class="info-card" data-dwelling="mongol-yurt">
+               
+                <h4>蒙古族毡包</h4>
+                <p>草原地带，木架覆毡，可拆卸搬迁，"穹庐为室兮毡为墙"。天窗陶脑连接天地，火塘凝聚家族。</p>
+                <span class="card-link">探索详情 <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="info-card" data-dwelling="dai-wooden">
+               
+                <h4>傣族竹楼</h4>
+                <p>西双版纳，干栏式架空，竹木绑扎无钉无铆，歇山屋顶利于排雨散热，火塘文化生生不息。</p>
+                <span class="card-link">探索详情 <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="info-card" data-dwelling="tibetan-stone">
+               
+                <h4>藏族碉楼</h4>
+                <p>青藏高原，片石垒砌，高耸如碉，厚墙小窗聚暖防敌。白石崇拜寄托吉祥与庇护。</p>
+                <span class="card-link">探索详情 <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="info-card" data-dwelling="uyghur-aywang">
+                
+                <h4>维吾尔族阿以旺</h4>
+                <p>新疆南疆，土坯砌筑内庭式布局，高侧窗采光通风。土炕彩绘描绘绿洲生活愿景。</p>
+                <span class="card-link">探索详情 <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="info-card" data-dwelling="northeast-wooden">
+               
+                <h4>木刻楞与矮炕</h4>
+                <p>东北林海，原木叠摞抗冻，朝鲜族满炕地暖。极寒之中书写温暖的生活哲学。</p>
+                <span class="card-link">探索详情 <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="info-card" data-dwelling="hakka-tulou">
+             
+                <h4>客家土楼</h4>
+                <p>闽粤山地，夯土围合聚族而居，祖堂居中宗族凝聚。外圆内方，天覆地载的圆形史诗。</p>
+                <span class="card-link">探索详情 <i class="fas fa-arrow-right"></i></span>
+            </div>
+        </div>
+
+        <!-- 结尾升华 -->
+        <div class="closing-section" id="closingSection">
+            <div class="closing-divider"></div>
+            <p class="closing-text">
+                "这些形态各异的民居，如同散落在大地上的民族基因密码，<br>
+                在雪山、草原、林海与绿洲之间静静矗立，<br>
+                共同构成了中华民族多元一体的生动画卷。"
+            </p>
+            <div class="closing-divider"></div>
+        </div>
+    </div>
+
+    <!-- 图片查看器 -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <img src="" alt="民居大图" id="lightboxImg">
+    </div>
+
+    <!-- 回到顶部 -->
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        (function() {
+            // --- 粒子背景 ---
+            const particlesContainer = document.getElementById('particlesContainer');
+            for (let i = 0; i < 35; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 6 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = Math.random() * 18 + 12 + 's';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particlesContainer.appendChild(particle);
+            }
+
+            // --- 阅读进度条 ---
+            const progressBar = document.getElementById('progressBar');
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                progressBar.style.width = Math.min(progress, 100) + '%';
+            });
+
+            // --- 导航栏滚动效果 ---
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            // --- 英雄区视差 ---
+            const heroBg = document.getElementById('heroBg');
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+                if (scrollY < window.innerHeight) {
+                    heroBg.style.transform = `translateY(${scrollY * 0.35}px)`;
+                }
+            });
+
+            // --- 滚动渐显动画 ---
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px 0px -60px 0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // 观察民居区块
+            document.querySelectorAll('.dwelling-block').forEach(block => {
+                observer.observe(block);
+            });
+            // 观察引用块
+            const quoteBlock = document.getElementById('fei-quote');
+            if (quoteBlock) observer.observe(quoteBlock);
+            // 观察结尾
+            const closingSection = document.getElementById('closingSection');
+            if (closingSection) observer.observe(closingSection);
+
+            // --- 图片查看器 ---
+            function openLightbox(imgSrc) {
+                const lightbox = document.getElementById('lightbox');
+                const lightboxImg = document.getElementById('lightboxImg');
+                lightboxImg.src = imgSrc;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            window.openLightbox = openLightbox;
+            window.closeLightbox = closeLightbox;
+
+            // ESC关闭
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLightbox();
+            });
+
+            // --- 卡片点击跳转到对应民居 ---
+            document.querySelectorAll('.info-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const targetId = card.getAttribute('data-dwelling');
+                    if (targetId) {
+                        const target = document.getElementById(targetId);
+                        if (target) {
+                            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            // 高亮闪烁效果
+                            target.style.transition = 'box-shadow 0.3s';
+                            target.style.boxShadow = '0 0 0 4px rgba(167, 123, 80, 0.4)';
+                            setTimeout(() => {
+                                target.style.boxShadow = '';
+                            }, 1500);
+                        }
+                    }
+                });
+            });
+
+            // --- 3D悬停效果 (卡片随鼠标倾斜) ---
+            document.querySelectorAll('.info-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -8;
+                    const rotateY = ((x - centerX) / centerX) * 8;
+                    card.style.transform =
+                        `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+                });
+            });
+
+            // --- 回到顶部按钮 ---
+            const backToTop = document.getElementById('backToTop');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 600) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            });
+
+            // --- 导航平滑滚动(非其他页面链接) ---
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href && href.includes('.html')) {
+                        window.location.href = href;
+                        return;
+                    }
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        if (target) {
+                            target.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+
+            // --- 初始化：如果URL带有hash则滚动 ---
+            if (window.location.hash === '#ethnic-section') {
+                setTimeout(() => {
+                    const el = document.getElementById('ethnic-section');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 200);
+            }
+
+            console.log('🏠 民族篇 · 多元一体的家园记忆 — 已就绪');
+            console.log('  交互效果：视差滚动 | 渐显动画 | 图片查看器 | 3D悬停 | 进度条 | 粒子背景');
+        })();
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>徽派建筑 · 悬停鉴古 | 马头墙防火验证</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #3e3c34;
+            font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 24px;
+            gap: 40px;
+        }
+
+        /* ========== 第一部分：徽派建筑热区卡片 ========== */
+        .card {
+            max-width: 1200px;
+            width: 100%;
+            background: #fbf7e8;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
+            padding: 28px 28px 36px;
+            transition: all 0.2s;
+            border: 1px solid #dacbb8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card h1 {
+            font-weight: 500;
+            font-size: 2.2rem;
+            letter-spacing: 6px;
+            color: #4e3e2e;
+            text-align: center;
+            margin-bottom: 8px;
+            margin-top: 0;
+            text-shadow: 2px 2px 0 rgba(220, 200, 170, 0.3);
+        }
+
+        .card .subtitle {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #6b5a48;
+            font-style: italic;
+            border-bottom: 1px dashed #b9a68c;
+            padding-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(180, 150, 120, 0.3), 0 12px 24px -8px rgba(0,0,0,0.3);
+            background: #2e2a24;
+            line-height: 0;
+        }
+
+        .arch-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 18px;
+            transition: filter 0.2s ease;
+            pointer-events: none;
+        }
+
+        .hotspot-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .hotspot {
+            position: absolute;
+            cursor: help;
+            pointer-events: auto;
+            border-radius: 8px;
+            transition: background 0.2s, box-shadow 0.2s, border 0.1s;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .hotspot:hover {
+            background: rgba(230, 200, 120, 0.18);
+            border: 1.5px solid #e5b83c;
+            box-shadow: 0 0 0 3px rgba(230, 180, 30, 0.3), inset 0 0 0 2px rgba(255, 245, 200, 0.5);
+            backdrop-filter: blur(0.5px);
+        }
+
+        .info-panel-slide {
+            position: absolute;
+            top: 0;
+            right: -380px;
+            width: 360px;
+            max-width: 85%;
+            height: 100%;
+            background: rgba(243, 237, 225, 0.95);
+            backdrop-filter: blur(8px);
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+            border-left: 6px solid #b78c5a;
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 20;
+            border-radius: 24px 0 0 24px;
+            color: #2c241a;
+            pointer-events: none;
+            overflow-y: auto;
+        }
+
+        .info-panel-slide.active {
+            right: 0;
+        }
+
+        .panel-inner {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.3s ease 0.15s, transform 0.35s ease 0.1s;
+        }
+
+        .info-panel-slide.active .panel-inner {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .info-title {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed #b9a68c;
+            padding-bottom: 12px;
+        }
+
+        .info-name {
+            font-size: 1.9rem;
+            font-weight: 600;
+            color: #5b3f28;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        .info-tag {
+            background: #dcc9b2;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #2e241b;
+            font-weight: 400;
+        }
+
+        .info-desc {
+            font-size: 1.15rem;
+            line-height: 1.65;
+            color: #3f3224;
+            margin: 0 0 20px 0;
+        }
+
+        .click-hint {
+            margin-top: auto;
+            font-size: 0.9rem;
+            color: #7f6e5a;
+            background: #e7dccc;
+            padding: 10px 16px;
+            border-radius: 40px;
+            text-align: center;
+            font-style: italic;
+            border: 1px solid #cfbba5;
+        }
+
+        .hint-note {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 18px;
+            font-size: 0.9rem;
+            color: #7f6e5a;
+        }
+
+        .hint-note i {
+            font-style: normal;
+            background: #e7dccc;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(20, 18, 15, 0.9);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+       .lightbox-content {
+    max-width: 900px;
+    width: 100%;
+    max-height: 85vh;           /* 限制弹窗最大高度 */
+    overflow-y: auto;            /* 👈 添加这行，让弹窗内容可滚动 */
+    background: #f3ede1;
+    border-radius: 48px 16px 48px 16px;
+    padding: 24px 24px 32px;
+    box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+    position: relative;
+    border-left: 10px solid #b78c5a;
+    display: flex;
+    flex-direction: column;
+}
+
+        .lightbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 0 8px;
+        }
+
+        .lightbox-title {
+            font-size: 1.8rem;
+            color: #4e3e2e;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #5b3f28;
+            line-height: 1;
+            padding: 0 10px;
+            transition: transform 0.2s;
+        }
+        .close-btn:hover { transform: scale(1.15); color: #a0522d; }
+
+        .carousel-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide {
+            display: flex;
+            overflow: hidden;
+            border-radius: 24px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+            background: #e2d6c4;
+        }
+
+        .carousel-images {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .carousel-images img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            flex-shrink: 0;
+            border-radius: 20px;
+            background: #5e5343;
+        }
+
+        .carousel-btn {
+            background: rgba(220, 200, 170, 0.8);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #3e2e1f;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.15s;
+            margin: 0 8px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #b78c5a;
+        }
+        .carousel-btn:hover {
+            background: #e5d5bd;
+            transform: scale(1.03);
+        }
+        .carousel-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #bcae9a;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .dot {
+            width: 12px; height: 12px;
+            background: #bba88c;
+            border-radius: 20px;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dot.active {
+            background: #7b5d3e;
+            width: 28px;
+        }
+
+        /* ========== 第二部分：马头墙防火验证 ========== */
+        .simulation-section {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .hui-style {
+            width: 100%;
+            background: #f5ede1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 24px 22px 28px;
+            border: 1px solid #ddd0bd;
+        }
+
+        .hui-style h3 {
+            margin: 0 0 16px 0;
+            font-weight: 450;
+            font-size: 1.5rem;
+            color: #3a2c1e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #d4c4ae;
+            padding-bottom: 12px;
+        }
+
+        .simulation-container {
+            background: #f0e7da;
+            padding: 18px 16px;
+            border-radius: 12px;
+            border: 1px solid #d4c4ae;
+        }
+
+        .simulation-container canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #c4b4a0;
+            cursor: pointer;
+        }
+
+        .control-panel {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 20px 0 8px;
+            flex-wrap: wrap;
+        }
+
+        .control-panel button {
+            background: #f7f3ec;
+            border: 1px solid #b8a890;
+            color: #3a2c1e;
+            font-size: 0.95rem;
+            font-weight: 450;
+            padding: 8px 22px;
+            min-width: 170px;
+            border-radius: 6px;
+            box-shadow: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+
+        .control-panel button:hover {
+            background: #ffffff;
+            border-color: #8a7a64;
+        }
+
+        .control-panel button:active {
+            background: #e8e0d4;
+        }
+
+        .legend-note {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #5a4a38;
+            font-weight: 400;
+            padding: 8px 12px 0;
+            font-size: 0.85rem;
+        }
+
+        .fire-badge {
+            display: inline-block;
+            background: #d4e0d0;
+            padding: 4px 14px;
+            border-radius: 4px;
+            color: #3a2c1e;
+            border: 1px solid #9ab890;
+            font-weight: 400;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+            .info-panel-slide { width: 300px; right: -320px; }
+            .info-name { font-size: 1.5rem; }
+        }
+            /* ========== 左侧竖排派系导航栏 ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 110px;
+      height: 100vh;
+      background: rgba(249, 245, 238, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      border-right: 2px solid #a77b50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #c9b896;
+      width: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      transition: all 0.3s ease;
+      width: 100%;
+      padding: 8px 0;
+    }
+
+    .home-link {
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      gap: 2px;
+    }
+
+    .home-link i {
+      font-size: 0.9rem;
+      color: #a77b50;
+    }
+
+    .home-link:hover {
+      color: #8b5a2b;
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      padding: 10px 0;
+    }
+
+    .brand-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #533e28;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    .brand-sub {
+      font-size: 0.55rem;
+      letter-spacing: 2px;
+      color: #8b6f4c;
+      font-weight: 300;
+      margin-top: 4px;
+      writing-mode: vertical-rl;
+    }
+
+    .brand-link:hover {
+      background: rgba(167, 123, 80, 0.1);
+    }
+
+    .brand-link:hover .brand-text {
+      color: #8b5a2b;
+    }
+
+    .nav-divider {
+      width: 60%;
+      height: 1px;
+      background: #c9b896;
+      margin: 4px 0;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #5a4028;
+      padding: 12px 8px;
+      border-radius: 0px;
+      transition: all 0.3s ease;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      width: 100%;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .nav-item:hover {
+      background: rgba(167, 123, 80, 0.1);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+    }
+
+    .nav-item.active {
+      background: rgba(167, 123, 80, 0.15);
+      border-left: 3px solid #a77b50;
+      color: #3e2a1a;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+    }
+
+    /* body 左侧留出导航栏空间 */
+    body {
+      padding-left: 130px !important;
+      padding-top: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 80px;
+        padding: 15px 0;
+      }
+      
+      .brand-text {
+        font-size: 1rem;
+        letter-spacing: 2px;
+      }
+      
+      .nav-item {
+        padding: 10px 4px;
+        font-size: 0.6rem;
+      }
+      
+      .nav-icon {
+        font-size: 1rem;
+      }
+      
+      .nav-name {
+        font-size: 0.65rem;
+      }
+      
+      body {
+        padding-left: 90px !important;
+      }
+    }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+    <!-- 左侧：返回首页 + 派系解构 -->
+    <div class="nav-left">
+      <div style="display:flex; align-items:center; gap:14px;">
+    <a href="index.html" style="text-decoration:none; color:#8b6f4c; font-size:0.75rem; letter-spacing:3px; font-weight:300; display:flex; align-items:center; gap:5px; transition:color 0.3s;" onmouseenter="this.style.color='#a77b50'" onmouseleave="this.style.color='#8b6f4c'">
+        <i class="fas fa-home" style="font-size:0.7rem;"></i> 首页
+    </a>
+      <a href="architecture-schools.html" class="nav-link brand-link">
+        <span class="brand-text">派系解构</span>
+        <span class="brand-sub">GENIUS LOCI</span>
+      </a>
+    </div>
+
+    <!-- 右侧：六大派系导航 -->
+    <div class="nav-right">
+      <a href="hui.html" class="nav-item active">
+        <span class="nav-name">徽派</span>
+      </a>
+      <a href="jin.html" class="nav-item">
+        <span class="nav-name">京派</span>
+      </a>
+      <a href="jing.html" class="nav-item">
+        <span class="nav-name">晋派</span>
+      </a>
+      <a href="chuan.html" class="nav-item">
+        <span class="nav-name">川派</span>
+      </a>
+      <a href="su.html" class="nav-item">
+        <span class="nav-name">苏派</span>
+      </a>
+      <a href="min.html" class="nav-item">
+        <span class="nav-name">闽派</span>
+      </a>
+    </div>
+  </nav>
+    <!-- ==================== 第一部分：徽派建筑热区卡片 ==================== -->
+    <div class="card">
+        <h1>· 徽 韵 ·</h1>
+        <div class="subtitle">马头翘角 · 雕梁画窗</div>
+
+        <div class="image-wrapper" id="imageWrapper">
+            <img class="arch-image" src="imgs/徽派.png" alt="徽派建筑 · 马头墙斗拱花窗大门" id="mainImage">
+
+            <div class="hotspot-layer">
+                <div class="hotspot" id="hotspot-matou" 
+                     data-name="马头墙" 
+                     data-desc="徽派标志性防火墙，阶梯状翘角，高出屋面，防火且寓意马到成功。马头墙是中国江南传统民居建筑中屋面以中间横向正脊为界分前后两面坡，左右两面山墙或与屋面平齐，或高出屋面，使用马头墙时，两侧山墙高出屋面，并循屋顶坡度跌落呈水平阶梯形，而不像一般所见的山墙，上面是等腰三角形，下面是长方形。是赣派建筑、徽派建筑的重要特色。 
+江南传统民居建筑高大封闭的墙体，因为马头墙设计而显得错落有致，那静止、呆板的墙体，因为有了马头墙，从而显出一种动态的美感。而从高处往上看，聚族而居的村落中，高低起伏的马头墙，给人视觉产生一种“万马奔腾”动感，也隐喻着整个宗族生气勃勃，兴旺发达。
+"
+                     data-gallery='["img4/matou1.jpg","img4/matou2.jpg","img4/matou3.jpg"]'
+                     style="top: 8%; left: 3%; width: 94%; height: 24%; border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </div>
+                <div class="hotspot" id="hotspot-dougong"
+                     data-name="斗拱 · 门檐"
+                     data-desc="门檐下精巧的木结构，层叠出挑，承托屋檐。雕刻有祥云、花卉，展现徽州木雕技艺，兼具力学与美学。在徽派建筑中，斗拱不仅承载着传递荷载、增加屋檐宽度、延长滴水距离等力学功能，还以其优美的立体造型和丰富的装饰元素，增添了建筑的艺术美感。斗拱的表面常常雕刻着精美的图案和纹饰，如神兽、花卉、云纹等，这些装饰元素不仅展示了古代工匠的精湛技艺和审美追求，还体现了徽州人对美好生活的向往和追"
+                     data-gallery='["img4/dougong1.jpg","img4/dougong2.jpg","img4/dougong3.jpg"]'
+                     style="top: 30%; left: 36%; width: 25%; height: 15%;">
+                </div>
+                <div class="hotspot" id="hotspot-door"
+                     data-name="大门 · 宅邸主入口"
+                     data-desc="对开实木门，饰有辅首门环。门扇厚重，漆色沉稳。门当户对，彰显徽商内敛气度。"
+                     data-gallery='["img4/door1.jpg","img4/door2.jpg","img4/door3.jpg"]'
+                     style="top: 50%; left: 41.5%; width: 13%; height: 30%;">
+                </div>
+                <div class="hotspot" id="hotspot-window-left"
+                     data-name="花窗 · 左"
+                     data-desc="几何纹样镂空木窗，常见冰裂纹、回纹或万字纹。既通风透光，又借景成画，为徽派立面点睛之笔。徽州花窗漏窗，又称花窗、花墙洞、花墙头、漏花窗等，是指徽州古建筑墙体上镶嵌的，以徽州石雕、木雕、砖雕、瓦砌或琉璃等制作的，用以装饰墙面和点缀园林景观的镂空花窗。 徽州漏窗艺术，是博大精深的徽州文化宝库中一朵绚丽的奇葩，被誉作“凝固的诗”“园林的眼睛”“徽州古建筑的诗与远方”。 著名建筑师贝聿铭曾说：“在西方，窗就是窗，放阳光与清风进入室内。 但对中国人来说，窗只是画框，花园永远在窗外面。"
+                     data-gallery='["img4/window_left1.jpg","img4/window_left2.jpg","img4/window_common.jpg"]'
+                     style="top: 50%; left: 15%; width: 14%; height: 28%;">
+                </div>
+                <div class="hotspot" id="hotspot-window-right"
+                     data-name="花窗 · 右"
+                     data-desc="与左侧对称的镂空花窗，雕饰精美。光线透过窗棂洒落，形成流动光影，雅致含蓄。"
+                     data-gallery='["img4/window_right1.jpg","img4/window_right2.jpg","img4/window_common.jpg"]'
+                     style="top: 50%; left: 68%; width: 14%; height: 28%;">
+                </div>
+            </div>
+
+            <div class="info-panel-slide" id="slidePanel">
+                <div class="panel-inner">
+                    <div class="info-title">
+                        <span class="info-name" id="displayName">徽派建筑</span>
+                        <span class="info-tag" id="displayTag">悬停探微</span>
+                    </div>
+                    <div class="info-desc" id="displayDesc">
+                        将鼠标移至图中马头墙、斗拱、大门或花窗之上，信息将从右侧滑出。
+                    </div>
+                    <div class="click-hint">
+                    
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint-note">
+            <i>悬停浏览</i>
+        </div>
+    </div>
+
+    <!-- 轮播弹窗 -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <div class="lightbox-content">
+            <div class="lightbox-header">
+                <span class="lightbox-title" id="modalTitle">马头墙 · 图集</span>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="carousel-container">
+                <button class="carousel-btn" id="prevBtn" aria-label="上一张">←</button>
+                <div class="carousel-slide">
+                    <div class="carousel-images" id="carouselImages"></div>
+                </div>
+                <button class="carousel-btn" id="nextBtn" aria-label="下一张">→</button>
+            </div>
+            <div class="carousel-dots" id="carouselDots"></div>
+            <div style="text-align: right; margin-top: 16px; color: #6b5a48; font-size: 0.9rem; padding-right: 8px;">
+                <span id="currentIndexSpan">1</span> / <span id="totalCountSpan">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 第二部分：马头墙防火验证 ==================== -->
+    <div class="simulation-section">
+        <div class="hui-style">
+            <h3>🔥 马头墙 · 封火墙防火验证</h3>
+            <div class="simulation-container">
+                <canvas id="firewall-canvas" width="660" height="320"></canvas>
+                
+                <div class="control-panel">
+                    <button id="with-wall">有封火墙 · 阻断87%</button>
+                    <button id="without-wall">无封火墙 · 速度2.3x</button>
+                </div>
+                
+                <div class="legend-note">
+                    <span>🔥 火源 · 左侧起火</span>
+                    <span>🧱 马头墙 (高于屋面)</span>
+                    <span class="fire-badge" id="status-indicator">有墙 · 阻断生效</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ========== 第一部分：热区交互逻辑 ==========
+            const slidePanel = document.getElementById('slidePanel');
+            const displayName = document.getElementById('displayName');
+            const displayTag = document.getElementById('displayTag');
+            const displayDesc = document.getElementById('displayDesc');
+            const hotspots = document.querySelectorAll('.card .hotspot');
+            const wrapper = document.getElementById('imageWrapper');
+
+            const defaultTitle = '徽派建筑 · 营造';
+            const defaultTag = '悬停探微';
+            const defaultDesc = '将鼠标移至图中马头墙、斗拱、大门或花窗之上，信息从右侧滑出。点击热区可查看图集。';
+
+            function showPanelForHotspot(hotspot) {
+                const name = hotspot.dataset.name;
+                const desc = hotspot.dataset.desc;
+                if (!name || !desc) return;
+
+                let displayTitle = name;
+                let tagText = '';
+                if (name.includes('左') || name.includes('右')) {
+                    displayTitle = '花窗 · 镂雕';
+                    tagText = '左右对称 · 几何纹样';
+                } else {
+                    if (name.includes('马头墙')) tagText = '防火墙 · 阶梯翘角';
+                    else if (name.includes('斗拱')) tagText = '门檐木构 · 雕刻';
+                    else if (name.includes('大门')) tagText = '宅门 · 对开户';
+                    else tagText = '徽派细节';
+                }
+                displayName.textContent = displayTitle;
+                displayTag.textContent = tagText;
+                displayDesc.textContent = desc;
+                slidePanel.classList.add('active');
+            }
+
+            function resetPanelToDefault() {
+                displayName.textContent = defaultTitle;
+                displayTag.textContent = defaultTag;
+                displayDesc.textContent = defaultDesc;
+                slidePanel.classList.remove('active');
+            }
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('mouseenter', (e) => showPanelForHotspot(e.currentTarget));
+                hotspot.addEventListener('mouseleave', resetPanelToDefault);
+            });
+
+            wrapper.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('hotspot')) resetPanelToDefault();
+            });
+            wrapper.addEventListener('mouseleave', resetPanelToDefault);
+
+            hotspots.forEach(h => {
+                h.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showPanelForHotspot(h);
+                });
+            });
+
+            // 轮播弹窗
+            const modal = document.getElementById('lightboxModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const carouselImagesDiv = document.getElementById('carouselImages');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('carouselDots');
+            const currentIdxSpan = document.getElementById('currentIndexSpan');
+            const totalSpan = document.getElementById('totalCountSpan');
+            const closeBtn = document.getElementById('closeModalBtn');
+
+            let currentImages = [];
+            let currentIndex = 0;
+
+            function renderCarousel(images, name) {
+                currentImages = images;
+                currentIndex = 0;
+
+                let titleShow = name;
+                if (name.includes('左')||name.includes('右')) titleShow = '花窗 · 图集';
+                else if (name.includes('马头墙')) titleShow = '马头墙 · 阶檐';
+                else if (name.includes('斗拱')) titleShow = '斗拱 · 木作';
+                else if (name.includes('大门')) titleShow = '大门 · 宅门';
+                modalTitle.textContent = titleShow + ' 鉴赏';
+
+                carouselImagesDiv.innerHTML = '';
+                images.forEach((src, idx) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = `${name} 图片 ${idx+1}`;
+                    img.style.width = '100%';
+                    img.onerror = function() {
+                        this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' viewBox=\'0 0 600 400\'%3E%3Crect width=\'600\' height=\'400\' fill=\'%23aa9f8e\'/%3E%3Ctext x=\'30\' y=\'200\' font-family=\'serif\' font-size=\'24\' fill=\'%23332\'%3E图片待添加%3C/text%3E%3C/svg%3E';
+                        this.style.background = '#b7a892';
+                    };
+                    carouselImagesDiv.appendChild(img);
+                });
+
+                totalSpan.textContent = images.length;
+                updateCarouselPosition();
+                renderDots();
+                modal.style.display = 'flex';
+            }
+
+            function updateCarouselPosition() {
+                if (!carouselImagesDiv.firstChild) return;
+                const offset = -currentIndex * 100;
+                carouselImagesDiv.style.transform = `translateX(${offset}%)`;
+                carouselImagesDiv.querySelectorAll('img').forEach(img => img.style.width = '100%');
+                currentIdxSpan.textContent = currentIndex + 1;
+                updateDots();
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === currentImages.length - 1;
+            }
+
+            function renderDots() {
+                dotsContainer.innerHTML = '';
+                currentImages.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.classList.add('dot');
+                    if (idx === currentIndex) dot.classList.add('active');
+                    dot.addEventListener('click', () => {
+                        currentIndex = idx;
+                        updateCarouselPosition();
+                    });
+                    dotsContainer.appendChild(dot);
+                });
+            }
+
+            function updateDots() {
+                const dots = dotsContainer.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentIndex);
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                if (modal.style.display === 'flex') updateCarouselPosition();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) { currentIndex--; updateCarouselPosition(); }
+            });
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < currentImages.length - 1) { currentIndex++; updateCarouselPosition(); }
+            });
+
+            function closeModal() { modal.style.display = 'none'; }
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const galleryAttr = hotspot.dataset.gallery;
+                    let images = [];
+                    if (galleryAttr) {
+                        try { images = JSON.parse(galleryAttr); } catch { images = ['img/fallback1.jpg','img/fallback2.jpg']; }
+                    } else {
+                        images = ['img/default1.jpg','img/default2.jpg'];
+                    }
+                    if (!images.length) images = ['img/placeholder.jpg'];
+                    renderCarousel(images, hotspot.dataset.name || '徽派细节');
+                });
+            });
+
+            const mainImg = document.getElementById('mainImage');
+            mainImg.addEventListener('error', function() {
+                this.style.backgroundColor = '#4a4238';
+                const notice = document.createElement('div');
+                notice.style.position = 'absolute'; notice.style.bottom = '10px'; notice.style.left = '10px';
+                notice.style.background = '#2e2a24cc'; notice.style.color = '#eee5d8';
+                notice.style.padding = '4px 12px'; notice.style.borderRadius = '30px';
+                notice.style.fontSize = '14px'; notice.style.backdropFilter = 'blur(4px)';
+                notice.style.pointerEvents = 'none'; notice.style.zIndex = '15';
+                notice.innerText = '⚠️ 主图未载入，热区仍可用';
+                wrapper.appendChild(notice);
+            });
+
+            resetPanelToDefault();
+        })();
+    </script>
+
+    <!-- ==================== 马头墙防火验证脚本 ==================== -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('firewall-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const W = 660, H = 320;
+            canvas.width = W; canvas.height = H;
+            
+            let withWall = true;
+            const statusEl = document.getElementById('status-indicator');
+            
+            let particles = [];
+            const MAX_PARTICLES = 250;
+            
+            const FIRE_X = 60;
+            const FIRE_Y = 235;
+            
+            const leftHouse = { x: 25, roofY: 160, baseY: 235, width: 105 };
+            const wallX = 370;
+            const wallWidth = 22;
+            const wallBaseY = 235;
+            const wallTopY = 90;
+            const rightHouse = { x: wallX + wallWidth, roofY: 145, baseY: 235, width: 130 };
+            
+            document.getElementById('with-wall').addEventListener('click', () => {
+                withWall = true;
+                resetParticles();
+                updateStatus();
+            });
+            document.getElementById('without-wall').addEventListener('click', () => {
+                withWall = false;
+                resetParticles();
+                updateStatus();
+            });
+            
+            function updateStatus() {
+                if (withWall) {
+                    statusEl.innerHTML = '有墙 · 阻断生效';
+                    statusEl.style.background = '#d4e0d0';
+                    statusEl.style.borderColor = '#9ab890';
+                } else {
+                    statusEl.innerHTML = '无墙 · 快速蔓延';
+                    statusEl.style.background = '#e0d0d0';
+                    statusEl.style.borderColor = '#c0a090';
+                }
+            }
+            
+            function resetParticles() {
+                particles = [];
+                for (let i=0; i<30; i++) spawnParticle();
+            }
+            
+            function spawnParticle() {
+                const baseVx = withWall ? 1.8 : 4.0;
+                particles.push({
+                    x: leftHouse.x + leftHouse.width/2 + (Math.random()-0.3)*35,
+                    y: leftHouse.roofY - 8 + Math.random()*30,
+                    vx: baseVx + (Math.random()*1.6 - 0.6),
+                    vy: -2.2 - Math.random()*3.2,
+                    size: 5 + Math.random()*10,
+                    life: 1.0,
+                    decay: 0.004 + Math.random()*0.01
+                });
+            }
+            
+            function checkWallCollision(px, py, pvx, pvy) {
+                if (!withWall) return { vx: pvx, vy: pvy, blocked: false };
+                
+                const blockChance = 0.13;
+                let newVx = pvx, newVy = pvy;
+                let blocked = false;
+                
+                const nextX = px + pvx;
+                const nextY = py + pvy;
+                
+                const wallLeft = wallX;
+                const wallRight = wallX + wallWidth;
+                const wallTop = wallTopY - 8;
+                const wallBottom = wallBaseY;
+                
+                if (nextX >= wallLeft && nextX <= wallRight && nextY >= wallTop && nextY <= wallBottom) {
+                    if (Math.random() > blockChance) {
+                        newVx = -pvx * 0.2;
+                        newVy = pvy * 0.1 - 0.5;
+                        blocked = true;
+                    } else {
+                        newVx = pvx * 0.3;
+                        newVy = pvy * 0.35;
+                    }
+                    return { vx: newVx, vy: newVy, blocked };
+                }
+                
+                if (px < wallLeft && nextX >= wallLeft && py > wallTop-15 && py < wallBottom+5) {
+                    if (Math.random() > blockChance) {
+                        newVx = -pvx * 0.25;
+                        newVy = pvy * 0.1 - 0.4;
+                        blocked = true;
+                    } else {
+                        newVx = pvx * 0.35;
+                    }
+                    return { vx: newVx, vy: newVy, blocked };
+                }
+                
+                if (nextX >= wallLeft-8 && nextX <= wallRight+8 && nextY < wallTop && py >= wallTop-12) {
+                    if (Math.random() > blockChance * 1.3) {
+                        newVy = Math.abs(pvy) * 0.25;
+                        newVx = pvx * 0.4;
+                        blocked = true;
+                    }
+                }
+                
+                return { vx: newVx, vy: newVy, blocked };
+            }
+            
+            function updateParticles() {
+                if (particles.length < MAX_PARTICLES) {
+                    const rate = withWall ? 4 : 7;
+                    for (let s=0; s<rate; s++) {
+                        if (particles.length < MAX_PARTICLES) spawnParticle();
+                    }
+                }
+                
+                for (let i=particles.length-1; i>=0; i--) {
+                    const p = particles[i];
+                    
+                    p.vx *= 0.996;
+                    p.vy += 0.05;
+                    
+                    const collision = checkWallCollision(p.x, p.y, p.vx, p.vy);
+                    p.vx = collision.vx;
+                    p.vy = collision.vy;
+                    if (collision.blocked) {
+                        p.life *= 0.65;
+                    }
+                    
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    p.life -= p.decay;
+                    
+                    if (p.x > W+60 || p.y > H+60 || p.y < -50 || p.life <= 0.02) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    
+                    p.x += (Math.random()-0.5)*1.2;
+                    p.y += (Math.random()-0.4)*1.0;
+                }
+            }
+            
+            function drawFengHuoWall() {
+                const w = wallWidth;
+                const x = wallX;
+                const baseY = wallBaseY;
+                const topY = wallTopY;
+                const height = baseY - topY;
+                
+                ctx.fillStyle = withWall ? '#f0dbb0' : '#d4c8b0';
+                ctx.fillRect(x, topY, w, height);
+                ctx.strokeStyle = '#8a7a5a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, topY, w, height);
+                
+                ctx.strokeStyle = '#c4b088';
+                ctx.lineWidth = 1;
+                for (let i=0; i<6; i++) {
+                    const lineY = topY + 12 + i*22;
+                    if (lineY < baseY-6) {
+                        ctx.beginPath();
+                        ctx.moveTo(x+3, lineY);
+                        ctx.lineTo(x+w-3, lineY);
+                        ctx.stroke();
+                    }
+                }
+                
+                const steps = [
+                    { offsetX: -4, width: w+8, topOffset: 0 },
+                    { offsetX: -2, width: w+4, topOffset: 18 },
+                    { offsetX: 0, width: w, topOffset: 36 }
+                ];
+                
+                ctx.fillStyle = '#e8d0a0';
+                ctx.strokeStyle = '#7a6a4a';
+                ctx.lineWidth = 1.8;
+                
+                for (let step of steps) {
+                    const stepX = x + step.offsetX;
+                    const stepW = step.width;
+                    const stepTop = topY + step.topOffset;
+                    const stepHeight = 10;
+                    
+                    ctx.fillRect(stepX, stepTop, stepW, stepHeight);
+                    ctx.strokeRect(stepX, stepTop, stepW, stepHeight);
+                }
+                
+                ctx.fillStyle = '#dcc898';
+                ctx.strokeStyle = '#6a5a3a';
+                ctx.lineWidth = 2;
+                
+                ctx.beginPath();
+                ctx.moveTo(x-2, topY);
+                ctx.lineTo(x-12, topY-14);
+                ctx.lineTo(x+2, topY-10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(x+w+2, topY);
+                ctx.lineTo(x+w+12, topY-14);
+                ctx.lineTo(x+w-2, topY-10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(x-3, topY-1);
+                ctx.quadraticCurveTo(x+w/2, topY-16, x+w+3, topY-1);
+                ctx.strokeStyle = '#7a6a4a';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                
+                ctx.fillStyle = '#c8b480';
+                ctx.beginPath();
+                ctx.arc(x-7, topY-12, 3.5, 0, Math.PI*2);
+                ctx.fill();
+                ctx.strokeStyle = '#6a5a3a';
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x+w+7, topY-12, 3.5, 0, Math.PI*2);
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.fillStyle = '#5a4a2a';
+                ctx.font = '11px "KaiTi", sans-serif';
+                ctx.fillText('马头墙', x-4, topY-20);
+                
+                if (!withWall) {
+                    ctx.globalAlpha = 0.45;
+                    ctx.lineWidth = 5;
+                    ctx.strokeStyle = '#c03a1a';
+                    const cx = x + w/2;
+                    const cy = topY + height/2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx-22, cy-25);
+                    ctx.lineTo(cx+22, cy+25);
+                    ctx.moveTo(cx+22, cy-25);
+                    ctx.lineTo(cx-22, cy+25);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+            }
+            
+            function drawScene() {
+                ctx.clearRect(0, 0, W, H);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, W, H);
+                
+                ctx.fillStyle = '#d0d0c8';
+                ctx.fillRect(0, wallBaseY-3, W, H-wallBaseY+10);
+                ctx.strokeStyle = '#a0a098';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, wallBaseY);
+                ctx.lineTo(W, wallBaseY);
+                ctx.stroke();
+                
+                ctx.strokeStyle = '#b0b0a8';
+                ctx.lineWidth = 0.8;
+                for (let i=0; i<W; i+=30) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, wallBaseY+3);
+                    ctx.lineTo(i+20, wallBaseY+18);
+                    ctx.stroke();
+                }
+                
+                ctx.fillStyle = '#f5f5f0';
+                ctx.strokeStyle = '#888880';
+                ctx.lineWidth = 2;
+                ctx.fillRect(leftHouse.x, leftHouse.roofY+15, leftHouse.width, leftHouse.baseY - leftHouse.roofY - 15);
+                ctx.strokeRect(leftHouse.x, leftHouse.roofY+15, leftHouse.width, leftHouse.baseY - leftHouse.roofY - 15);
+                
+                ctx.fillStyle = '#a08868';
+                ctx.fillRect(leftHouse.x+38, leftHouse.baseY-38, 24, 38);
+                ctx.strokeStyle = '#666';
+                ctx.strokeRect(leftHouse.x+38, leftHouse.baseY-38, 24, 38);
+                
+                ctx.fillStyle = '#b8c8d8';
+                ctx.fillRect(leftHouse.x+12, leftHouse.roofY+30, 18, 18);
+                ctx.strokeStyle = '#888';
+                ctx.strokeRect(leftHouse.x+12, leftHouse.roofY+30, 18, 18);
+                
+                ctx.fillStyle = '#2a4a6a';
+                ctx.strokeStyle = '#1a3050';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftHouse.x-8, leftHouse.roofY+15);
+                ctx.lineTo(leftHouse.x+leftHouse.width/2, leftHouse.roofY-30);
+                ctx.lineTo(leftHouse.x+leftHouse.width+8, leftHouse.roofY+15);
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.fillStyle = '#c44a1a';
+                ctx.font = '13px -apple-system, "KaiTi", sans-serif';
+                ctx.fillText('🔥 起火房屋', leftHouse.x, leftHouse.roofY-40);
+                
+                ctx.fillStyle = '#e0682a';
+                ctx.beginPath();
+                ctx.arc(leftHouse.x+52, leftHouse.roofY-32, 12, 0, Math.PI*2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#f5f5f0';
+                ctx.strokeStyle = '#888880';
+                ctx.lineWidth = 2;
+                ctx.fillRect(rightHouse.x, rightHouse.roofY+12, rightHouse.width, rightHouse.baseY - rightHouse.roofY - 12);
+                ctx.strokeRect(rightHouse.x, rightHouse.roofY+12, rightHouse.width, rightHouse.baseY - rightHouse.roofY - 12);
+                
+                ctx.fillStyle = '#a08868';
+                ctx.fillRect(rightHouse.x+50, rightHouse.baseY-38, 24, 38);
+                ctx.strokeStyle = '#666';
+                ctx.strokeRect(rightHouse.x+50, rightHouse.baseY-38, 24, 38);
+                
+                ctx.fillStyle = '#b8c8d8';
+                ctx.fillRect(rightHouse.x+15, rightHouse.roofY+28, 18, 18);
+                ctx.strokeStyle = '#888';
+                ctx.strokeRect(rightHouse.x+15, rightHouse.roofY+28, 18, 18);
+                ctx.fillRect(rightHouse.x+85, rightHouse.roofY+28, 18, 18);
+                ctx.strokeRect(rightHouse.x+85, rightHouse.roofY+28, 18, 18);
+                
+                ctx.fillStyle = '#2a4a6a';
+                ctx.strokeStyle = '#1a3050';
+                ctx.beginPath();
+                ctx.moveTo(rightHouse.x-10, rightHouse.roofY+12);
+                ctx.lineTo(rightHouse.x+rightHouse.width/2, rightHouse.roofY-35);
+                ctx.lineTo(rightHouse.x+rightHouse.width+10, rightHouse.roofY+12);
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.fillStyle = '#2a6a3a';
+                ctx.font = '13px -apple-system, "KaiTi", sans-serif';
+                ctx.fillText('🏠 安全区域', rightHouse.x+20, rightHouse.roofY-45);
+                
+                drawFengHuoWall();
+                
+                if (withWall) {
+                    ctx.fillStyle = '#2a5a2a';
+                    ctx.font = '14px -apple-system, "KaiTi", sans-serif';
+                    ctx.fillText('✓ 马头墙高于屋面 · 阻断87%火焰', 200, 45);
+                } else {
+                    ctx.fillStyle = '#b33f1a';
+                    ctx.font = '14px -apple-system, "KaiTi", sans-serif';
+                    ctx.fillText('✗ 无封火墙 · 火势直接蔓延至邻屋', 200, 45);
+                }
+                
+                for (let p of particles) {
+                    const alpha = Math.min(p.life * 0.9, 0.95);
+                    ctx.globalAlpha = alpha;
+                    
+                    const gradient = ctx.createRadialGradient(p.x-2, p.y-2, 1, p.x, p.y, p.size);
+                    gradient.addColorStop(0, '#FFC04C');
+                    gradient.addColorStop(0.5, '#E85D2C');
+                    gradient.addColorStop(1, '#B01E1E');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI*2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#FFE066';
+                    ctx.beginPath();
+                    ctx.arc(p.x-1, p.y-2, p.size*0.35, 0, Math.PI*2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1.0;
+                
+                ctx.strokeStyle = '#b85a2e';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([8, 6]);
+                ctx.beginPath();
+                ctx.moveTo(leftHouse.x+leftHouse.width-5, leftHouse.roofY-20);
+                ctx.lineTo(withWall ? wallX-10 : rightHouse.x+15, leftHouse.roofY-35);
+                ctx.stroke();
+                
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#b85a2e';
+                if (withWall) {
+                    ctx.beginPath();
+                    ctx.moveTo(wallX-18, leftHouse.roofY-42);
+                    ctx.lineTo(wallX-10, leftHouse.roofY-35);
+                    ctx.lineTo(wallX-18, leftHouse.roofY-28);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(rightHouse.x+10, leftHouse.roofY-42);
+                    ctx.lineTo(rightHouse.x+18, leftHouse.roofY-35);
+                    ctx.lineTo(rightHouse.x+10, leftHouse.roofY-28);
+                    ctx.fill();
+                }
+            }
+            
+            function animate() {
+                updateParticles();
+                drawScene();
+                requestAnimationFrame(animate);
+            }
+            
+            resetParticles();
+            updateStatus();
+            animate();
+            
+            canvas.addEventListener('click', () => {
+                particles = [];
+                for(let i=0; i<35; i++) spawnParticle();
+            });
+            
+        })();
+    </script>
+</body>
+</html>
